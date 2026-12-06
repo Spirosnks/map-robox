@@ -14,7 +14,7 @@ tags: [source, remotion, agent-skills]
 ## Contenu
 - `skills/` : `remotion-best-practices` (routeur, avec copies embarquées de toutes les sous-skills en `REFERENCE.md`), `remotion-create`, `remotion-markup` (≈ 30 fichiers : timing, transitions, audio, effets, polices, 3D, Lottie, GIF, matting, color correction…), `remotion-interactivity`, `remotion-captions`, `remotion-render` (dont OpenTimelineIO), `remotion-saas`, `remotion-maps` (Mapbox, MapLibre, MapTiler, Cesium + assets), `remotion-multimedia`, `remotion-elements`, `remotion-studio`, `remotion-docs`, `remotion-license`, `remotion-upgrade`.
 - Chaque skill : `SKILL.md` (frontmatter `name`, `description`, `version`), `agents/openai.yaml`, icône.
-- Copie brute : `90 - Raw/remotion-dev-skills`.
+- Copie brute : non incluse (licence Remotion) — `npx skills add remotion-dev/skills`.
 
 ## Qualité : 5/5
 - Écrit par l'éditeur, à jour (API 4.0.5xx), très prescriptif (MUST/SHOULD), exemples courts et corrects, pensé « progressive disclosure ».

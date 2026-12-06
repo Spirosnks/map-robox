@@ -15,7 +15,7 @@ tags: [source, remotion, monorepo, docs]
 - `packages/skills/skills/` : version de référence des Agent Skills (plus récente que le miroir [[remotion-dev-skills]]).
 - `packages/docs/docs/` lus : `interpolate`, `spring`, `easing`, `measure-spring`, `sequence`, `series`, `track`, `transitions/*` (présentations, timings, règles, audio), `captions/*` (`displaying`, `create-tiktok-style-captions`), `encoding` (table CRF), `cli/render`, `options/*`, `render-as-gif`, `lambda`, `lambda/limits`, `lambda/setup`, `lambda/rendermediaonlambda`, `three`, `lottie/*`, `license/faq`, `5-0-migration`.
 - `LICENSE.md` : texte de la licence (lien vers les changements v5, PR #3750).
-- Copie brute des skills : `90 - Raw/remotion-monorepo-skills`.
+- Copie brute : non incluse (licence Remotion) — voir `90 - Raw/_Exclus (licence).md`.
 
 ## Qualité : 5/5
 - Docs exhaustives, versionnées, exemples twoslash typés. Énorme (cibler les fichiers). Composants MDX (`<Pricing>`, `<Demo>`) non lisibles en texte brut : les prix sont dans `license/faq.mdx`.
