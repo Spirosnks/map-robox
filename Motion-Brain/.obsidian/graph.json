@@ -1,0 +1,6 @@
+{"search": "-path:\"90 - Raw\"", "colorGroups": [
+ {"query": "path:\"01 - Principes\"", "color": {"a":1,"rgb":16739179}},
+ {"query": "path:\"02 - Outils\"", "color": {"a":1,"rgb":4886754}},
+ {"query": "path:\"03 - Skills\"", "color": {"a":1,"rgb":10181046}},
+ {"query": "path:\"04 - Workflows\"", "color": {"a":1,"rgb":5025616}},
+ {"query": "path:\"05 - Audio\"", "color": {"a":1,"rgb":16761095}}]}

@@ -1,0 +1,1 @@
+motiondivision ai-kit: MIT (package.json "license": "MIT")
