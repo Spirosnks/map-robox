@@ -40,6 +40,9 @@ Comparatif web détaillé : [[GSAP vs Motion vs CSS]].
 ## 🧩 Composants et 3D prêts à exécuter
 [[Skills installées (utilisables)]] : Stageshow (kit UI), Anatomy et Anatomy Reveal (figures isométriques + film produit), Hairline (figures au trait).
 
+## 🎬 Le style voulu (références de l'utilisateur)
+[[Synthèse des références]] : 9 vidéos de référence mesurées plan par plan (script, rythme, vitesses, transitions). À lire avant toute vidéo Builblox.
+
 ## 🗺️ Cartes du cerveau
 
 ### Principes
