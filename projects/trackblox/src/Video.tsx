@@ -1,38 +1,63 @@
 import React from 'react';
 import {AbsoluteFill, Audio, Img, random, staticFile, useCurrentFrame} from 'remotion';
-import {BLUE_BTN, C, EXPO, Fly, GLOW, IN, Ico, Line, MBlur, Mouse, RobloxMark, SANS, ci, fly, shake, spring, surf, typed} from './lib';
+import {BLUE_BTN, Beam, C, EXPO, Fly, GLOW, IN, INOUT, Ico, Line, MBlur, Mouse, RobloxMark, SANS, ci, shake, spring, surf, typed} from './lib';
 import {T} from './t';
 
-/* Figures shown by TrackBlox on the capture day (estimates published by the product). */
+/* Every figure and every screen of the product tour is the real TrackBlox front-end, captured in the dark theme. */
 const center: React.CSSProperties = {position: 'absolute', left: 0, right: 0, display: 'flex', justifyContent: 'center'};
 const th = (id: string) => staticFile(`thumbs/${id}.jpg`);
-const sp = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-const punch = (f: number, at: number, amount = 0.3, hold = 12) =>
-  1 + amount * ci(f, [at, at + 5], [0, 1], EXPO) * ci(f, [at + hold, at + hold + 14], [1, 0], EXPO);
 const label: React.CSSProperties = {fontFamily: SANS, fontSize: 22, fontWeight: 500, letterSpacing: '0.12em', color: C.grey, textTransform: 'uppercase'};
+const INK = '#0A0A0B';
+const FL = [0, 1, 0.1, 0.85, 0.25, 1, 0.55, 1, 0.8, 1];
+const FLIP = T.until - 7; // the white stage turns black
+const FLIP_AT: [number, number] = [1578, 552];
 
-/* ───────── Background: black, dot grid, blue halo rising from the bottom ───────── */
-const Backdrop: React.FC<{f: number}> = ({f}) => {
-  const rise = ci(f, [T.until - 2, T.today + 16], [0, 1], EXPO);
-  const hits = [T.today, T.track, T.measured, T.money, T.live, T.robux, T.when, T.copies, T.hit + 10, T.spy, T.copy, T.ship, T.voEnd + 6];
-  const bump = Math.max(...hits.map((h) => ci(f, [h, h + 4, h + 26], [0, 1, 0])));
-  const k = rise * (0.5 + 0.08 * Math.sin(f / 22)) + bump * 0.32;
+/* ───────── Opening stage: white, with a blue aurora and soft reflections ───────── */
+const LightStage: React.FC<{f: number}> = ({f}) => {
+  if (f > FLIP + 16) return null;
+  const err = ci(f, [T.makes + 15, T.makes + 17, T.makes + 34], [0, 1, 0]);
   return (
-    <AbsoluteFill style={{background: C.bg, overflow: 'hidden'}}>
-      <AbsoluteFill style={{backgroundImage: 'radial-gradient(rgba(255,255,255,0.075) 1px, transparent 1.5px)', backgroundSize: '36px 36px', backgroundPosition: `0 ${-f * 0.3}px`}} />
-      <div style={{position: 'absolute', left: -500, right: -500, bottom: -640 + bump * 60, height: 1150, borderRadius: '50%', background: `radial-gradient(ellipse at center, rgba(70,115,255,${k}) 0%, rgba(51,95,255,${k * 0.55}) 30%, rgba(51,95,255,0) 68%)`}} />
-      <div style={{position: 'absolute', left: 300, right: 300, top: -700, height: 900, borderRadius: '50%', background: `radial-gradient(ellipse at center, rgba(51,95,255,${k * 0.3}) 0%, rgba(51,95,255,0) 65%)`}} />
-      <AbsoluteFill style={{background: 'radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,0.6) 100%)'}} />
+    <AbsoluteFill style={{background: '#F5F7FF', overflow: 'hidden'}}>
+      <div style={{position: 'absolute', inset: -300, backgroundImage: 'repeating-linear-gradient(100deg, #335FFF 10%, #A5B4FC 15%, #93C5FD 20%, #DDD6FE 25%, #5B82FF 30%)', backgroundSize: '300% 200%', backgroundPosition: `${40 + f * 0.5}% 50%`, filter: 'blur(70px)', opacity: 0.75, WebkitMaskImage: 'radial-gradient(ellipse 75% 62% at 50% 108%, #000 25%, transparent 78%)', maskImage: 'radial-gradient(ellipse 75% 62% at 50% 108%, #000 25%, transparent 78%)'}} />
+      <div style={{position: 'absolute', left: -300, right: -300, bottom: -760, height: 1100, borderRadius: '50%', background: `radial-gradient(ellipse at center, rgba(51,95,255,${0.85 + 0.1 * Math.sin(f / 9)}) 0%, rgba(91,130,255,0.5) 34%, rgba(124,157,255,0) 68%)`, filter: 'blur(30px)'}} />
+      <div style={{position: 'absolute', left: 1250 + Math.sin(f / 30) * 60, top: -420, width: 900, height: 800, borderRadius: '50%', background: 'radial-gradient(ellipse at center, rgba(124,157,255,0.55) 0%, rgba(124,157,255,0) 65%)', filter: 'blur(40px)'}} />
+      <div style={{position: 'absolute', left: -380 + Math.cos(f / 26) * 50, top: -300, width: 800, height: 700, borderRadius: '50%', background: 'radial-gradient(ellipse at center, rgba(167,139,250,0.4) 0%, rgba(167,139,250,0) 65%)', filter: 'blur(40px)'}} />
+      {/* glossy reflections sliding across the floor */}
+      <div style={{position: 'absolute', inset: 0, background: `linear-gradient(112deg, rgba(255,255,255,0) ${28 + f * 0.5}%, rgba(255,255,255,0.75) ${36 + f * 0.5}%, rgba(255,255,255,0) ${44 + f * 0.5}%)`, mixBlendMode: 'soft-light'}} />
+      <div style={{position: 'absolute', left: 0, right: 0, bottom: 0, height: 300, backgroundImage: 'repeating-linear-gradient(90deg, rgba(255,255,255,0.35) 0 2px, rgba(255,255,255,0) 2px 120px)', WebkitMaskImage: 'linear-gradient(180deg, transparent, #000)', maskImage: 'linear-gradient(180deg, transparent, #000)', transform: 'perspective(600px) rotateX(60deg)', transformOrigin: '50% 100%', opacity: 0.6}} />
+      <AbsoluteFill style={{boxShadow: `inset 0 0 ${260 * err}px rgba(255,45,70,${0.55 * err})`, background: `rgba(255,45,70,${0.07 * err})`}} />
     </AbsoluteFill>
+  );
+};
+
+/* ───────── Dark stage: black, dot grid, blue aurora rising from the bottom. Opens as a circle from the search button. ───────── */
+const Backdrop: React.FC<{f: number}> = ({f}) => {
+  if (f < FLIP) return null;
+  const r = ci(f, [FLIP, FLIP + 14], [0, 2400], INOUT);
+  const hits = [T.today, T.track, T.over, T.like, T.money + 12, T.wow, T.live, T.robux, T.when, T.copies, T.hit + 9, T.spy, T.copy, T.ship, T.voEnd + 6];
+  const bump = Math.max(...hits.map((h) => ci(f, [h, h + 4, h + 26], [0, 1, 0])));
+  const k = 0.5 + 0.08 * Math.sin(f / 22) + bump * 0.32;
+  const open = f < FLIP + 15;
+  return (
+    <>
+      <AbsoluteFill style={{background: C.bg, overflow: 'hidden', clipPath: open ? `circle(${r}px at ${FLIP_AT[0]}px ${FLIP_AT[1]}px)` : undefined}}>
+        <AbsoluteFill style={{backgroundImage: 'radial-gradient(rgba(255,255,255,0.075) 1px, transparent 1.5px)', backgroundSize: '36px 36px', backgroundPosition: `0 ${-f * 0.3}px`}} />
+        <div style={{position: 'absolute', inset: -300, backgroundImage: 'repeating-linear-gradient(100deg, #335FFF 10%, #1E3A8A 15%, #5B82FF 20%, #4338CA 25%, #2B55F5 30%)', backgroundSize: '300% 200%', backgroundPosition: `${f * 0.4}% 50%`, filter: 'blur(80px)', opacity: 0.22 + bump * 0.2, WebkitMaskImage: 'radial-gradient(ellipse 70% 50% at 50% 112%, #000 20%, transparent 75%)', maskImage: 'radial-gradient(ellipse 70% 50% at 50% 112%, #000 20%, transparent 75%)'}} />
+        <div style={{position: 'absolute', left: -500, right: -500, bottom: -640 + bump * 60, height: 1150, borderRadius: '50%', background: `radial-gradient(ellipse at center, rgba(70,115,255,${k}) 0%, rgba(51,95,255,${k * 0.55}) 30%, rgba(51,95,255,0) 68%)`}} />
+        <div style={{position: 'absolute', left: 300, right: 300, top: -700, height: 900, borderRadius: '50%', background: `radial-gradient(ellipse at center, rgba(51,95,255,${k * 0.3}) 0%, rgba(51,95,255,0) 65%)`}} />
+        <AbsoluteFill style={{background: 'radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,0.6) 100%)'}} />
+      </AbsoluteFill>
+      {open ? <div style={{position: 'absolute', left: FLIP_AT[0] - r, top: FLIP_AT[1] - r, width: r * 2, height: r * 2, borderRadius: '50%', border: '6px solid #7C9DFF', boxSizing: 'border-box', boxShadow: '0 0 60px 10px rgba(51,95,255,0.9), inset 0 0 60px 10px rgba(51,95,255,0.7)'}} /> : null}
+    </>
   );
 };
 
 const Head: React.FC<{f: number; items: [number, string][]; top?: number; size?: number; end: number}> = ({f, items, top = 110, size = 108, end}) => (
   <>
     {items.map(([at, text], i) => {
-      const out = i < items.length - 1 ? items[i + 1][0] - 7 : end;
+      const out = i < items.length - 1 ? items[i + 1][0] - 6 : end;
       return (
-        <Fly key={text} f={f} a={at - 1} b={out} from={[0, 0]} to={[-1900, 0]} dout={7}>
+        <Fly key={text + at} f={f} a={at - 1} b={out} from={[0, 0]} to={[-1900, 0]} dout={5}>
           <div style={{...center, top}}>
             <Line text={text} f={f - at} size={size} />
           </div>
@@ -42,95 +67,127 @@ const Head: React.FC<{f: number; items: [number, string][]; top?: number; size?:
   </>
 );
 
-/* ───────── 1. Roblox knows everything ───────── */
-const KNOWS = ['your avatar', 'your friends', 'your playtime', 'your Robux', 'your inventory'];
+/* ───────── 1. Roblox gives you everything: lands in the middle, then settles on the left ───────── */
+const GIVES: {t: string; v: string; x: number; y: number; r: number}[] = [
+  {t: 'Players', v: '1 126 672', x: 1190, y: 190, r: -5}, {t: 'Visits', v: '45,7 Md', x: 1500, y: 300, r: 4},
+  {t: 'Likes', v: '86 %', x: 1230, y: 770, r: 3}, {t: 'Favourites', v: '1,1 M', x: 1510, y: 800, r: -4},
+];
 const Intro: React.FC<{f: number}> = ({f}) => {
-  const b = T.except - 8;
-  if (f > b + 9) return null;
-  const pop = spring(f, 2, 16);
-  const step = 6;
-  const start = T.knows + 12;
-  const all = f >= T.every - 1;
-  const i = Math.max(0, Math.min(KNOWS.length - 1, Math.floor((f - start) / step)));
-  const local = all ? f - (T.every - 1) : f - start - i * step;
-  const rise = ci(local, [0, 5], [0, 1], EXPO);
+  const b = T.except - 6;
+  if (f > b + 8) return null;
+  const pop = spring(f, 2, 14);
+  const mv = ci(f, [T.every - 7, T.every + 5], [0, 1], INOUT);
+  const zin = ci(f, [0, 14], [1.35, 1], EXPO);
   return (
-    <Fly f={f} a={0} b={b} from={[0, 0]} to={[-2100, 0]} dout={8}>
-      <div style={{position: 'absolute', left: 150, top: 440, display: 'flex', alignItems: 'center', gap: 40, transform: `scale(${1 + f * 0.0006})`, transformOrigin: '0 50%'}}>
-        <div style={{transform: `scale(${pop}) rotate(${(1 - Math.min(1, pop)) * -180}deg)`, filter: 'drop-shadow(0 0 30px rgba(255,255,255,0.25))'}}>
-          <RobloxMark size={132} color="#fff" />
-        </div>
-        <Line text="Roblox knows" f={f - T.knows} size={128} />
-        {f >= start ? (
-          <div style={{overflow: 'hidden', height: 170, display: 'flex', alignItems: 'center'}}>
-            <div style={{fontFamily: SANS, fontSize: 128, fontWeight: all ? 600 : 400, letterSpacing: '-0.045em', whiteSpace: 'pre', color: all ? C.sky : C.grey, textShadow: all ? GLOW(ci(local, [2, 5, 9, 12], [0, 1, 0.5, 0.9])) : undefined, transform: `translateY(${(1 - rise) * 150}px)`}}>
-              {all ? 'everything.' : KNOWS[i]}
-            </div>
+    <Fly f={f} a={0} b={b} from={[0, 0]} to={[-2200, 0]} dout={6}>
+      <MBlur x={mv * (1 - mv) * 50} style={{position: 'absolute', left: 0, right: 0, top: 452 - mv * 190, display: 'flex', justifyContent: 'center', transform: `translateX(${-mv * 268}px) scale(${zin * (1 - mv * 0.18)})`, transformOrigin: '50% 50%'}}>
+        <div style={{display: 'flex', alignItems: 'center', gap: 36}}>
+          <div style={{transform: `scale(${pop}) rotate(${(1 - Math.min(1, pop)) * -200}deg)`, filter: 'drop-shadow(0 16px 30px rgba(20,40,120,0.35))'}}>
+            <RobloxMark size={128} color={INK} />
           </div>
-        ) : null}
-      </div>
+          <Line text="Roblox gives you" f={f - (T.roblox - 3)} size={132} stagger={5} color={INK} />
+        </div>
+      </MBlur>
+      {f >= T.every - 2 ? (
+        <div style={{position: 'absolute', left: 132, top: 392, transform: `scale(${1 + (f - T.every) * 0.002})`, transformOrigin: '0 50%'}}>
+          <Line text="*everything.*" f={f - T.every + 1} size={224} color={INK} accent={C.blue} align="flex-start" />
+        </div>
+      ) : null}
+      {[0, 1, 2].map((i) => {
+        const at = T.every + 2 + i * 2;
+        const p = spring(f, at, 13);
+        if (f < at) return null;
+        const P = [[1290, 300, -7], [1480, 450, 6], [1320, 560, -2]][i];
+        return (
+          <div key={i} style={{position: 'absolute', left: P[0], top: P[1], width: 360, padding: 10, borderRadius: 26, background: '#fff', boxShadow: '0 40px 80px -30px rgba(20,40,120,0.5), 0 0 0 1.5px rgba(51,95,255,0.18)', transform: `translateY(${(1 - p) * 300 + Math.sin(f / 9 + i) * 5}px) rotate(${P[2] + (1 - p) * 20}deg) scale(${0.6 + p * 0.4})`, opacity: Math.min(1, p * 2), zIndex: i}}>
+            <Img src={th(['g00', 'g02', 'g03'][i])} style={{width: '100%', height: 192, objectFit: 'cover', borderRadius: 18, display: 'block'}} />
+          </div>
+        );
+      })}
+      {GIVES.map((g, i) => {
+        const at = T.every + 5 + i * 2;
+        if (f < at) return null;
+        const p = spring(f, at, 12);
+        return (
+          <div key={g.t} style={{position: 'absolute', left: g.x, top: g.y, height: 84, padding: '0 28px', borderRadius: 42, background: '#0B1020', color: '#fff', display: 'flex', alignItems: 'center', gap: 14, fontFamily: SANS, fontSize: 32, fontWeight: 500, letterSpacing: '-0.02em', boxShadow: '0 0 0 1.5px rgba(124,157,255,0.6), 0 0 50px rgba(51,95,255,0.6), 0 24px 40px -18px rgba(20,40,120,0.6)', transform: `scale(${p}) rotate(${g.r}deg)`, zIndex: 5}}>
+            <span style={{width: 12, height: 12, borderRadius: '50%', background: C.sky, boxShadow: GLOW(0.5)}} />
+            <span style={{color: '#9BA3B4'}}>{g.t}</span>
+            <b style={{fontWeight: 600}}>{g.v}</b>
+          </div>
+        );
+      })}
     </Fly>
   );
 };
 
-/* ───────── 2. …except the two questions that matter ───────── */
-const Q1 = 'Which game is going viral right now?';
-const Q2 = 'How much cash does it make a month?';
+/* ───────── 2. …except how much each game makes: ask, click, error (no words, a red line and a buzzer) ───────── */
+const Q = 'How much does this game make?';
 const Search: React.FC<{f: number}> = ({f}) => {
-  const a = T.except - 6;
-  const b = T.until - 9;
-  if (f < a || f > b + 8) return null;
-  const second = f >= T.cash - 3;
-  const err = T.cash + 50;
-  const bad = f >= err;
-  const gl = ci(f, [err, err + 2, err + 9], [0, 1, 0]);
-  const txt = second ? typed(Q2, f, T.cash, 0.8) : typed(Q1, f, T.except + 2, 0.9);
-  const m = fly(f, a, b, [0, 800], [0, -900], 11, 7);
-  const col = bad ? C.red : C.sky;
-  const jx = gl > 0 ? (random(`gx${f}`) - 0.5) * 60 * gl : 0;
-  const bar = (dx: number, clip?: string, tint?: string) => (
-    <div style={{position: 'absolute', inset: 0, transform: `translateX(${dx}px)`, clipPath: clip}}>
-      <div style={{width: 1380, height: 150, borderRadius: 75, boxSizing: 'border-box', background: 'linear-gradient(180deg,#12151D,#0A0C11)', border: `2px solid ${tint ?? (bad ? 'rgba(255,77,94,0.9)' : 'rgba(124,157,255,0.7)')}`, boxShadow: `0 0 60px rgba(${bad ? '255,77,94' : '51,95,255'},0.45), inset 0 0 40px rgba(${bad ? '255,77,94' : '51,95,255'},0.14)`, display: 'flex', alignItems: 'center', padding: '0 34px 0 48px', gap: 28, fontFamily: SANS}}>
-        <svg width={52} height={52} viewBox="0 0 24 24" fill="none" stroke={col} strokeWidth={2.2} strokeLinecap="round"><circle cx={11} cy={11} r={7} /><path d="m20 20-3.6-3.6" /></svg>
-        <div style={{fontSize: 58, fontWeight: 400, letterSpacing: '-0.035em', color: bad ? C.red : C.ink, whiteSpace: 'pre', flex: 1}}>
-          {txt}
-          {!bad ? <span style={{display: 'inline-block', width: 4, height: 58, background: C.sky, marginLeft: 6, verticalAlign: 'middle', opacity: Math.floor(f / 7) % 2 ? 1 : 0.25}} /> : null}
-        </div>
-        <div style={{width: 92, height: 92, borderRadius: '50%', background: bad ? 'rgba(255,77,94,0.18)' : BLUE_BTN, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
-          <Ico name="up" size={44} color={bad ? C.red : '#fff'} stroke={2.6} />
-        </div>
-      </div>
-    </div>
-  );
+  const a = T.except - 5;
+  if (f < a || f > FLIP + 16) return null;
+  const click = T.makes + 12;
+  const E = click + 3;
+  const bad = f >= E;
+  const k = f - E;
+  const fl = !bad ? 0 : [1, 1, 0.15, 1, 1, 0.15, 1, 1, 0.5, 1][Math.min(9, k)];
+  const [sx] = shake(f, E, 34, 13);
+  const press = ci(f, [click - 2, click, click + 5], [0, 1, 0]);
+  const rgb = bad ? '255,45,70' : '51,95,255';
+  const hi = bad ? '255,120,135' : '124,157,255';
+  const txt = typed(Q, f, T.except + 8, 1.9);
+  const strike = ci(f, [E, E + 6], [0, 1], EXPO);
+  const line = ci(f, [E, E + 9], [0, 1], EXPO);
+  const W = 1400;
   return (
-    <MBlur y={m.by} style={{position: 'absolute', inset: 0, transform: `translateY(${m.y}px) scale(${1 + (f - a) * 0.0006})`}}>
-      <div style={{...center, top: 300, alignItems: 'center', gap: 18, opacity: 0.9}}>
-        <RobloxMark size={40} color={C.grey} />
-        <span style={{...label, fontSize: 26}}>Ask Roblox</span>
-      </div>
-      <div style={{position: 'absolute', left: 270, top: 400, width: 1380, height: 150}}>
-        {gl > 0 ? (
-          <>
-            {bar(jx, 'inset(0 0 66% 0)')}
-            {bar(-jx * 0.7, 'inset(34% 0 33% 0)', 'rgba(124,157,255,0.9)')}
-            {bar(jx * 0.4, 'inset(67% 0 0 0)')}
-          </>
-        ) : bar(0)}
-      </div>
-      {bad ? (
-        <div style={{...center, top: 610}}>
-          <div style={{padding: '18px 40px', borderRadius: 28, background: 'rgba(255,77,94,0.12)', border: '2px solid rgba(255,77,94,0.6)', fontFamily: SANS, fontSize: 60, fontWeight: 600, letterSpacing: '-0.04em', color: C.red, transform: `scale(${spring(f, err + 3, 12)})`, boxShadow: '0 0 50px rgba(255,77,94,0.35)'}}>No idea.</div>
+    <AbsoluteFill>
+      <Fly f={f} a={a} from={[1900, 0]} din={10}>
+        <div style={{...center, top: 190, transform: `scale(${1 + (f - a) * 0.0005})`}}>
+          <Line text="Except *how much each game makes.*" f={f - T.except} size={92} color={INK} accent={C.blue} stagger={3} />
         </div>
-      ) : null}
-    </MBlur>
+      </Fly>
+      <Fly f={f} a={a + 3} from={[0, 900]} din={12}>
+        {/* reflection of the bar on the floor */}
+        <div style={{position: 'absolute', left: 360, top: 640, width: 1200, height: 150, borderRadius: '50%', background: `rgba(${rgb},${bad ? 0.55 * fl : 0.5})`, filter: 'blur(60px)'}} />
+        <div style={{position: 'absolute', left: 260 + sx, top: 470, width: W, height: 164, borderRadius: 82, transform: `scale(${1 - press * 0.012})`}}>
+          <div style={{position: 'absolute', inset: 0, borderRadius: 82, overflow: 'hidden', background: bad ? 'linear-gradient(90deg,#16040A,#240812)' : 'linear-gradient(90deg,#020617,#0F172A)', boxShadow: `inset 0 0 0 2px rgba(${hi},${bad ? 0.9 * fl : 0.35}), 0 0 120px -10px rgba(${rgb},${bad ? fl : 0.9}), 0 50px 90px -40px rgba(10,20,80,0.7)`}}>
+            <div style={{position: 'absolute', left: -60, top: -30, width: 420, height: 224, background: `linear-gradient(90deg, rgba(${rgb},0.55), rgba(${rgb},0))`, filter: 'blur(40px)'}} />
+            <div style={{position: 'absolute', right: -60, top: -30, width: 420, height: 224, background: `linear-gradient(270deg, rgba(${bad ? '255,45,70' : '99,102,241'},0.6), rgba(${rgb},0))`, filter: 'blur(40px)'}} />
+            <div style={{position: 'absolute', left: 90, right: 90, top: 0, height: 2, background: 'linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.7), rgba(255,255,255,0))'}} />
+            {/* light sweep while typing */}
+            <div style={{position: 'absolute', top: 0, bottom: 0, width: 260, left: ((f * 26) % (W + 800)) - 400, background: 'linear-gradient(100deg, rgba(255,255,255,0), rgba(255,255,255,0.09), rgba(255,255,255,0))'}} />
+          </div>
+          <Beam f={f} r={82} w={3.5} speed={7} color={hi} on={bad ? fl : 1} />
+          <Beam f={f} r={82} w={3.5} speed={7} color={hi} on={bad ? fl : 1} phase={180} />
+          <div style={{position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', padding: '0 28px 0 34px', gap: 30, fontFamily: SANS}}>
+            <div style={{width: 96, height: 96, borderRadius: 30, background: 'rgba(255,255,255,0.08)', boxShadow: 'inset 0 0 0 1.5px rgba(255,255,255,0.16)', display: 'flex', alignItems: 'center', justifyContent: 'center'}}><RobloxMark size={50} color="#fff" /></div>
+            <div style={{position: 'relative', fontSize: 60, fontWeight: 400, letterSpacing: '-0.035em', color: bad ? `rgba(255,150,160,${0.5 + 0.5 * fl})` : '#fff', whiteSpace: 'pre'}}>
+              {txt || <span style={{color: 'rgba(255,255,255,0.35)'}}>Ask Roblox…</span>}
+              {!bad ? <span style={{display: 'inline-block', width: 4, height: 60, background: C.sky, marginLeft: 6, verticalAlign: 'middle', opacity: Math.floor(f / 6) % 2 ? 1 : 0.2, boxShadow: GLOW(0.4)}} /> : null}
+              {bad ? <div style={{position: 'absolute', left: -8, top: '54%', height: 6, borderRadius: 3, width: `calc(${strike * 100}% + 16px)`, background: '#FF2D46', boxShadow: GLOW(0.8 * fl, '255,45,70')}} /> : null}
+            </div>
+            <div style={{flex: 1}} />
+            <div style={{width: 112, height: 112, borderRadius: '50%', background: bad ? 'linear-gradient(180deg,#FF5A6E,#D81E3A)' : BLUE_BTN, boxShadow: `0 0 0 6px rgba(${hi},0.25), 0 0 ${50 + press * 60}px rgba(${rgb},0.95), inset 0 2px 0 rgba(255,255,255,0.45)`, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${1 - press * 0.16 + (bad ? 0.1 * Math.sin(Math.min(1, k / 8) * Math.PI) : 0)})`}}>
+              {bad ? (
+                <svg width={54} height={54} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={3} strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+              ) : (
+                <svg width={54} height={54} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={2.6} strokeLinecap="round"><circle cx={11} cy={11} r={7} /><path d="m20 20-3.6-3.6" /></svg>
+              )}
+            </div>
+          </div>
+        </div>
+        {/* the red line */}
+        {bad ? <div style={{position: 'absolute', left: 960 - 960 * line, top: 700, width: 1920 * line, height: 7, background: 'linear-gradient(90deg, rgba(255,45,70,0), #FF2D46 20%, #FF2D46 80%, rgba(255,45,70,0))', boxShadow: GLOW(1.2 * fl, '255,45,70'), opacity: fl}} /> : null}
+      </Fly>
+      <Mouse f={f} a={T.makes - 24} b={FLIP + 4} path={[[T.makes - 24, 1800, 1040], [click - 3, 1590, 566], [FLIP, 1600, 580]]} clicks={[click]} />
+    </AbsoluteFill>
   );
 };
 
 /* ───────── 3. until today ───────── */
 const Until: React.FC<{f: number}> = ({f}) => (
-  <Fly f={f} a={T.until - 3} b={T.meet - 9} from={[0, 700]} to={[0, -900]} din={9}>
-    <div style={{...center, top: 410, transform: `scale(${1 + (f - T.until) * 0.0022})`}}>
-      <Line text="until *today.*" f={f - T.until} size={220} stagger={5} />
+  <Fly f={f} a={T.until - 3} b={T.meet - 8} from={[0, 700]} to={[0, -900]} din={9} dout={6}>
+    <div style={{...center, top: 400, transform: `scale(${1 + (f - T.until) * 0.003})`}}>
+      <Line text="Until *today.*" f={f - T.until} size={236} stagger={5} />
     </div>
   </Fly>
 );
@@ -152,9 +209,10 @@ const Lockup: React.FC<{f: number; at: number; size?: number; typedIn?: boolean}
 };
 const Meet: React.FC<{f: number}> = ({f}) => {
   const a = T.meet - 4;
-  const b = T.whole - 9;
+  const b = T.over - 8;
   if (f < a || f > b + 8) return null;
-  const pill = spring(f, T.by - 2, 14);
+  const by = T.track + 16;
+  const pill = spring(f, by - 2, 14);
   return (
     <Fly f={f} a={a} b={b} from={[0, 0]} to={[-2100, 0]} dout={7}>
       <div style={{position: 'absolute', inset: 0, transform: `scale(${1 + (f - a) * 0.0007})`}}>
@@ -164,8 +222,9 @@ const Meet: React.FC<{f: number}> = ({f}) => {
         <div style={{...center, top: 420}}>
           <Lockup f={f} at={T.track - 4} />
         </div>
-        <div style={{...center, top: 680, opacity: ci(f, [T.by - 2, T.by + 2], [0, 1])}}>
-          <div style={{height: 76, padding: '0 34px', borderRadius: 38, ...surf(1), display: 'flex', alignItems: 'center', gap: 14, fontFamily: SANS, fontSize: 34, fontWeight: 500, color: C.grey, letterSpacing: '-0.02em', transform: `scale(${pill})`}}>
+        <div style={{...center, top: 680, opacity: ci(f, [by - 2, by + 2], [0, 1])}}>
+          <div style={{height: 76, padding: '0 34px', borderRadius: 38, ...surf(1), position: 'relative', display: 'flex', alignItems: 'center', gap: 14, fontFamily: SANS, fontSize: 34, fontWeight: 500, color: C.grey, letterSpacing: '-0.02em', transform: `scale(${pill})`}}>
+            <Beam f={f} r={38} w={2.5} speed={8} />
             by <Img src={staticFile('builblox-logo-dark.png')} style={{height: 30}} />
           </div>
         </div>
@@ -173,14 +232,13 @@ const Meet: React.FC<{f: number}> = ({f}) => {
     </Fly>
   );
 };
-
-/* ───────── 5. The whole catalogue ───────── */
+/* ───────── 5. Over 400,000 Roblox games, tracked non-stop ───────── */
 const WALL = Array.from({length: 36}, (_, i) => `g${String(i).padStart(2, '0')}`);
 const STARS: {id: string; name: string; rev: string; play: string; x: number; y: number; r: number}[] = [
-  {id: 'g00', name: 'Adopt Me!', rev: '$2 M /mo', play: '1 156 426', x: -610, y: -250, r: -7},
-  {id: 'g02', name: 'Blox Fruits', rev: '$606,8 k /mo', play: '462 369', x: 620, y: -230, r: 6},
-  {id: 'g03', name: 'Brookhaven RP', rev: '$579,1 k /mo', play: '269 373', x: -590, y: 270, r: 5},
-  {id: 'g01', name: 'Steal An Egg', rev: '$719,5 k /mo', play: '607 030', x: 610, y: 280, r: -6},
+  {id: 'g00', name: 'Adopt Me!', rev: '$2 M /mo', play: '1 156 426', x: -780, y: -350, r: -7},
+  {id: 'g02', name: 'Blox Fruits', rev: '$606,8 k /mo', play: '462 369', x: 790, y: -350, r: 6},
+  {id: 'g03', name: 'Brookhaven RP', rev: '$579,1 k /mo', play: '269 373', x: -720, y: 330, r: 5},
+  {id: 'g01', name: 'Steal An Egg', rev: '$719,5 k /mo', play: '607 030', x: 730, y: 340, r: -6},
 ];
 const MiniCard: React.FC<{id: string; name: string; rev: string; play: string; w?: number; on?: number}> = ({id, name, rev, play, w = 430, on = 0.5}) => (
   <div style={{width: w, borderRadius: 26, padding: 14, boxSizing: 'border-box', ...surf(on), fontFamily: SANS}}>
@@ -198,44 +256,54 @@ const MiniCard: React.FC<{id: string; name: string; rev: string; play: string; w
   </div>
 );
 const Catalogue: React.FC<{f: number}> = ({f}) => {
-  const a = T.whole - 6;
-  const b = T.like - 9;
+  const a = T.over - 6;
+  const b = T.pick - 8;
   if (f < a || f > b + 12) return null;
   const inP = ci(f, [a, a + 18], [0, 1], EXPO);
   const e = ci(f, [b - 2, b + 10], [0, 1], IN);
-  const scroll = (f - a) * 5 + inP * 500;
+  const scroll = (f - a) * 6 + inP * 500;
   const ROW = 196;
+  const cnt = ci(f, [T.over, T.over + 46], [0, 1], EXPO);
+  const n = Math.round(400000 * cnt);
+  const lit = ci(f, [T.over + 40, T.over + 46], [0, 1]);
+  const k = f - (T.over + 40);
+  const glow = k < 0 ? 0.25 : k < FL.length ? FL[k] : 0.85 + 0.08 * Math.sin(f / 5);
   return (
     <AbsoluteFill style={{opacity: 1 - ci(e, [0.6, 1], [0, 1])}}>
-      {/* tilted wall of real thumbnails */}
-      <AbsoluteFill style={{perspective: 1500, opacity: 0.2 + inP * 0.45}}>
+      <AbsoluteFill style={{perspective: 1500, opacity: 0.25 + inP * 0.5}}>
         <div style={{position: 'absolute', left: -700, top: -900, width: 3300, transform: `rotateX(52deg) rotateZ(-14deg) translateY(${-(scroll % (ROW * 4)) + 200}px) scale(${1.25 + e * 0.6})`, transformOrigin: '50% 50%', display: 'grid', gridTemplateColumns: 'repeat(10, 314px)', gap: 16}}>
           {Array.from({length: 140}, (_, i) => (
             <Img key={i} src={th(WALL[(i * 7 + Math.floor(i / 10) * 3) % 36])} style={{width: 314, height: 180, objectFit: 'cover', borderRadius: 14}} />
           ))}
         </div>
       </AbsoluteFill>
-      <AbsoluteFill style={{background: 'radial-gradient(ellipse at center, rgba(5,6,8,0.86) 0%, rgba(5,6,8,0.55) 45%, rgba(5,6,8,0.9) 100%)'}} />
-      <Fly f={f} a={T.whole - 1} b={T.measured - 7} from={[0, 0]} to={[-1900, 0]} dout={7}>
-        <div style={{...center, top: 440}}>
-          <Line text="The whole *Roblox catalogue.*" f={f - T.whole} size={122} />
+      <AbsoluteFill style={{background: 'radial-gradient(ellipse at center, rgba(5,6,8,0.9) 0%, rgba(5,6,8,0.6) 45%, rgba(5,6,8,0.9) 100%)'}} />
+      <Fly f={f} a={T.over - 2} b={b - 1} from={[0, 800]} to={[0, -1000]} din={10} dout={6}>
+        <div style={{...center, top: 214, transform: `scale(${1 + 0.05 * Math.sin(lit * Math.PI) + (f - a) * 0.0004})`}}>
+          <div style={{fontFamily: SANS, fontSize: 290, fontWeight: 600, letterSpacing: '-0.06em', lineHeight: 1.1, color: lit > 0.5 ? C.sky : C.ink, textShadow: GLOW(glow * 1.3), fontVariantNumeric: 'tabular-nums', whiteSpace: 'pre'}}>
+            {n.toLocaleString('en-US')}
+            <span style={{opacity: lit, display: 'inline-block', transform: `scale(${spring(f, T.over + 40, 12)})`}}>+</span>
+          </div>
+        </div>
+        <div style={{...center, top: 566}}>
+          <Line text="Roblox games," f={f - (T.games - 14)} size={110} />
+        </div>
+        <div style={{...center, top: 704}}>
+          <Line text="*tracked non-stop.*" f={f - T.tracked} size={110} />
         </div>
       </Fly>
-      <Fly f={f} a={T.measured - 1} b={b - 2} from={[0, 0]} to={[0, -900]} dout={7}>
-        <div style={{...center, top: 430}}>
-          <Line text="Measured *non-stop.*" f={f - T.measured} size={150} />
-        </div>
-      </Fly>
-      {/* four famous games fly in from the depth, then burst away */}
       <AbsoluteFill style={{perspective: 1400}}>
         {STARS.map((s, i) => {
-          const at = T.measured + 4 + i * 3;
+          const at = T.games - 8 + i * 4;
           const p = ci(f, [at, at + 14], [0, 1], EXPO);
           if (f < at) return null;
           const fl = Math.sin(f / 14 + i * 2) * 8;
           return (
-            <MBlur key={s.id} x={e * (1 - e) * 80} y={(1 - p) * p * 40} style={{position: 'absolute', left: 960 - 215 + s.x, top: 540 - 170 + s.y, opacity: Math.min(1, p * 3), transform: `translate(${s.x * e * 2.4}px, ${s.y * e * 2.6 + fl}px) translateZ(${(1 - p) * -1800 + e * 500}px) rotate(${s.r * (1 + e * 4)}deg) rotateY(${(s.x > 0 ? -1 : 1) * (10 + (1 - p) * 40)}deg)`}}>
-              <MiniCard {...s} on={0.35 + 0.3 * Math.sin(f / 9 + i)} />
+            <MBlur key={s.id} x={e * (1 - e) * 80} y={(1 - p) * p * 40} style={{position: 'absolute', left: 960 - 170 + s.x, top: 540 - 135 + s.y, opacity: Math.min(1, p * 3), transform: `translate(${s.x * e * 2.4}px, ${s.y * e * 2.6 + fl}px) translateZ(${(1 - p) * -1800 + e * 500}px) rotate(${s.r * (1 + e * 4)}deg) rotateY(${(s.x > 0 ? -1 : 1) * (10 + (1 - p) * 40)}deg)`}}>
+              <div style={{position: 'relative'}}>
+                <MiniCard {...s} w={340} on={0.35 + 0.3 * Math.sin(f / 9 + i)} />
+                <Beam f={f} r={26} w={2.5} speed={7} phase={i * 90} />
+              </div>
             </MBlur>
           );
         })}
@@ -244,364 +312,204 @@ const Catalogue: React.FC<{f: number}> = ({f}) => {
   );
 };
 
-/* ───────── 6. Like this one: 22 days old, $240,1 k a month ───────── */
-const series = (seed: string, n: number, up = 1) =>
-  Array.from({length: n}, (_, i) => {
-    const t = i / (n - 1);
-    return Math.max(0.04, Math.min(1, 0.12 + up * 0.7 * t ** 1.6 + (random(seed + i) - 0.5) * 0.16 + 0.08 * Math.sin(i * 1.3)));
-  });
-const Spark: React.FC<{seed: string; w: number; h: number; p: number; n?: number; color?: string; fill?: boolean; data?: number[]}> = ({seed, w, h, p, n = 28, color = C.sky, fill = true, data}) => {
-  const s = data ?? series(seed, n);
-  const pts = s.map((v, i) => [(i / (s.length - 1)) * w, h - v * h] as [number, number]);
-  const d = pts.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' ');
-  const id = 'sg' + seed.replace(/[^a-z0-9]/gi, '');
-  return (
-    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} style={{overflow: 'visible', display: 'block'}}>
-      <defs>
-        <linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={color} stopOpacity={0.35} /><stop offset="1" stopColor={color} stopOpacity={0} /></linearGradient>
-        <clipPath id={id + 'c'}><rect x={0} y={-20} width={w * p} height={h + 40} /></clipPath>
-      </defs>
-      {fill ? <path d={`${d} L ${w} ${h} L 0 ${h} Z`} fill={`url(#${id})`} clipPath={`url(#${id}c)`} /> : null}
-      <path d={d} fill="none" stroke={color} strokeWidth={5} strokeLinejoin="round" strokeLinecap="round" clipPath={`url(#${id}c)`} style={{filter: `drop-shadow(0 0 10px ${color})`}} />
-      {p > 0.02 && p < 1 ? (() => { const k = Math.min(pts.length - 1, Math.floor(p * (pts.length - 1))); return <circle cx={pts[k][0]} cy={pts[k][1]} r={9} fill="#fff" style={{filter: `drop-shadow(0 0 12px ${color})`}} />; })() : null}
-    </svg>
-  );
+/* ───────── 6 → 11. The product tour: the real TrackBlox screens, a camera walking through them ───────── */
+const VX = 60, VY = 30, VW = 1800, BAR = 46, VH = 770;
+type Key = [number, number, number, number, number]; // frame, duration, centre x, centre y (page px), zoom
+const camAt = (keys: Key[], f: number) => {
+  let [, , x, y, z] = keys[0];
+  for (const [at, dur, nx, ny, nz] of keys.slice(1)) {
+    if (f <= at) break;
+    const p = ci(f, [at, at + dur], [0, 1], INOUT);
+    x += (nx - x) * p; y += (ny - y) * p; z += (nz - z) * p;
+  }
+  return {x, y, z};
 };
-const CHIPS = ['Most played', 'Fastest growing', 'New releases', 'Scaling', 'Monthly revenue'];
-const Snipe: React.FC<{f: number}> = ({f}) => {
-  const a = T.like - 6;
-  const b = T.players - 9;
-  if (f < a || f > b + 8) return null;
-  const click = T.like + 15;
-  const on = ci(f, [click, click + 5], [0, 1], EXPO);
-  const days = ci(f, [T.days, T.days + 6], [0, 1], EXPO);
-  const money = ci(f, [T.money + 2, T.money + 26], [0, 1], EXPO);
-  const cam = punch(f, T.money + 2, 0.12, 30);
-  const [sx, sy] = shake(f, T.money + 2, 7, 6);
+const Layer: React.FC<{f: number; keys: Key[]; children: (z: number, y: number) => React.ReactNode}> = ({f, keys, children}) => {
+  const c = camAt(keys, f);
+  const p = camAt(keys, f - 1);
+  const bx = Math.min(46, Math.max(0, Math.abs((c.x - p.x) * c.z) * 0.3 + Math.abs(c.z - p.z) * 60 - 7));
+  const by = Math.min(46, Math.max(0, Math.abs((c.y - p.y) * c.z) * 0.3 + Math.abs(c.z - p.z) * 40 - 7));
   return (
-    <AbsoluteFill style={{transformOrigin: '1320px 620px', transform: `translate(${sx}px, ${sy}px) scale(${cam * (1 + (f - a) * 0.00025)})`}}>
-      <Head f={f} end={b} items={[[T.like, 'Like *this one.*'], [T.days, '*22 days* old.'], [T.money, '*$240,1 k* a month.']]} top={84} />
-      <Fly f={f} a={T.like + 4} b={b + 1} from={[1900, 0]} to={[-2000, 0]} din={10}>
-        <div style={{...center, top: 262, gap: 16}}>
-          {CHIPS.map((c, i) => {
-            const act = i === 1 ? on : 0;
-            return (
-              <div key={c} style={{height: 66, padding: '0 30px', borderRadius: 33, display: 'flex', alignItems: 'center', fontFamily: SANS, fontSize: 28, fontWeight: 500, letterSpacing: '-0.02em', color: act > 0.5 ? '#fff' : C.grey, background: act > 0.5 ? BLUE_BTN : C.card, border: `1.5px solid ${act > 0.5 ? '#7C9DFF' : C.line}`, boxShadow: act > 0.5 ? '0 0 40px rgba(51,95,255,0.7)' : undefined, transform: `scale(${1 + act * 0.06})`}}>{c}</div>
-            );
-          })}
-        </div>
-      </Fly>
-      <Fly f={f} a={click + 6} b={b + 2} from={[0, 900]} to={[0, 1100]} din={12}>
-        <div style={{position: 'absolute', left: 150, top: 372, width: 1620, height: 590, borderRadius: 44, ...surf(0.35 + money * 0.65), boxSizing: 'border-box', padding: 34, display: 'flex', gap: 46, fontFamily: SANS}}>
-          <div style={{position: 'relative', width: 928, height: 522, borderRadius: 26, overflow: 'hidden', flexShrink: 0}}>
-            <Img src={th('s01')} style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${1.04 + (f - click) * 0.0004})`}} />
-          </div>
-          <div style={{flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0}}>
-            <div style={{fontSize: 56, fontWeight: 600, letterSpacing: '-0.045em', color: C.ink, lineHeight: 1.05}}>Snipe For Animals</div>
-            <div style={{fontSize: 28, color: C.grey, marginTop: 8}}>Marde Studios</div>
-            <div style={{marginTop: 26, alignSelf: 'flex-start', height: 64, padding: '0 26px', borderRadius: 20, display: 'flex', alignItems: 'center', gap: 12, fontSize: 30, fontWeight: 500, color: days > 0.5 ? '#fff' : C.grey, background: days > 0.5 ? 'rgba(51,95,255,0.22)' : C.wash, border: `1.5px solid ${days > 0.5 ? '#7C9DFF' : C.line}`, boxShadow: days > 0.5 ? '0 0 40px rgba(51,95,255,0.6)' : undefined, transform: `scale(${1 + 0.12 * Math.sin(days * Math.PI)})`}}>
-              created <b style={{fontWeight: 700}}>22d ago</b>
-            </div>
-            <div style={{flex: 1}} />
-            <div style={{...label}}>Revenue generated / mo</div>
-            <div style={{display: 'flex', alignItems: 'baseline', gap: 14, marginTop: 4}}>
-              <div style={{fontSize: 132, fontWeight: 600, letterSpacing: '-0.055em', color: money > 0 ? C.sky : C.soft, lineHeight: 1, textShadow: money > 0.05 ? GLOW(money) : undefined, fontVariantNumeric: 'tabular-nums'}}>${(240.1 * money).toFixed(1).replace('.', ',')} k</div>
-            </div>
-            <div style={{display: 'flex', alignItems: 'center', gap: 20, marginTop: 14}}>
-              <div style={{height: 54, padding: '0 20px', borderRadius: 16, background: 'rgba(43,213,118,0.16)', border: '1.5px solid rgba(43,213,118,0.6)', color: C.green, fontSize: 32, fontWeight: 600, display: 'flex', alignItems: 'center', opacity: ci(f, [T.money + 20, T.money + 24], [0, 1]), transform: `scale(${spring(f, T.money + 20, 12)})`}}>+670 %</div>
-              <Spark seed="rev" w={300} h={70} p={money} color={C.green} />
-            </div>
-          </div>
-        </div>
-      </Fly>
-      <Mouse f={f} a={T.like + 2} b={click + 16} path={[[T.like + 2, 1500, 1040], [click - 3, 700, 300], [click + 16, 730, 330]]} clicks={[click]} />
-    </AbsoluteFill>
-  );
-};
-
-/* ───────── 7. Players. Visits. Revenue. Live. ───────── */
-const Tile: React.FC<{f: number; at: number; name: string; value: (p: number) => string; i: number}> = ({f, at, name, value, i}) => {
-  const p = ci(f, [at, at + 18], [0, 1], EXPO);
-  const on = ci(f, [at - 1, at + 4, at + 22, at + 30], [0, 1, 1, 0.3]);
-  return (
-    <Fly f={f} a={T.players - 4 + i * 2} from={[0, 700]} din={11}>
-      <div style={{position: 'absolute', left: 120 + i * 426, top: 210, width: 402, height: 220, borderRadius: 34, ...surf(on), boxSizing: 'border-box', padding: '30px 34px', fontFamily: SANS, transform: `scale(${1 + 0.06 * Math.sin(ci(f, [at, at + 12], [0, 1]) * Math.PI)})`}}>
-        <div style={label}>{name}</div>
-        <div style={{fontSize: 82, fontWeight: 600, letterSpacing: '-0.05em', color: f >= at ? C.ink : C.soft, marginTop: 18, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', textShadow: on > 0.6 ? GLOW(0.5) : undefined}}>{value(f >= at ? p : 0)}</div>
-      </div>
-    </Fly>
-  );
-};
-const LIVE = [0.42, 0.4, 0.45, 0.5, 0.47, 0.55, 0.6, 0.58, 0.66, 0.72, 0.7, 0.78, 0.86, 0.93, 1, 0.94, 0.86, 0.8, 0.74, 0.7, 0.62, 0.58, 0.56, 0.6, 0.64, 0.68, 0.66, 0.7];
-const Stats: React.FC<{f: number}> = ({f}) => {
-  const a = T.players - 6;
-  const b = T.pass - 9;
-  if (f < a || f > b + 8) return null;
-  const m = fly(f, a, b, [0, 0], [-2100, 0], 1, 7);
-  const draw = ci(f, [T.live, T.live + 30], [0, 1], EXPO);
-  const W = 1560;
-  return (
-    <MBlur x={m.bx} style={{position: 'absolute', inset: 0, transform: `translateX(${m.x}px) scale(${1 + (f - a) * 0.00025})`}}>
-      <Fly f={f} a={a} from={[0, -300]} din={10}>
-        <div style={{position: 'absolute', left: 120, top: 78, height: 96, display: 'flex', alignItems: 'center', gap: 22, fontFamily: SANS}}>
-          <Img src={th('g05')} style={{width: 150, height: 84, objectFit: 'cover', borderRadius: 14}} />
-          <div style={{fontSize: 46, fontWeight: 600, letterSpacing: '-0.04em', color: C.ink}}>Snipe For Animals</div>
-          {['#1 Trending', '#1 Up and coming', '#7 Most popular'].map((r, i) => (
-            <div key={r} style={{height: 52, padding: '0 22px', borderRadius: 26, background: 'rgba(51,95,255,0.18)', border: '1.5px solid #7C9DFF', color: '#fff', fontSize: 25, fontWeight: 600, display: 'flex', alignItems: 'center', opacity: ci(f, [T.live + 14 + i * 4, T.live + 17 + i * 4], [0, 1]), transform: `scale(${spring(f, T.live + 14 + i * 4, 12)})`, boxShadow: '0 0 30px rgba(51,95,255,0.5)'}}>{r}</div>
-          ))}
-        </div>
-      </Fly>
-      <Tile f={f} i={0} at={T.players} name="Players" value={(p) => sp(158817 * p)} />
-      <Tile f={f} i={1} at={T.visits} name="Visits" value={(p) => `${(56.9 * p).toFixed(1).replace('.', ',')} M`} />
-      <Tile f={f} i={2} at={T.revenue} name="Revenue / mo" value={(p) => `$${(240.1 * p).toFixed(1).replace('.', ',')} k`} />
-      <Tile f={f} i={3} at={T.revenue + 12} name="Approval" value={(p) => `${Math.round(96 * p)} %`} />
-      <Fly f={f} a={T.players + 6} from={[0, 800]} din={12}>
-        <div style={{position: 'absolute', left: 120, top: 462, width: 1680, height: 520, borderRadius: 40, ...surf(ci(f, [T.live - 1, T.live + 5], [0, 1])), boxSizing: 'border-box', padding: '34px 60px', fontFamily: SANS}}>
-          <div style={{display: 'flex', alignItems: 'center', gap: 18}}>
-            <div style={{fontSize: 34, fontWeight: 600, color: C.ink, letterSpacing: '-0.03em'}}>Concurrent players</div>
-            <div style={{height: 44, padding: '0 18px', borderRadius: 22, background: 'rgba(43,213,118,0.15)', border: '1.5px solid rgba(43,213,118,0.6)', display: 'flex', alignItems: 'center', gap: 10, color: C.green, fontSize: 23, fontWeight: 700, letterSpacing: '0.08em', opacity: ci(f, [T.live, T.live + 3], [0.25, 1])}}>
-              <span style={{width: 12, height: 12, borderRadius: '50%', background: C.green, opacity: 0.5 + 0.5 * Math.sin(f / 3)}} />
-              LIVE
-            </div>
-            <div style={{flex: 1}} />
-            {['24h', '3 days', '7 days', '14 days', '30 days'].map((t, i) => (
-              <div key={t} style={{height: 44, padding: '0 18px', borderRadius: 14, background: i === 0 ? C.blue : C.wash, color: i === 0 ? '#fff' : C.grey, fontSize: 22, fontWeight: 500, display: 'flex', alignItems: 'center'}}>{t}</div>
-            ))}
-          </div>
-          <div style={{position: 'relative', marginTop: 34, height: 330}}>
-            {[0, 1, 2, 3].map((i) => <div key={i} style={{position: 'absolute', left: 0, right: 0, top: i * 110, height: 1.5, background: C.line}} />)}
-            <Spark seed="live" w={W} h={330} p={draw} data={LIVE} />
-            <div style={{position: 'absolute', left: (14 / 27) * W - 150, top: -34, width: 300, textAlign: 'center', fontSize: 30, fontWeight: 600, color: '#fff', opacity: ci(draw, [0.52, 0.6], [0, 1]), transform: `scale(${spring(f, T.live + 12, 12)})`, textShadow: GLOW(0.6)}}>Peak 240 067</div>
-          </div>
-        </div>
-      </Fly>
+    <MBlur x={bx} y={by} style={{position: 'absolute', left: 0, top: 0, width: VW, height: VH}}>
+      <div style={{position: 'absolute', left: 0, top: 0, width: 1600, transformOrigin: '0 0', transform: `translate(${VW / 2 - c.x * c.z}px, ${VH / 2 - c.y * c.z}px) scale(${c.z})`}}>{children(c.z, c.y)}</div>
     </MBlur>
   );
 };
-
-/* ───────── 8. Every game pass. Every Robux spent. ───────── */
-const Robux: React.FC<{size: number; color?: string}> = ({size, color = '#fff'}) => (
-  <svg width={size} height={size} viewBox="0 0 24 24"><path d="M12 1.6 21 6.8v10.4l-9 5.2-9-5.2V6.8Z" fill="none" stroke={color} strokeWidth={2.4} strokeLinejoin="round" /><rect x={9} y={9} width={6} height={6} fill={color} /></svg>
-);
-const Store: React.FC<{f: number}> = ({f}) => {
-  const a = T.pass - 6;
-  const b = T.where - 9;
-  if (f < a || f > b + 8) return null;
-  const cnt = ci(f, [T.robux + 4, T.robux + 34], [0, 1], EXPO);
-  const ITEMS: [string, number, string][] = [['x2 Scope', 149, 'Game pass'], ['x2 Cash', 99, 'Game pass'], ['Buy everything', 248, '2 products']];
+/* Neon frame lighting up around a region of the page, like a fluorescent tube; `dim` darkens everything else. */
+const Box: React.FC<{f: number; a: number; b: number; x: number; y: number; w: number; h: number; z: number; r?: number; dim?: boolean; pad?: number; beam?: boolean}> = ({f, a, b, x, y, w, h, z, r = 8, dim, pad = 5, beam = true}) => {
+  if (f < a || f > b + 5) return null;
+  const k = f - a;
+  const out = ci(f, [b, b + 5], [1, 0]);
+  const o = (k < FL.length ? FL[k] : 1) * out;
+  const s = 1 + 0.08 * (1 - ci(k, [0, 9], [0, 1], EXPO));
   return (
-    <AbsoluteFill style={{transform: `scale(${1 + (f - a) * 0.0003})`}}>
-      <Head f={f} end={b} items={[[T.pass, 'Every *game pass.*'], [T.robux, 'Every *Robux spent.*']]} />
-      <Fly f={f} a={T.pass + 4} b={b} from={[-1500, 0]} to={[-2000, 0]} din={11}>
-        <div style={{position: 'absolute', left: 120, top: 310, width: 800, height: 650, borderRadius: 40, ...surf(ci(f, [T.pass + 6, T.pass + 12, T.robux - 4, T.robux + 4], [0, 1, 1, 0.2])), boxSizing: 'border-box', padding: 40, fontFamily: SANS}}>
-          <div style={label}>In-game store</div>
-          <div style={{display: 'flex', flexDirection: 'column', gap: 20, marginTop: 28}}>
-            {ITEMS.map(([n, price, sub], i) => {
-              const at = T.pass + 12 + i * 8;
-              const p = ci(f, [at, at + 9], [0, 1], EXPO);
-              const hl = ci(f, [at, at + 4, at + 14, at + 22], [0, 1, 1, 0]);
-              return (
-                <div key={n} style={{height: 150, borderRadius: 28, background: C.wash, border: `1.5px solid ${hl > 0.3 ? '#7C9DFF' : C.line}`, boxShadow: hl > 0.3 ? `0 0 ${40 * hl}px rgba(51,95,255,0.6)` : undefined, display: 'flex', alignItems: 'center', padding: '0 30px', gap: 26, opacity: p, transform: `translateX(${(1 - p) * -80}px) scale(${1 + hl * 0.03})`}}>
-                  <div style={{width: 96, height: 96, borderRadius: 24, background: i === 2 ? BLUE_BTN : 'rgba(51,95,255,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center'}}><Robux size={52} /></div>
-                  <div style={{flex: 1}}>
-                    <div style={{fontSize: 44, fontWeight: 600, letterSpacing: '-0.04em', color: C.ink}}>{n}</div>
-                    <div style={{fontSize: 25, color: C.grey, marginTop: 2}}>{sub}</div>
-                  </div>
-                  <div style={{display: 'flex', alignItems: 'center', gap: 12, fontSize: 56, fontWeight: 600, letterSpacing: '-0.04em', color: C.sky, fontVariantNumeric: 'tabular-nums'}}><Robux size={42} color={C.sky} />{Math.round(price * p)}</div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </Fly>
-      <Fly f={f} a={T.pass + 10} b={b + 1} from={[1500, 0]} to={[-2000, 0]} din={11}>
-        <div style={{position: 'absolute', left: 960, top: 310, width: 840, height: 650, borderRadius: 40, ...surf(ci(f, [T.robux, T.robux + 6], [0, 1])), boxSizing: 'border-box', padding: 44, fontFamily: SANS, display: 'flex', flexDirection: 'column', transform: `scale(${1 + 0.04 * Math.sin(ci(f, [T.robux, T.robux + 14], [0, 1]) * Math.PI)})`}}>
-          <div style={label}>Robux spent by players</div>
-          <div style={{display: 'flex', alignItems: 'center', gap: 22, marginTop: 20}}>
-            <Robux size={110} color={C.sky} />
-            <div style={{fontSize: 170, fontWeight: 600, letterSpacing: '-0.06em', color: cnt > 0 ? C.sky : C.soft, lineHeight: 1, textShadow: cnt > 0.05 ? GLOW(cnt) : undefined, fontVariantNumeric: 'tabular-nums'}}>{(68.6 * cnt).toFixed(1).replace('.', ',')} M</div>
-          </div>
-          <div style={{fontSize: 34, color: C.grey, marginTop: 10}}>per month</div>
-          <div style={{flex: 1}} />
-          <div style={{display: 'flex', alignItems: 'flex-end', gap: 14, height: 200}}>
-            {[0.06, 0.1, 0.16, 0.22, 0.3, 0.42, 0.53, 0.66, 0.8, 1, 0.92, 0.73].map((v, i) => (
-              <div key={i} style={{flex: 1, height: `${v * 100 * ci(f, [T.robux + 4 + i * 2, T.robux + 16 + i * 2], [0, 1], EXPO)}%`, borderRadius: '10px 10px 4px 4px', background: i === 9 ? BLUE_BTN : 'rgba(51,95,255,0.35)', boxShadow: i === 9 ? '0 0 30px rgba(51,95,255,0.8)' : undefined}} />
-            ))}
-          </div>
-        </div>
-      </Fly>
-    </AbsoluteFill>
+    <div style={{position: 'absolute', left: x - pad, top: y - pad, width: w + pad * 2, height: h + pad * 2, borderRadius: r, boxSizing: 'border-box', border: `${2.4 / z}px solid rgba(124,157,255,${o})`, boxShadow: `0 0 ${34 / z}px rgba(51,95,255,${0.95 * o}), inset 0 0 ${26 / z}px rgba(51,95,255,${0.4 * o})${dim ? `, 0 0 0 4000px rgba(3,4,8,${0.55 * out * Math.min(1, k / 4)})` : ''}`, transform: `scale(${s})`}}>
+      {beam ? <Beam f={f} r={r} w={2.6 / z} speed={9} on={o} /> : null}
+    </div>
   );
 };
+const GAME_TILES = [0, 1, 2, 3];
+const CARD = (i: number) => 272 + i * 263.2;
 
-/* ───────── 9. Where the players are, and when they play ───────── */
-const REG: [string, number][] = [['Asia', 46], ['North America', 15], ['Europe', 13], ['Latin America', 12], ['Oceania', 6], ['Middle East', 5], ['Africa', 3]];
-const TOP: [string, string][] = [['United States', '≈ 20,8 k'], ['Philippines', '≈ 17,5 k'], ['Indonesia', '≈ 15,3 k'], ['Australia', '≈ 8,2 k'], ['Brazil', '≈ 8,1 k']];
-const Where: React.FC<{f: number}> = ({f}) => {
-  const a = T.where - 6;
-  const b = T.rivals - 9;
-  if (f < a || f > b + 8) return null;
-  const up = ci(f, [T.when - 4, T.when + 8], [0, 1], EXPO);
-  return (
-    <AbsoluteFill style={{transform: `scale(${1 + (f - a) * 0.00025})`}}>
-      <Head f={f} end={b} items={[[T.where, 'Where the *players are.*'], [T.when, 'And *when they play.*']]} top={84} />
-      <div style={{position: 'absolute', inset: 0, transform: `translateY(${-up * 26}px)`}}>
-        <Fly f={f} a={T.where + 4} b={b} from={[-1500, 0]} to={[0, 1100]} din={11}>
-          <div style={{position: 'absolute', left: 120, top: 286, width: 960, height: 474 - up * 40, borderRadius: 38, ...surf(ci(f, [T.where + 6, T.where + 12, T.when - 6, T.when], [0, 1, 1, 0.15])), boxSizing: 'border-box', padding: '32px 40px', fontFamily: SANS}}>
-            <div style={label}>Share of players by region</div>
-            <div style={{display: 'flex', flexDirection: 'column', gap: 13 - up * 5, marginTop: 22}}>
-              {REG.map(([n, v], i) => {
-                const p = ci(f, [T.where + 10 + i * 3, T.where + 26 + i * 3], [0, 1], EXPO);
-                return (
-                  <div key={n} style={{display: 'flex', alignItems: 'center', gap: 20, fontSize: 28, fontWeight: 500, color: i === 0 ? C.ink : C.grey}}>
-                    <div style={{width: 220}}>{n}</div>
-                    <div style={{flex: 1, height: 26, borderRadius: 13, background: C.wash, overflow: 'hidden'}}>
-                      <div style={{width: `${(v / 46) * 100 * p}%`, height: '100%', borderRadius: 13, background: i === 0 ? BLUE_BTN : 'rgba(51,95,255,0.5)', boxShadow: i === 0 ? '0 0 26px rgba(51,95,255,0.9)' : undefined}} />
-                    </div>
-                    <div style={{width: 90, textAlign: 'right', fontSize: 32, fontWeight: 600, color: i === 0 ? C.sky : C.ink, fontVariantNumeric: 'tabular-nums'}}>{Math.round(v * p)} %</div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </Fly>
-        <Fly f={f} a={T.where + 10} b={b + 1} from={[1500, 0]} to={[0, 1100]} din={11}>
-          <div style={{position: 'absolute', left: 1110, top: 286, width: 690, height: 474 - up * 40, borderRadius: 38, ...surf(0.15), boxSizing: 'border-box', padding: '32px 40px', fontFamily: SANS}}>
-            <div style={label}>Top countries (estimated)</div>
-            <div style={{display: 'flex', flexDirection: 'column', marginTop: 14}}>
-              {TOP.map(([n, v], i) => {
-                const p = ci(f, [T.where + 18 + i * 4, T.where + 28 + i * 4], [0, 1], EXPO);
-                return (
-                  <div key={n} style={{height: 70 - up * 7, display: 'flex', alignItems: 'center', gap: 18, borderBottom: i < 4 ? `1.5px solid ${C.line}` : undefined, fontSize: 32, fontWeight: 500, color: C.ink, opacity: p, transform: `translateX(${(1 - p) * 60}px)`}}>
-                    <span style={{width: 44, color: C.soft, fontSize: 26}}>{i + 1}</span>
-                    <span style={{flex: 1}}>{n}</span>
-                    <span style={{color: C.sky, fontWeight: 600, fontVariantNumeric: 'tabular-nums'}}>{v}</span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </Fly>
-        {f >= T.when - 6 ? (
-          <Fly f={f} a={T.when - 4} b={b + 2} from={[0, 700]} to={[0, 1100]} din={11}>
-            <div style={{position: 'absolute', left: 120, top: 776, width: 1680, height: 250, borderRadius: 38, ...surf(ci(f, [T.when, T.when + 6], [0, 1])), boxSizing: 'border-box', padding: '28px 40px', fontFamily: SANS, display: 'flex', gap: 50, alignItems: 'center'}}>
-              <div style={{width: 420}}>
-                <div style={label}>Game peak, local time</div>
-                <div style={{fontSize: 84, fontWeight: 600, letterSpacing: '-0.05em', color: C.sky, marginTop: 8, textShadow: GLOW(0.7), whiteSpace: 'nowrap'}}>17 h – 23 h</div>
-              </div>
-              <div style={{flex: 1, height: 180, display: 'flex', alignItems: 'flex-end', gap: 9}}>
-                {Array.from({length: 24}, (_, h) => {
-                  const v = 0.16 + 0.84 * Math.exp(-((h - 20) ** 2) / 22) + 0.1 * Math.exp(-((h - 9) ** 2) / 14);
-                  const peak = h >= 17 && h <= 23;
-                  const p = ci(f, [T.when + 4 + h, T.when + 14 + h], [0, 1], EXPO);
-                  return <div key={h} style={{flex: 1, height: `${Math.min(1, v) * 100 * p}%`, borderRadius: 8, background: peak ? BLUE_BTN : 'rgba(124,157,255,0.22)', boxShadow: peak ? '0 0 22px rgba(51,95,255,0.85)' : undefined}} />;
-                })}
-              </div>
-            </div>
-          </Fly>
-        ) : null}
-      </div>
-    </AbsoluteFill>
-  );
-};
-
-/* ───────── 10. Its closest rivals. Even its copies. ───────── */
-const RIV: [string, string, string, number][] = [['s02', 'Throw An Egg Into Space', 'Port Studioz', 76], ['s03', 'Steal an Anime Pack', 'Anime Tuff Games', 73], ['s04', 'Steal with Spider Arms', 'Myth Records', 72], ['s05', 'Throw Food For Animals', 'Goofy Chupacabra', 68], ['s06', 'Detect and Steal an Egg', 'KazGames x Eggs', 62]];
-const COP: [string, number, boolean][] = [['Snipe For OP Animals!', 86, true], ['Bow Snipe For Animals!', 82, false], ['Snipe For Anime!', 70, false], ['Snipe For Anime', 70, true], ['Snipe for Animes', 67, true], ['Ski For Animals', 62, true], ['Swim for Animals!', 59, false], ['Sled For Animals', 59, true]];
-const Rivals: React.FC<{f: number}> = ({f}) => {
-  const a = T.rivals - 6;
-  const b = T.found - 9;
-  if (f < a || f > b + 8) return null;
-  const sw = T.copies - 7;
-  return (
-    <AbsoluteFill style={{transform: `scale(${1 + (f - a) * 0.00025})`}}>
-      <Head f={f} end={b} items={[[T.rivals, 'Its *closest rivals.*'], [T.copies, 'Even *its copies.*']]} />
-      {RIV.map(([id, n, by, pct], i) => {
-        const at = T.rivals + 4 + i * 3;
-        const p = ci(f, [at + 6, at + 22], [0, 1], EXPO);
-        return (
-          <Fly key={id} f={f} a={at} b={sw + i} from={[1900, 0]} to={[-2000, 0]} din={11} dout={6}>
-            <div style={{position: 'absolute', left: 96 + i * 348, top: 380 + (i % 2) * 36, width: 332, borderRadius: 28, ...surf(i === 0 ? 0.9 : 0.2), boxSizing: 'border-box', padding: 14, fontFamily: SANS, transform: `translateY(${Math.sin(f / 13 + i * 1.6) * 6}px)`}}>
-              <Img src={th(id)} style={{width: '100%', height: 171, objectFit: 'cover', borderRadius: 16, display: 'block'}} />
-              <div style={{padding: '14px 6px 8px'}}>
-                <div style={{fontSize: 25, fontWeight: 600, letterSpacing: '-0.03em', color: C.ink, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>{n}</div>
-                <div style={{fontSize: 20, color: C.grey, marginTop: 2}}>{by}</div>
-                <div style={{display: 'flex', alignItems: 'center', gap: 14, marginTop: 16}}>
-                  <div style={{flex: 1, height: 12, borderRadius: 6, background: C.wash, overflow: 'hidden'}}><div style={{width: `${pct * p}%`, height: '100%', borderRadius: 6, background: BLUE_BTN}} /></div>
-                  <div style={{fontSize: 40, fontWeight: 600, letterSpacing: '-0.04em', color: C.sky, fontVariantNumeric: 'tabular-nums'}}>{Math.round(pct * p)} %</div>
-                </div>
-                <div style={{fontSize: 18, color: C.soft, marginTop: 2}}>similar</div>
-              </div>
-            </div>
-          </Fly>
-        );
-      })}
-      {f >= sw ? (
-        <Fly f={f} a={T.copies - 2} b={b + 1} from={[0, 900]} to={[0, 1100]} din={12}>
-          <div style={{position: 'absolute', left: 200, top: 300, width: 1520, height: 690, borderRadius: 40, ...surf(0.6), boxSizing: 'border-box', padding: '34px 44px', fontFamily: SANS}}>
-            <div style={{display: 'flex', alignItems: 'baseline', gap: 18}}>
-              <div style={{fontSize: 38, fontWeight: 600, letterSpacing: '-0.03em', color: C.ink}}>Likely copies</div>
-              <div style={{fontSize: 24, color: C.grey}}>Games with an almost identical name, and which one came out first.</div>
-            </div>
-            <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', columnGap: 34, rowGap: 14, marginTop: 26}}>
-              {COP.map(([n, pct, after], i) => {
-                const at = T.copies + 6 + i * 3;
-                const p = ci(f, [at, at + 10], [0, 1], EXPO);
-                return (
-                  <div key={n + i} style={{height: 118, borderRadius: 24, background: C.wash, border: `1.5px solid ${C.line}`, display: 'flex', alignItems: 'center', padding: '0 26px', gap: 20, opacity: p, transform: `translateY(${(1 - p) * 40}px)`}}>
-                    <div style={{flex: 1, minWidth: 0}}>
-                      <div style={{fontSize: 31, fontWeight: 600, letterSpacing: '-0.03em', color: C.ink, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>{n}</div>
-                      <div style={{display: 'inline-flex', marginTop: 8, height: 34, padding: '0 14px', borderRadius: 17, alignItems: 'center', fontSize: 20, fontWeight: 600, color: after ? C.red : C.grey, background: after ? 'rgba(255,77,94,0.14)' : 'rgba(255,255,255,0.06)'}}>{after ? 'came out after' : 'came out before'}</div>
-                    </div>
-                    <div style={{fontSize: 52, fontWeight: 600, letterSpacing: '-0.04em', color: C.sky, fontVariantNumeric: 'tabular-nums'}}>{Math.round(pct * p)} %</div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </Fly>
-      ) : null}
-    </AbsoluteFill>
-  );
-};
-
-/* ───────── 11. Found a winner? Hit copy. Builblox AI builds your version. ───────── */
+const SW = T.money - 13; // the grid gives way to the game page
+const GRID_KEYS: Key[] = [
+  [0, 0, 800, 342, 1.125],
+  [T.pick - 4, 12, 600, 300, 1.7],
+  [T.thirty + 10, 14, 800, 360, 1.18],
+  [T.see + 4, 60, 800, 400, 1.3],
+  [T.like - 4, 11, 397, 378, 1.9],
+  [T.days - 3, 10, 360, 378, 3.1],
+  [T.money - 24, 8, 397, 378, 1.9],
+];
+const GAME_KEYS: Key[] = [
+  [SW, 0, 924, 330, 1.38],
+  [T.money + 4, 12, 1440, 349, 3.0],
+  [T.month - 8, 13, 924, 1030, 1.38],
+  [T.wow - 1, 5, 1000, 990, 1.75],
+  [T.players - 6, 9, 886, 272, 3.0],
+  [T.visits - 4, 8, 1163, 272, 3.0],
+  [T.revenue - 4, 8, 1440, 349, 3.0],
+  [T.live - 6, 10, 594, 667, 2.3],
+  [T.live + 16, 14, 1253, 667, 2.3],
+  [T.pass - 7, 11, 540, 3890, 2.2],
+  [T.robux - 6, 9, 1440, 4112, 3.4],
+  [T.robux + 24, 13, 924, 4280, 1.38],
+  [T.where - 7, 11, 924, 2150, 1.38],
+  [T.where + 15, 9, 1424, 2060, 2.4],
+  [T.when - 6, 10, 924, 2540, 1.4],
+  [T.rivals - 6, 10, 924, 2850, 1.38],
+  [T.copies - 6, 10, 760, 3200, 1.65],
+  [T.copies + 8, 44, 760, 3470, 1.65],
+  [T.found - 7, 12, 800, 330, 1.5],
+  [T.hit - 5, 9, 502, 440, 2.6],
+];
+const CAPS: [number, string][] = [
+  [T.pick, 'Pick the *last 30 days.*'], [T.see, 'See *every new game* blowing up.'], [T.like, 'Like *this one.*'], [T.days, '*22 days* old.'], [T.money, '*$240k* a month.'], [T.wow, '*Wow.*'],
+  [T.players, '*Players.*'], [T.visits, '*Visits.*'], [T.revenue, '*Revenue.*'], [T.live, '*Live.*'], [T.pass, 'Every *game pass.*'], [T.robux, 'Every *Robux spent.*'],
+  [T.where, 'Where *the players are.*'], [T.when, 'And *when they play.*'], [T.rivals, 'Its *closest rivals.*'], [T.copies, 'Even *its copies.*'], [T.found, 'Found *a winner?*'], [T.hit, 'Hit *copy.*'], [T.ai, '*Builblox AI* builds your version.'],
+];
 const AI = ['Studying the game', 'Writing the instruction', 'Building your version'];
-const CopyIt: React.FC<{f: number}> = ({f}) => {
-  const a = T.found - 6;
+
+const Tour: React.FC<{f: number}> = ({f}) => {
+  const a = T.pick - 7;
   const b = T.stop - 9;
   if (f < a || f > b + 8) return null;
-  const click = T.hit + 12;
-  const morph = click + 12;
-  const cam = punch(f, click, 0.14, 7);
-  const [sx, sy] = shake(f, click, 9, 7);
-  const press = ci(f, [click - 2, click, click + 5], [0, 1, 0]);
-  const ready = b - 22;
+  const inP = ci(f, [a, a + 14], [0, 1], EXPO);
+  const outP = ci(f, [b, b + 7], [0, 1], IN);
+  const open1 = T.pick + 10;
+  const pick = T.thirty + 6;
+  const fx = pick + 3;
+  const swap = ci(f, [fx, fx + 5], [0, 1]);
+  const cardClick = SW - 2;
+  const copyClick = T.hit + 9;
+  const morph = T.ai - 2;
+  const ai = ci(f, [morph, morph + 8], [0, 1], EXPO);
+  const ready = b - 24;
   const span = (ready - morph - 8) / AI.length;
   const tt = (f - morph - 8) / span;
   const cur = Math.max(0, Math.min(AI.length - 1, Math.floor(tt)));
   const done = ci(f, [ready, ready + 7], [0, 1], EXPO);
-  const B: [number, number] = [1290, 640];
+  const hitP = 1 + 0.05 * ci(f, [copyClick, copyClick + 4], [0, 1], EXPO) * ci(f, [copyClick + 6, copyClick + 16], [1, 0], EXPO) + 0.035 * ci(f, [T.wow, T.wow + 3], [0, 1], EXPO) * ci(f, [T.wow + 5, T.wow + 16], [1, 0], EXPO);
+  const [sx, sy] = shake(f, copyClick, 9, 7);
+  const [wx, wy] = shake(f, T.wow, 8, 6);
+  const gridOut = ci(f, [SW, SW + 6], [0, 1], IN);
+  const gameIn = ci(f, [SW + 1, SW + 11], [1, 0], EXPO);
+  const step = Math.max(0, Math.min(11, Math.floor((f - (T.copies + 5)) / 4)));
+  const flash = Math.max(ci(f, [fx, fx + 2, fx + 10], [0, 0.5, 0]), ci(f, [T.wow, T.wow + 2, T.wow + 12], [0, 0.35, 0]), ci(f, [copyClick, copyClick + 2, copyClick + 12], [0, 0.5, 0]));
   return (
-    <AbsoluteFill style={{transformOrigin: `${B[0]}px 260px`, transform: `translate(${sx}px, ${sy}px) scale(${cam})`}}>
-      <Head f={f} end={b} items={[[T.found, 'Found *a winner?*'], [T.hit, 'Hit *copy.*'], [T.ai, '*Builblox AI* builds your version.']]} top={96} size={100} />
-      <Fly f={f} a={T.found + 4} b={b} from={[-1500, 0]} to={[0, 1100]} din={11}>
-        <div style={{position: 'absolute', left: 150, top: 330, width: 700, transform: `translateY(${Math.sin(f / 15) * 6}px) rotate(-2deg)`}}>
-          <MiniCard id="g05" name="Snipe For Animals" rev="$240,1 k /mo" play="158 817" w={700} on={0.5} />
-        </div>
-      </Fly>
-      {f < morph + 8 ? (
-        <Fly f={f} a={T.found + 10} b={morph} from={[1500, 0]} to={[0, -900]} din={11} dout={6}>
-          <div style={{position: 'absolute', left: 920, top: 540, width: 740, height: 200, borderRadius: 52, background: BLUE_BTN, boxShadow: `0 0 ${70 + press * 80}px rgba(51,95,255,0.9), inset 0 2px 0 rgba(255,255,255,0.4)`, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 26, fontFamily: SANS, fontSize: 72, fontWeight: 600, letterSpacing: '-0.04em', color: '#fff', transform: `scale(${1 - press * 0.1 + 0.02 * Math.sin(f / 5)})`}}>
-            <svg width={66} height={66} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round"><rect x={8} y={8} width={12} height={12} rx={2.5} /><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8" /></svg>
-            Copy this game
+    <AbsoluteFill style={{transform: `translate(${sx + wx}px, ${sy + wy}px)`}}>
+      <AbsoluteFill style={{perspective: 2200}}>
+        <MBlur y={(1 - inP) * inP * 120 + outP * (1 - outP) * 160} style={{position: 'absolute', left: VX, top: VY, width: VW, height: BAR + VH, transformOrigin: '50% 40%', transform: `translateY(${(1 - inP) * 1100 + outP * 1200}px) rotateX(${(1 - inP) * 24}deg) scale(${hitP * (1 - ai * 0.05)})`, filter: ai > 0 ? `brightness(${1 - ai * 0.62})` : undefined}}>
+          <div style={{position: 'absolute', inset: 0, borderRadius: 26, overflow: 'hidden', background: '#000', boxShadow: `0 0 0 1.5px rgba(124,157,255,0.55), 0 0 90px rgba(51,95,255,${0.45 + flash}), 0 60px 120px -40px #000`}}>
+            <div style={{height: BAR, background: '#0B0D13', borderBottom: '1.5px solid #1C2030', display: 'flex', alignItems: 'center', padding: '0 20px', gap: 9, position: 'relative', fontFamily: SANS}}>
+              {[0, 1, 2].map((i) => <span key={i} style={{width: 13, height: 13, borderRadius: '50%', background: '#262B3A'}} />)}
+              <div style={{position: 'absolute', left: '50%', transform: 'translateX(-50%)', height: 30, padding: '0 26px', borderRadius: 15, background: '#151821', fontSize: 16, fontWeight: 500, color: C.grey, display: 'flex', alignItems: 'center', gap: 8}}>
+                <span style={{width: 8, height: 8, borderRadius: '50%', background: C.green}} />builblox.com · TrackBlox
+              </div>
+            </div>
+            <div style={{position: 'relative', width: VW, height: VH, overflow: 'hidden'}}>
+              {/* the grid of tracked games */}
+              {f < SW + 8 ? (
+                <MBlur x={gridOut * (1 - gridOut) * 160} style={{position: 'absolute', inset: 0, transform: `translateX(${-gridOut * 1900}px)`}}>
+                  <Layer f={f} keys={GRID_KEYS}>
+                    {(z) => (
+                      <>
+                        <Img src={staticFile('thumbs/fe/grid.jpg')} style={{position: 'absolute', left: 0, top: 0, width: 1600, height: 1000}} />
+                        {swap > 0 ? <Img src={staticFile('thumbs/fe/g30.jpg')} style={{position: 'absolute', left: 0, top: 0, width: 1600, height: 1000, opacity: swap}} /> : null}
+                        {f >= fx && f < fx + 12 ? <div style={{position: 'absolute', left: 248, width: 1352, top: 150 + ci(f, [fx, fx + 12], [0, 850], EXPO), height: 5, background: 'linear-gradient(90deg, rgba(124,157,255,0), #7C9DFF, rgba(124,157,255,0))', boxShadow: GLOW(1)}} /> : null}
+                        {f >= open1 - 1 && f < pick + 3 ? (
+                          <>
+                            <div style={{position: 'absolute', left: 272, top: 114, width: 99, height: 32, borderRadius: 8, boxShadow: '0 0 0 2px #7C9DFF, 0 0 24px rgba(51,95,255,0.9)'}} />
+                            <Img src={staticFile('thumbs/fe/dd.jpg')} style={{position: 'absolute', left: 270, top: 148, width: 678, height: 366, borderRadius: 10, opacity: ci(f, [open1, open1 + 3], [0, 1]) * ci(f, [pick + 1, pick + 3], [1, 0]), transformOrigin: '10% 0', transform: `scale(${0.94 + 0.06 * ci(f, [open1, open1 + 5], [0, 1], EXPO)})`, boxShadow: '0 30px 60px #000'}} />
+                            {f >= T.thirty ? <div style={{position: 'absolute', left: 277, top: 188, width: 126, height: 30, borderRadius: 7, background: `rgba(51,95,255,${f >= pick ? 0.6 : 0.3})`, boxShadow: '0 0 0 1.5px #7C9DFF, 0 0 18px rgba(51,95,255,0.9)', opacity: ci(f, [pick + 1, pick + 3], [1, 0])}} /> : null}
+                          </>
+                        ) : null}
+                        <Box f={f} a={fx + 3} b={T.see + 2} x={272} y={114} w={190} h={32} z={z} pad={3} />
+                        {[0, 1, 2, 3, 4].map((i) => <Box key={'c' + i} f={f} a={T.see + 8 + i * 4} b={T.blow - 2} x={CARD(i) + 9} y={371} w={88} h={16} z={z} pad={3} r={5} beam={false} />)}
+                        {[0, 1, 2, 4].map((i, n) => <Box key={'g' + i} f={f} a={T.blow + n * 4} b={T.like - 5} x={CARD(i) + 186} y={468} w={58} h={18} z={z} pad={3} r={5} beam={false} />)}
+                        <Box f={f} a={T.like - 2} b={T.days - 3} x={272} y={183} w={250} h={390} z={z} r={10} pad={1} dim />
+                        <Box f={f} a={T.days} b={T.money - 24} x={281} y={370} w={88} h={18} z={z} pad={3} r={5} dim />
+                        <Box f={f} a={T.money - 22} b={SW + 6} x={272} y={183} w={250} h={390} z={z} r={10} pad={1} dim />
+                        <Mouse f={f} a={T.pick - 4} b={T.thirty + 20} size={64 / z} ring={150 / z} path={[[T.pick - 4, 1100, 560], [open1 - 2, 330, 136], [T.thirty, 330, 136], [pick - 2, 348, 208], [T.thirty + 20, 470, 330]]} clicks={[open1, pick]} />
+                        <Mouse f={f} a={T.money - 26} b={SW + 6} size={64 / z} ring={150 / z} path={[[T.money - 26, 640, 540], [cardClick - 2, 420, 290], [SW + 6, 424, 296]]} clicks={[cardClick]} />
+                      </>
+                    )}
+                  </Layer>
+                </MBlur>
+              ) : null}
+              {/* the page of one game */}
+              {f >= SW ? (
+                <MBlur x={gameIn * (1 - gameIn) * 200} style={{position: 'absolute', inset: 0, transform: `translateX(${gameIn * 1900}px)`}}>
+                  <Layer f={f} keys={GAME_KEYS}>
+                    {(z, cy) => (
+                      <>
+                        {GAME_TILES.filter((i) => i * 1400 < cy + VH / z + 500 && (i + 1) * 1400 > cy - VH / z - 500).map((i) => (
+                          <Img key={i} src={staticFile(`thumbs/fe/p${i}.jpg`)} style={{position: 'absolute', left: 0, top: i * 1400, width: 1600, height: 1400}} />
+                        ))}
+                        <Box f={f} a={T.money + 10} b={T.month - 9} x={1306} y={314} w={269} h={69} z={z} dim />
+                        <Box f={f} a={T.month + 4} b={T.players - 7} x={272} y={818} w={1304} h={422} z={z} r={12} pad={0} />
+                        <Box f={f} a={T.players - 1} b={T.visits - 4} x={752} y={237} w={269} h={69} z={z} dim />
+                        <Box f={f} a={T.visits - 1} b={T.revenue - 4} x={1029} y={237} w={269} h={69} z={z} dim />
+                        <Box f={f} a={T.revenue - 1} b={T.live - 6} x={1306} y={314} w={269} h={69} z={z} dim />
+                        <Box f={f} a={T.live - 1} b={T.live + 16} x={272} y={537} w={644} h={260} z={z} r={12} pad={0} dim />
+                        <Box f={f} a={T.live + 24} b={T.pass - 8} x={932} y={537} w={644} h={260} z={z} r={12} pad={0} dim />
+                        {f >= T.live && f < T.pass - 6 ? (
+                          <div style={{position: 'absolute', left: 428, top: 547, height: 22, padding: '0 9px', borderRadius: 11, background: 'rgba(43,213,118,0.16)', border: '1px solid rgba(43,213,118,0.7)', display: 'flex', alignItems: 'center', gap: 5, color: C.green, fontFamily: SANS, fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', transform: `scale(${spring(f, T.live, 12)})`, boxShadow: '0 0 16px rgba(43,213,118,0.6)'}}>
+                            <span style={{width: 6, height: 6, borderRadius: '50%', background: C.green, opacity: 0.4 + 0.6 * Math.abs(Math.sin(f / 3))}} />LIVE
+                          </div>
+                        ) : null}
+                        <Box f={f} a={T.pass + 1} b={T.robux - 7} x={289} y={3734} w={245} h={312} z={z} r={12} pad={0} />
+                        <Box f={f} a={T.pass + 12} b={T.robux - 7} x={545} y={3734} w={245} h={312} z={z} r={12} pad={0} />
+                        <Box f={f} a={T.robux} b={T.robux + 23} x={1330} y={4097} w={232} h={30} z={z} dim />
+                        <Box f={f} a={T.robux + 32} b={T.where - 8} x={272} y={4085} w={1304} h={385} z={z} r={12} pad={0} />
+                        <Box f={f} a={T.where + 1} b={T.where + 14} x={289} y={1909} w={985} h={491} z={z} r={12} pad={0} />
+                        <Box f={f} a={T.where + 20} b={T.when - 7} x={1290} y={1909} w={269} h={300} z={z} r={12} pad={0} dim />
+                        <Box f={f} a={T.when} b={T.rivals - 7} x={283} y={2508} w={1282} h={122} z={z} r={10} dim />
+                        {[0, 1, 2, 3, 4].map((i) => <Box key={'r' + i} f={f} a={T.rivals + 1 + i * 4} b={T.copies - 7} x={289 + i * 256} y={2742} w={246} h={212} z={z} r={10} pad={0} />)}
+                        <Box f={f} a={T.copies + 5} b={T.found - 8} x={289} y={3053 + step * 50} w={1270} h={46} z={z} r={8} pad={2} beam={false} />
+                        <Box f={f} a={T.hit - 2} b={T.ai} x={272} y={450} w={460} h={42} z={z} r={10} pad={3} dim />
+                        <Mouse f={f} a={T.hit - 8} b={copyClick + 12} size={64 / z} ring={150 / z} path={[[T.hit - 8, 860, 640], [copyClick - 2, 520, 476], [copyClick + 12, 524, 480]]} clicks={[copyClick]} />
+                      </>
+                    )}
+                  </Layer>
+                </MBlur>
+              ) : null}
+              <AbsoluteFill style={{background: `rgba(124,157,255,${flash})`, mixBlendMode: 'screen'}} />
+            </div>
           </div>
-          <div style={{position: 'absolute', left: 920, top: 770, width: 740, textAlign: 'center', fontFamily: SANS, fontSize: 27, color: C.grey, lineHeight: 1.35}}>Builblox studies this game and writes the instruction to build one of the same kind.</div>
-        </Fly>
-      ) : null}
+          <Beam f={f} r={26} w={3} speed={4} len={34} />
+          <Beam f={f} r={26} w={3} speed={4} len={34} phase={180} />
+        </MBlur>
+      </AbsoluteFill>
+      {/* captions */}
+      <div style={{opacity: 1 - outP}}>
+        <Head f={f} end={b} items={CAPS} top={880} size={104} />
+      </div>
+      {/* Builblox AI builds the copy */}
       {f >= morph ? (
-        <Fly f={f} a={morph + 1} b={b + 1} from={[0, 800]} to={[0, 1100]} din={10}>
-          <div style={{position: 'absolute', left: 900, top: 330, width: 870, height: 600, borderRadius: 44, ...surf(0.85), boxSizing: 'border-box', padding: 44, fontFamily: SANS, overflow: 'hidden', transform: `scale(${1 + 0.03 * Math.sin(done * Math.PI)})`}}>
+        <Fly f={f} a={morph + 1} b={b + 1} from={[0, 900]} to={[0, 1100]} din={10}>
+          <div style={{position: 'absolute', left: 525, top: 130, width: 870, height: 600, borderRadius: 44, ...surf(0.85), boxSizing: 'border-box', padding: 44, fontFamily: SANS, transform: `scale(${1 + 0.03 * Math.sin(done * Math.PI)})`}}>
+            <Beam f={f} r={44} w={3} speed={9} />
             <div style={{opacity: 1 - done}}>
               <div style={{display: 'flex', alignItems: 'center', gap: 22}}>
                 <div style={{position: 'relative', width: 96, height: 96}}>
@@ -612,6 +520,8 @@ const CopyIt: React.FC<{f: number}> = ({f}) => {
                   <div style={{fontSize: 40, fontWeight: 600, letterSpacing: '-0.03em', color: C.ink}}>Builblox AI</div>
                   <div style={{fontSize: 26, color: C.grey}}>{`${AI[cur]}${'.'.repeat(1 + (Math.floor(f / 4) % 3))}`}</div>
                 </div>
+                <div style={{flex: 1}} />
+                <Img src={th('g05')} style={{width: 150, height: 84, objectFit: 'cover', borderRadius: 14, boxShadow: '0 0 0 1.5px rgba(124,157,255,0.6)'}} />
               </div>
               <div style={{display: 'flex', flexDirection: 'column', gap: 16, marginTop: 40}}>
                 {AI.map((s, i) => {
@@ -640,11 +550,11 @@ const CopyIt: React.FC<{f: number}> = ({f}) => {
           </div>
         </Fly>
       ) : null}
-      <Mouse f={f} a={T.found + 14} b={click + 14} path={[[T.found + 14, 1780, 1040], [click - 3, B[0], B[1] + 10], [click + 14, B[0] + 16, B[1] + 30]]} clicks={[click]} />
     </AbsoluteFill>
   );
 };
 
+/* ───────── 12. Stop guessing. Spy. Copy. Ship. ───────── */
 /* ───────── 12. Stop guessing. Spy. Copy. Ship. ───────── */
 const End: React.FC<{f: number}> = ({f}) => {
   if (f < T.stop - 6) return null;
@@ -698,18 +608,14 @@ export const TrackBlox: React.FC = () => {
   const f = useCurrentFrame();
   return (
     <AbsoluteFill style={{background: C.bg}}>
-      <Backdrop f={f} />
+      <LightStage f={f} />
       <Intro f={f} />
       <Search f={f} />
+      <Backdrop f={f} />
       <Until f={f} />
       <Meet f={f} />
       <Catalogue f={f} />
-      <Snipe f={f} />
-      <Stats f={f} />
-      <Store f={f} />
-      <Where f={f} />
-      <Rivals f={f} />
-      <CopyIt f={f} />
+      <Tour f={f} />
       <End f={f} />
       <Audio src={staticFile('soundtrack.wav')} />
     </AbsoluteFill>

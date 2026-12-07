@@ -69,8 +69,8 @@ export const Fly: React.FC<{
 };
 
 /* Headline: regular black, with *bold* segments. Each word rises out of a mask. */
-export const Line: React.FC<{text: string; f: number; size?: number; stagger?: number; color?: string; bold?: number; regular?: number}> = ({
-  text, f, size = 120, stagger = 2, color, bold = 600, regular = 400,
+export const Line: React.FC<{text: string; f: number; size?: number; stagger?: number; color?: string; bold?: number; regular?: number; accent?: string; align?: string}> = ({
+  text, f, size = 120, stagger = 2, color, bold = 600, regular = 400, accent, align = 'center',
 }) => {
   const words: {w: string; b: boolean}[] = [];
   let b = false;
@@ -94,12 +94,12 @@ export const Line: React.FC<{text: string; f: number; size?: number; stagger?: n
   const neon = `0 0 ${size * 0.1}px rgba(51,95,255,${0.95 * glow}), 0 0 ${size * 0.3}px rgba(51,95,255,${0.75 * glow}), 0 0 ${size * 0.7}px rgba(80,130,255,${0.5 * glow})`;
   const base = undefined;
   return (
-    <div style={{display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: `0 ${size * 0.27}px`, fontFamily: SANS, fontSize: size, letterSpacing: '-0.045em', lineHeight: 1.12, color: color ?? C.ink, textShadow: base}}>
+    <div style={{display: 'flex', flexWrap: 'wrap', justifyContent: align, gap: `0 ${size * 0.27}px`, fontFamily: SANS, fontSize: size, letterSpacing: '-0.045em', lineHeight: 1.12, color: color ?? C.ink, textShadow: base}}>
       {words.map((x, i) => {
         const p = ci(f, [i * stagger, i * stagger + 8], [0, 1], EXPO);
         return (
           <span key={i} style={{display: 'inline-block', overflow: p >= 1 ? 'visible' : 'hidden', textShadow: x.b && glow > 0 ? neon : undefined, padding: `0 ${size * 0.05}px ${size * 0.14}px`, margin: `0 ${-size * 0.05}px ${-size * 0.14}px`}}>
-            <span style={{display: 'inline-block', color: x.b ? C.sky : undefined, fontWeight: x.b ? bold : regular, transform: `translateY(${(1 - p) * 112}%)`}}>{x.w}</span>
+            <span style={{display: 'inline-block', color: x.b ? accent ?? C.sky : undefined, fontWeight: x.b ? bold : regular, transform: `translateY(${(1 - p) * 112}%)`}}>{x.w}</span>
           </span>
         );
       })}
@@ -142,7 +142,7 @@ export const RobloxMark: React.FC<{size: number; color?: string}> = ({size, colo
 );
 
 /* Mouse pointer following keyframes [frame, x, y]; `clicks` are frames where it presses. */
-export const Mouse: React.FC<{f: number; path: [number, number, number][]; clicks?: number[]; a?: number; b?: number; size?: number}> = ({f, path, clicks = [], a, b, size = 84}) => {
+export const Mouse: React.FC<{f: number; path: [number, number, number][]; clicks?: number[]; a?: number; b?: number; size?: number; ring?: number}> = ({f, path, clicks = [], a, b, size = 84, ring = 220}) => {
   const from = a ?? path[0][0];
   const to = b ?? path[path.length - 1][0] + 20;
   if (f < from || f > to) return null;
@@ -156,11 +156,25 @@ export const Mouse: React.FC<{f: number; path: [number, number, number][]; click
       {clicks.map((c) => {
         if (f < c || f > c + 16) return null;
         const r = ci(f, [c, c + 16], [0, 1], EXPO);
-        return <div key={c} style={{position: 'absolute', left: x - 110 * r, top: y - 110 * r, width: 220 * r, height: 220 * r, borderRadius: '50%', border: `${8 * (1 - r) + 1}px solid ${C.sky}`, opacity: 1 - r, zIndex: 50}} />;
+        return <div key={c} style={{position: 'absolute', left: x - (ring / 2) * r, top: y - (ring / 2) * r, width: ring * r, height: ring * r, borderRadius: '50%', border: `${(ring / 28) * (1 - r) + ring / 220}px solid ${C.sky}`, opacity: 1 - r, zIndex: 50}} />;
       })}
       <svg width={size} height={size} viewBox="0 0 24 24" style={{position: 'absolute', left: x - size * 0.16, top: y - size * 0.1, opacity: op, transform: `scale(${1 - press * 0.2})`, transformOrigin: '15% 10%', filter: 'drop-shadow(0 8px 12px rgba(0,0,0,0.28))', zIndex: 51}}>
         <path d="M4 2.5 L4 19 L8.6 14.9 L11.6 21.5 L14.4 20.3 L11.5 13.8 L17.8 13.8 Z" fill="#fff" stroke="#0A0A0B" strokeWidth={1.3} strokeLinejoin="round" />
       </svg>
     </>
+  );
+};
+
+/* Border beam: a fluorescent light travelling along the outline of the parent (which must be positioned). */
+export const Beam: React.FC<{f: number; r?: number; w?: number; speed?: number; color?: string; on?: number; phase?: number; len?: number}> = ({f, r = 24, w = 3, speed = 5, color = '124,157,255', on = 1, phase = 0, len = 26}) => {
+  if (on <= 0.01) return null;
+  const a = (f * speed + phase) % 360;
+  const g = `conic-gradient(from ${a}deg, rgba(${color},0) 0%, rgba(${color},0) ${100 - len}%, rgba(${color},1) ${100 - len * 0.3}%, #fff ${100 - len * 0.06}%, rgba(${color},0) 100%)`;
+  const ring = (k: number): React.CSSProperties => ({position: 'absolute', inset: -w * k, borderRadius: r + w * k, padding: w * k * 1.4, background: g, WebkitMask: 'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)', WebkitMaskComposite: 'xor', maskComposite: 'exclude', boxSizing: 'border-box'});
+  return (
+    <div style={{position: 'absolute', inset: 0, pointerEvents: 'none', opacity: on}}>
+      <div style={{position: 'absolute', inset: 0, filter: `blur(${w * 4}px)`}}><div style={ring(3)} /></div>
+      <div style={ring(1)} />
+    </div>
   );
 };
