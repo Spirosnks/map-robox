@@ -69,7 +69,7 @@ Parallélisme de vidéos : `pLimit(4)`, à régler sur le nombre de cœurs. Mill
 
 ## Liens
 - Complète [[Remotion - Rendu, Lambda et export]] et [[Remotion - SaaS et Player]] par un cas d'usage concret ; même logique de gabarit que [[iArt - Publicité - Créas en lot et specs plateformes]].
-- [[Remotion - Séquences, timing et Track]] · [[Remotion - Transitions et overlays]] · [[Remotion - Polices et texte]] · [[Storytelling et structure d'une vidéo motion]] · [[iArt - Data - Charts, infographies et slides]] · [[iArt - Vidéos personnalisées en lot]] · [[iArt Motion Skills - index]]
+- [[Remotion - Séquences, timing et Track]] · [[Remotion - Transitions et overlays]] · [[Remotion - Polices et texte]] · [[Storytelling et structure d'une vidéo motion]] · [[iArt - Data - Charts animés et bar chart race]] · [[iArt - Vidéos personnalisées en lot]] · [[iArt Motion Skills - index]]
 
 ## 💎 À retenir
 Un schéma Zod, un gabarit en fonction pure des props, des compteurs en `spring` à `damping: 200` avec `tabular-nums`, un crescendo vers le chiffre le plus flatteur, et une carte de fin immobile deux secondes. Bundler une fois, valider chaque ligne, nommer par identifiant.
