@@ -1,0 +1,13 @@
+{
+  "name": "ai-studio",
+  "version": "1.0.0",
+  "description": "Build scroll-driven websites (scroll films, layered parallax, self-drawing paths, sideways reels) from the complete source of real Scrolltide builds, in Scrolltide's measured house style, and check them with screenshots at scroll checkpoints on desktop and phone.",
+  "author": {
+    "name": "Scrolltide",
+    "url": "https://www.scrolltide.co"
+  },
+  "homepage": "https://github.com/scrolltide/ai-studio-skill",
+  "repository": "https://github.com/scrolltide/ai-studio-skill",
+  "license": "MIT",
+  "keywords": ["website", "landing page", "scroll animation", "scrollytelling", "parallax", "frame sequence", "lenis"]
+}
