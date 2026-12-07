@@ -401,7 +401,7 @@ const Test: React.FC = () => {
             </div>
           </div>
         </AbsoluteFill>
-        <div style={{position: 'absolute', left: 110, top: 300, width: 600}}>
+        <div style={{position: 'absolute', left: 110, top: 300, width: 520}}>
           {f < 58 ? <Words text="It plays your game." f={f - 6} size={104} weight={800} align="left" accent={{plays: C.blue}} out={50} /> : f < 86 ? <Words text="Finds the bugs." f={f - 58} size={104} weight={800} align="left" accent={{bugs: C.red}} out={24} /> : <Words text="And fixes them." f={f - 86} size={104} weight={800} align="left" accent={{fixes: C.green}} />}
         </div>
       </Drift>
@@ -422,7 +422,7 @@ const Change: React.FC = () => {
   const k = W / 1231; // game_win scale (cover, top aligned approx)
   const land = ci(f, [0, 9], [0, 1], EXPO);
   // cursor path (window coords)
-  const pts: [number, number, number][] = [[1500, 30, 4], [1262, 34, 14], [1262, 34, 20], [420, 520, 30], [760, 300, 38], [1385, 395, 46], [1385, 395, 110]];
+  const pts: [number, number, number][] = [[1500, 30, 4], [1262, 34, 14], [1262, 34, 20], [420, 520, 30], [760, 300, 38], [400, 505, 46], [400, 505, 110]];
   let cx = pts[0][0];
   let cy = pts[0][1];
   for (let i = 0; i < pts.length - 1; i++) {
@@ -435,10 +435,10 @@ const Change: React.FC = () => {
   const press = ci(f, [14, 16], [0, 1]) - ci(f, [17, 20], [0, 1]) + ci(f, [47, 49], [0, 1]) - ci(f, [50, 53], [0, 1]);
   const lock = ci(f, [48, 54], [0, 1], EXPO);
   const bubble = ci(f, [58, 65], [0, 1], EXPO);
-  const typed = ci(f, [64, 76], [0, 12]);
+  const typed = ci(f, [64, 76], [0, 14]);
   const grow = ci(f, [80, 88], [0, 1], EXPO);
   const out = ci(f, [102, 110], [0, 1], IN);
-  const dice = {x: 1091 * k, y: 262 * k - 20, s: 110 * k};
+  const dice = {x: 345, y: 350, s: 140};
   return (
     <AbsoluteFill style={{opacity: 1 - out, filter: out > 0 ? `blur(${out * 10}px)` : undefined}}>
       <AbsoluteFill style={{...center, transform: `scale(${(1.35 - 0.35 * land) * (1 + ci(f, [40, 100], [0, 0.07]))})`, transformOrigin: '72% 45%'}}>
@@ -447,18 +447,18 @@ const Change: React.FC = () => {
             <Shot src={FINAL} style={{objectPosition: 'top'}} />
             <NeonBox x={330} y={420} w={150} h={170} p={ci(f, [26, 29, 33, 36], [0, 1, 1, 0])} />
             <NeonBox x={640} y={150} w={240} h={230} p={ci(f, [34, 37, 41, 44], [0, 1, 1, 0])} />
-            <NeonBox x={dice.x - 16} y={dice.y - 16} w={dice.s + 32} h={dice.s + 32} p={Math.max(ci(f, [43, 46], [0, 0.8]), lock) * (1 - grow)} label={lock > 0 ? 'Dice · Part' : undefined} lock={lock > 0} />
+            <NeonBox x={dice.x - 16} y={dice.y - 16} w={dice.s + 32} h={dice.s + 32} p={Math.max(ci(f, [43, 46], [0, 0.8]), lock) * (1 - grow)} label={lock > 0 ? 'Tower · Model' : undefined} lock={lock > 0} />
             {/* grown dice */}
             {grow > 0 ? (
-              <div style={{position: 'absolute', left: dice.x, top: dice.y, width: dice.s, height: dice.s, overflow: 'hidden', borderRadius: 14, transform: `scale(${1 + grow * 1.3})`, boxShadow: `0 0 ${60 * (1 - grow) + 10}px rgba(255,190,40,0.9)`}}>
-                <Img src={staticFile(FINAL)} style={{position: 'absolute', left: -dice.x, top: -dice.y - 0, width: W, height: 1032 * k, objectFit: 'cover', objectPosition: 'top'}} />
+              <div style={{position: 'absolute', left: dice.x, top: dice.y, width: dice.s, height: dice.s, overflow: 'hidden', borderRadius: 14, transformOrigin: '50% 100%', transform: `scale(${1 + grow * 0.25}, ${1 + grow * 0.9})`, boxShadow: `0 0 ${60 * (1 - grow) + 10}px rgba(80,255,150,0.9)`}}>
+                <Img src={staticFile(FINAL)} style={{position: 'absolute', left: -dice.x, top: -dice.y - 0, width: W, height: 826 * k, objectFit: 'cover', objectPosition: 'top'}} />
               </div>
             ) : null}
-            <Ripple x={dice.x + dice.s / 2} y={dice.y + dice.s / 2} f={f - 80} color="#FFC531" max={520} />
+            <Ripple x={dice.x + dice.s / 2} y={dice.y + dice.s / 2} f={f - 80} color="#4DFF9A" max={520} />
           </Window>
           {/* bubble prompt */}
           <div style={{position: 'absolute', left: 560, top: 470, transformOrigin: '100% 0%', transform: `scale(${bubble})`, opacity: bubble}}>
-            <PromptBox w={780} h={250} text="Make it huge" chars={typed} placeholder="What do you want to change at this spot?" chip="Dice" fontSize={40} caret={f % 14 < 9} glow={0.8} sendPress={ci(f, [77, 79], [0, 1]) - ci(f, [80, 83], [0, 1])} />
+            <PromptBox w={780} h={250} text="Make it taller" chars={typed} placeholder="What do you want to change at this spot?" chip="Tower" fontSize={40} caret={f % 14 < 9} glow={0.8} sendPress={ci(f, [77, 79], [0, 1]) - ci(f, [80, 83], [0, 1])} />
           </div>
           {f >= 84 ? (
             <div style={{position: 'absolute', left: 60, top: 150, display: 'flex', alignItems: 'center', gap: 14, background: C.green, color: '#fff', fontFamily: SANS, fontWeight: 800, fontSize: 44, padding: '16px 34px', borderRadius: 999, transform: `scale(${ci(f, [84, 91], [0.4, 1], EXPO)})`, boxShadow: '0 16px 40px rgba(31,191,99,0.4)'}}>
@@ -466,7 +466,7 @@ const Change: React.FC = () => {
             </div>
           ) : null}
           <Ripple x={1262 + 14} y={34 + 14} f={f - 15} max={120} />
-          <Ripple x={1385 + 10} y={395 + 10} f={f - 48} color="#35E0FF" max={200} />
+          <Ripple x={400 + 10} y={505 + 10} f={f - 48} color="#35E0FF" max={200} />
           <Cursor x={cx} y={cy} press={Math.max(0, press)} size={58} />
         </div>
       </AbsoluteFill>
