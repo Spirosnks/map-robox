@@ -1,5 +1,7 @@
 import numpy as np, wave, json
-SR=44100; DUR=47.0; N=int(SR*DUR); t=np.arange(N)/SR
+_wm=json.load(open('src/warp.json')); _xs=[a for a,b in _wm['map']]; _ys=[b for a,b in _wm['map']]
+W=lambda old: float(np.interp(old,_ys,_xs)); Ws=lambda sec: W(sec*30)/30
+SR=44100; DUR=_wm['dur']/30; N=int(SR*DUR); t=np.arange(N)/SR
 rng=np.random.default_rng(11)
 def note(m): return 440*2**((m-69)/12)
 def env(n,a,d):
@@ -12,7 +14,7 @@ def lp(x,a):
     y=np.empty_like(x); acc=0.0
     for i in range(len(x)): acc+=a*(x[i]-acc); y[i]=acc
     return y
-f2s=lambda f: f/30
+f2s=lambda f: W(f)/30
 # 120 BPM, 2 s bars. C major, bright: C - G - Am - F
 Cc=[48,55,60,64]; G=[43,55,59,62]; Am=[45,57,60,64]; F=[41,53,57,60]
 prog=[Cc,G,Am,F]; bars=[prog[i%4] for i in range(24)]
@@ -26,41 +28,37 @@ for b,ch in enumerate(bars):
     e=np.minimum(x/0.3,1)*np.minimum((2.2-x)/0.3,1); place(pad,s*e*0.03,b*2)
 # pluck arp 8ths from 5 s (prompt) to 42.3 s, brighter from 14 s (build)
 arp=np.zeros(N); pat=[1,2,3,2,1,3,2,3]
-for i in range(int(5/0.25),int(42.3/0.25)):
+for i in range(int(Ws(5)/0.25),int(Ws(42.3)/0.25)):
     tt=i*0.25; ch=bars[int(tt//2)]; m=ch[pat[i%8]]+12
-    n=int(0.3*SR); x=np.arange(n)/SR; f=note(m); br=4 if tt>=14 else 2
+    n=int(0.3*SR); x=np.arange(n)/SR; f=note(m); br=4 if tt>=Ws(14) else 2
     s=sum(np.sin(2*np.pi*f*k*x)/k for k in range(1,br+1))
-    place(arp,s*env(n,0.004,0.08)*(0.085 if tt>=14 else 0.05),tt)
+    place(arp,s*env(n,0.004,0.08)*(0.085 if tt>=Ws(14) else 0.05),tt)
 d=int(0.375*SR); arp[d:]+=arp[:-d]*0.3
 # drums 14 s .. 42.3 s (break 27.8-28.2 before test, 32-32.3 before change)
 kick=np.zeros(N); duck=np.ones(N); hat=np.zeros(N); clap=np.zeros(N); bass=np.zeros(N)
 def mk_kick(a=1.0):
     n=int(0.3*SR); x=np.arange(n)/SR; f=48+110*np.exp(-x/0.03); return np.sin(2*np.pi*np.cumsum(f)/SR)*np.exp(-x/0.1)*a
-for i in range(28,85):
+for i in range(int(Ws(14)*2),int(Ws(42.3)*2)+1):
     tt=i*0.5
-    if 17.8<=tt<20.0 or tt>=42.3: continue   # breakdown under "No install" 
+    if Ws(18.0)<=tt<Ws(20.0) or tt>=Ws(42.3): continue   # breakdown under "No install" 
     place(kick,mk_kick(0.6),tt)
     n=int(0.25*SR); x=np.arange(n)/SR; i0=int(tt*SR); duck[i0:i0+n]=np.minimum(duck[i0:i0+n],0.5+0.5*(x/0.25))
     n=int(0.05*SR); s=rng.standard_normal(n); s=s-lp(s,0.3); place(hat,s*env(n,0.001,0.012)*0.07,tt+0.25)
     if i%2==1:
         n=int(0.18*SR); s=rng.standard_normal(n); s=lp(s,0.5)-lp(s,0.05); place(clap,s*env(n,0.002,0.05)*0.22,tt)
-for i in range(56,170):
+for i in range(int(Ws(14)*4),int(Ws(42.3)*4)+2):
     tt=i*0.25
-    if 17.8<=tt<20.0 or tt>=42.3: continue
+    if Ws(18.0)<=tt<Ws(20.0) or tt>=Ws(42.3): continue
     m=bars[int(tt//2)][0]
     if m<40: m+=12
     n=int(0.22*SR); x=np.arange(n)/SR; f=note(m-12 if m>=48 else m)
     place(bass,(np.sin(2*np.pi*f*x)+0.4*np.sin(2*np.pi*2*f*x))*env(n,0.005,0.12)*0.16,tt)
 mus=pad*duck+arp*(0.5+0.5*duck)+bass*duck+kick+hat+clap
 g=np.clip(t/0.5,0,1)*np.clip((DUR-t)/3.0,0,1)
-g*=np.where(t>44.1, 0.55, 1.0)
+g*=np.where(t>Ws(44.1), 0.55, 1.0)
 mus*=g
 # duck under voice
-vo=json.load(open('/tmp/claude-0/s/954815003952/scratchpad/launch/vo/vo.json'))
-starts=[6,98,156,262,350,425,545,604,674,806,846,970,1012,1080,1175,1275,1362]
-vg=np.ones(N)
-for v,s in zip(vo,starts):
-    a=int((s/30-0.12)*SR); b=int((s/30+v['dur']+0.15)*SR); vg[max(0,a):b]=0.42
+vg=np.ones(N); vg[int(0.0*SR):int((_xs[-2]/30+1.0)*SR)]=0.40
 k=int(0.12*SR); vg=np.convolve(vg,np.ones(k)/k,mode='same')
 mus*=vg
 # SFX

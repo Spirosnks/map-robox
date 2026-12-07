@@ -1,5 +1,6 @@
 import React from 'react';
-import {AbsoluteFill, Audio, Img, Sequence, random, staticFile, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, Audio, Freeze, Img, Sequence, interpolate, random, staticFile, useCurrentFrame} from 'remotion';
+import warp from './warp.json';
 import {C, Cursor, Drift, EXPO, IN, INOUT, Icon, MONO, Ripple, SANS, Words, ci, noise} from './lib';
 import {FEATURES, PromptBox, Shot, StepRow, Window, shadow} from './ui';
 import {Aurora, GlowBorder, LovableLogo, Shimmer, Sparkles, Sweep, glass} from './fx';
@@ -614,13 +615,17 @@ const Cta: React.FC = () => {
 };
 
 /* ---------- Timeline ---------- */
-const VO: [string, number][] = [
-  ['00_hook', 6], ['01_brand', 98], ['02_type', 156], ['03_send', 262], ['04_plan', 350], ['05_build', 425], ['06_noinstall', 545], ['07_needs', 604],
-  ['08_list', 674], ['09_more', 806], ['10_test', 846], ['11_change', 970], ['12_pick', 1012], ['13_play', 1080], ['14_publish', 1175], ['15_cta', 1275], ['16_end', 1362],
-];
-export const DURATION = 1410;
+export const DURATION = warp.dur;
+const XS = warp.map.map((p) => p[0]);
+const YS = warp.map.map((p) => p[1]);
+/* The picture is time-warped onto the voice: each phrase start pulls its scene. */
+const Warped: React.FC<{children: React.ReactNode}> = ({children}) => {
+  const f = useCurrentFrame();
+  return <Freeze frame={interpolate(f, XS, YS, {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})}>{children}</Freeze>;
+};
 export const BuilbloxLaunch: React.FC = () => (
   <AbsoluteFill style={{background: C.bg}}>
+    <Warped>
     <Background />
     <Sequence from={0} durationInFrames={90}><Hook /></Sequence>
     <Sequence from={90} durationInFrames={60}><Brand /></Sequence>
@@ -634,9 +639,8 @@ export const BuilbloxLaunch: React.FC = () => (
     <Sequence from={1075} durationInFrames={95}><Play /></Sequence>
     <Sequence from={1170} durationInFrames={100}><Publish /></Sequence>
     <Sequence from={1270} durationInFrames={140}><Cta /></Sequence>
-    {VO.map(([k, at]) => (
-      <Sequence key={k} from={at}><Audio src={staticFile(`vo/${k}.mp3`)} /></Sequence>
-    ))}
+    </Warped>
+    <Audio src={staticFile('vo/full.mp3')} />
     <Audio src={staticFile('soundtrack.wav')} />
   </AbsoluteFill>
 );
