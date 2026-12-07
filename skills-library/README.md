@@ -16,7 +16,7 @@ Seuls sont retirés : `.git`, `node_modules`, les médias de démo de plus de 1 
 | `whaleyxbt-claude-motion` | whaleyxbt/claude-motion | 4 | MIT |
 | `CloudAI-X-threejs-skills` | CloudAI-X/threejs-skills | 13 | MIT |
 | `gamedev-skills` | gamedev-skills/awesome-gamedev-agent-skills | 80 | Apache-2.0 |
-| `iart-ai/` | iart-ai/motion-skills + 19 dépôts | 56 | MIT (voir chaque dépôt) |
+| `iart-ai/` | iart-ai/motion-skills + 18 dépôts | 55 | MIT |
 | `lucasmarkes-hairline` | lucasmarkes/hairline | 2 (+ 33 figures) | MIT |
 | `wheresryan22-anatomy` | wheresryan22/anatomy | 1 (+ kit iso, exemples) | MIT |
 | `annnguyentt-anatomy-reveal` | annnguyentt/anatomy-reveal-skill | 1 | MIT |
@@ -30,6 +30,7 @@ Téléchargé pour usage personnel, mais **non redistribuable** dans un dépôt 
 - `mattypark-Motion-graphics-skill` (« All rights reserved »)
 - `remotion-dev-skills` (licence Remotion)
 - `scrolltide-library` (builds © Scrolltide)
+- `iart-generative-illustration-skills` (aucune licence dans le dépôt)
 
 Pour les récupérer ailleurs : `bash skills-library/fetch-private.sh`.
 

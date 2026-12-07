@@ -45,7 +45,7 @@ const transform = `translate(${960 - tx * scale}px, ${540 - ty * scale}px) scale
 - Imagerie Earth Studio : conserver l'attribution Google incrustée et respecter ses conditions d'usage.
 - Vérifier **deux frames adjacentes** dans un mouvement : l'overlay doit tenir 2 frames pendant que la base avance.
 - « Vox-style » n'est qu'un raccourci esthétique, sans affiliation.
-- **Recoupement** : [[Remotion - Cartes (maps)]] couvre les cartes à tuiles (Mapbox, MapLibre, MapTiler, Cesium) et impose de n'en choisir qu'une ; cette skill ajoute le chemin **d3-geo sans tuiles** (aucune clé d'API) et le chemin Earth Studio → AE, absents du vault. La saccade 12 fps rejoint l'animation « on twos » de [[iArt - Motion design - Principes, easing et Graph Editor]].
+- **Recoupement** : [[Remotion - Cartes (maps)]] couvre les cartes à tuiles (Mapbox, MapLibre, MapTiler, Cesium) et impose de n'en choisir qu'une ; cette skill ajoute le chemin **d3-geo sans tuiles** (aucune clé d'API) et le chemin Earth Studio → AE, absents du vault. La saccade 12 fps rejoint le « on twos » de [[Timing et durées]] et l'option `posterize` de [[Remotion - Animations, interpolate et spring]] (alternative au calcul manuel de `f`, complément).
 
 ## Liens
 [[Remotion - Cartes (maps)]] · [[After Effects]] · [[iArt - Motion design - After Effects et Remotion]] · [[iArt - Web - SVG et Lottie]] · [[Général - Rendu déterministe image par image]] · [[iArt Motion Skills - index]]

@@ -9,7 +9,7 @@ tags: [motion, audio, python, beat-tracking, onset, tempo, bpm, analyse-musicale
 
 > Bibliothèque Python d'analyse audio/musicale : **tempo (BPM), positions des beats, onsets (attaques), énergie, spectre**. Pour le motion design : transformer une musique en **liste de timestamps et de courbes** qui pilotent cuts, pulses et animations (voir [[Sync animation sur la musique (pipeline librosa)]]).
 
-Version lue : **1.1.0dev** (branche après la 1.0.0 « stable » d'août 2026 et la 1.0.1 de novembre 2026). Python récent (génériques PEP 695 dans le code).
+Version lue : **1.1.0dev** (branche après la 1.0.0 « stable » d'août 2026 et la 1.0.1 de novembre 2026). Python récent (génériques PEP 695 dans le code). Version **testée** : 1.0.1 (PyPI, `pip install librosa`, Python 3.13) — toutes les signatures citées ici y sont identiques.
 
 ## Quand l'utiliser
 - Caler des coupes / apparitions sur les **beats** d'une musique (clip, reel, lyric video).
@@ -72,7 +72,7 @@ for i, e in enumerate(energy):
     prev = smooth[i - 1] if i else 0
     smooth[i] = e if e > prev else prev * 0.85 + e * 0.15
 ```
-Astuce : choisir `hop_length = sr // FPS` (ex. 22050 // 30 = 735) donne directement **une valeur par image vidéo** (pas besoin d'interpoler, au décalage de centrage près).
+Astuce : choisir `hop_length = sr // FPS` (ex. 22050 // 30 = 735) donne directement **une valeur par image vidéo** (pas besoin d'interpoler, au décalage de centrage près). Testé : on obtient N+1 valeurs pour N images (601 pour 600) → tronquer à `[:N]`.
 
 ### Onsets « accents » (coupes, flashs)
 ```python
@@ -86,17 +86,20 @@ onsets = librosa.onset.onset_detect(onset_envelope=onset_env, sr=sr, units="time
 dtempo = librosa.feature.tempo(y=y, sr=sr, aggregate=None, std_bpm=4)
 tempo, beats = librosa.beat.beat_track(y=y, sr=sr, bpm=dtempo, units="time", trim=False)
 ```
+À réserver aux musiques dont le tempo bouge vraiment : testé sur un clic régulier à 120 BPM, `std_bpm=4` fait basculer 85 % des frames sur **60 BPM** et ne rend que 21 beats sur 39 (un sur deux). Contrôler `np.unique(np.round(dtempo))` ; sur un tempo fixe, garder `beat_track` simple.
 
 ### Downbeats / mesures (complément)
 librosa ne détecte pas les temps forts (« 1 » de la mesure). Approximation : un beat sur 4 (`beats[::4]`) en choisissant la phase (0–3) qui maximise l'onset strength moyenne ; ou utiliser `madmom`/`beat_this` (à vérifier).
 
 ## Pièges à éviter
-- **Erreurs d'octave** : 70 vs 140 BPM, 90 vs 180. Contraindre via `start_bpm` ou un `prior` (`scipy.stats.uniform(60, 120)`), ou diviser/multiplier selon l'oreille.
+- **Erreurs d'octave** : 70 vs 140 BPM, 90 vs 180. Contraindre via `start_bpm` (testé : `start_bpm=60` sur un morceau à 120 → 60 BPM, donc ça marche dans les deux sens) ou un `prior`, ou diviser/multiplier selon l'oreille. Attention au `prior` : `scipy.stats.uniform(loc, scale)` couvre **[loc, loc+scale]** — `uniform(60, 120)` = 60–180 BPM et, sans le biais vers `start_bpm`, a renvoyé **60 BPM** sur le clic à 120 ; `uniform(90, 90)` (90–180) a donné le bon résultat.
+- **BPM renvoyé quantifié** : le tempo vient d'un pas d'autocorrélation entier → valeurs possibles par paliers (… 112,3 · 117,45 · 123,05 · 129,2 … à 22 050 Hz / hop 512). Un clic à exactement 120 BPM ressort à **117,45**. Les *positions* des beats, elles, sont justes : pour un BPM précis, régresser dessus : `bpm = 60 / np.polyfit(np.arange(len(beats)), beats, 1)[0]` (→ 119,997 sur le test). Ne jamais reconstruire une grille à partir du `tempo` renvoyé.
+- **Précision des beats** : résolution = 1 hop (23 ms) ; sur le test les beats tombent 10 à 33 ms **après** l'attaque réelle → jusqu'à 1 image de retard à 30 fps (acceptable pour un pulse ; pour une coupe sèche, utiliser les onsets avec `backtrack=True`, qui tombent ~12 ms avant l'attaque).
 - `trim=True` (défaut) supprime les beats faibles de début/fin (suppose du silence à la fin) → `trim=False` pour une musique qui s'arrête net ou une boucle.
 - Confondre **frames librosa** (~23 ms) et **frames vidéo** (33 ms à 30 fps) : toujours passer par les secondes.
 - Le premier beat n'est pas forcément à 0 : décaler l'animation, pas la musique.
 - Audio stéréo multi-canal : `sparse=True` (défaut) exige du mono.
-- Un fichier MP3 a un léger padding d'encodeur au début (complément) → pour un calage à la frame, convertir en WAV avec [[FFmpeg]] et utiliser **le même fichier** à l'analyse et au rendu.
+- Un fichier MP3 a un léger padding d'encodeur au début (complément) → pour un calage à la frame, convertir en WAV avec [[FFmpeg]] et utiliser **le même fichier** à l'analyse et au rendu. (Testé : avec librosa 1.0.1/soundfile et un MP3 encodé par FFmpeg/libmp3lame, le premier clic est au même échantillon que dans le WAV — le padding est compensé ; la précaution reste valable pour d'autres encodeurs/lecteurs.)
 - Ne pas animer **chaque** onset : visuellement illisible. Hiérarchiser (voir [[Rythme et sync audio]]).
 
 ## Liens
@@ -110,3 +113,5 @@ librosa ne détecte pas les temps forts (« 1 » de la mesure). Approximation : 
 - Défauts : 22 050 Hz, hop 512 (≈23 ms), tempo initial 120 BPM, `tightness=100`, `trim=True`.
 - Beats = squelette rythmique ; onsets = accents ; RMS = intensité continue. Les trois ensemble = animation qui « respire » avec la musique.
 - `tempo` est un tableau ; arguments nommés obligatoires ; vérifier les erreurs ×2/÷2 à l'oreille avec `librosa.clicks`.
+
+> ✅ Testé le 2026-12-07 : librosa 1.0.1, numpy 2.5.3, scipy 1.18.1, Python 3.13 — audio synthétique 20 s, clics à 120 BPM (premier à 0,5 s). Tous les extraits s'exécutent ; 38–39 beats détectés sur 39, à ≤ 33 ms de la grille ; arguments nommés obligatoires confirmés (`beat_track(y, sr)` → `TypeError`) ; `tempo` = ndarray `(1,)` ; stéréo → `ParameterError` (`sparse=True`). Corrigé/ajouté : BPM quantifié (117,45 au lieu de 120) + formule de BPM précis, sémantique de `scipy.stats.uniform` pour `prior`, mise en garde sur le tempo dynamique `std_bpm=4`, N+1 valeurs avec `hop = sr // FPS`. Non testé : musique réelle (erreurs d'octave, downbeats), `librosa.loadx` (téléchargement d'exemples).

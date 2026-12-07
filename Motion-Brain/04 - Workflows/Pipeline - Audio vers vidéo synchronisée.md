@@ -35,12 +35,13 @@ ffmpeg -i music_src.mp3 -ar 48000 -ac 2 audio/music.wav
 ffmpeg -i voice_src.m4a -ar 48000 -ac 1 audio/voice.wav
 # mix provisoire (musique -14 dB sous la voix ; ducking avancé : sidechaincompress)
 ffmpeg -i audio/voice.wav -i audio/music.wav -filter_complex \
-  "[1:a]volume=-14dB[m];[0:a][m]amix=inputs=2:duration=longest:normalize=0[a]" -map "[a]" audio/mix.wav
+  "[0:a]aformat=channel_layouts=stereo[v];[1:a]volume=-14dB[m];[v][m]amix=inputs=2:duration=longest:normalize=0[a]" -map "[a]" audio/mix.wav
 # version analyse
 ffmpeg -i audio/music.wav -ac 1 -ar 22050 data/music_22k.wav
 ffmpeg -i audio/voice.wav -ac 1 -ar 16000 data/voice_16k.wav
 ```
 `amix` normalise par défaut (`normalize` activé = chaque entrée est atténuée) ; `normalize=0` fait une simple somme → **attention à l'écrêtage**, garder de la marge ou finir par `loudnorm` (filters.texi).
+`amix` prend la disposition de canaux de sa **première** entrée : avec la voix mono en premier, le mix sortait en **mono** (musique stéréo écrasée) — d'où le `aformat=channel_layouts=stereo` sur la voix (testé : mix 48 kHz stéréo, 20 s).
 
 ### 2. Analyser la musique (librosa)
 Script `analyze.py` de [[Sync animation sur la musique (pipeline librosa)]] → `data/beats.json` (`bpm`, `beats`, `downbeats`, `accents` en frames, `energy` par frame). **Écouter le click track** avant de continuer.
@@ -67,7 +68,7 @@ json.dump(cuts, open("data/cuts.json", "w"))
 - `<Audio src={staticFile('mix.wav')} />` (le même mix que celui analysé).
 - Scènes = `<Sequence from={cuts[i]} durationInFrames={cuts[i+1]-cuts[i]}>`.
 - Pulses sur `beats`, glow sur `energy[frame]`, composant `<Captions/>`.
-- Rendu master : `npx remotion render Main render/master.mov --codec=prores --prores-profile=4444` (complément ; ou H.264 haute qualité `--crf 16`).
+- Rendu master : `npx remotion render Main render/master.mov --codec=prores --prores-profile=4444` (complément ; ou H.264 haute qualité `--crf=16`). Testé : sans autre option, `ffprobe` annonce `prores` / `yuv422p12le` (opaque, pas de 4:4:4) ; pour un master **avec alpha**, ajouter `--image-format=png --pixel-format=yuva444p10le` (voir [[Remotion - Overlay transparent pour monteur]]).
 
 Alternative Manim : `self.add_sound("audio/mix.wav")` puis boucles `self.wait(t - self.time)` sur les timestamps (voir [[Manim]]).
 
@@ -91,3 +92,5 @@ Alternative Manim : `self.add_sound("audio/mix.wav")` puis boucles `self.wait(t 
 - Ordre immuable : **audio verrouillé → analyse (librosa + WhisperX) → animation pilotée par JSON → export FFmpeg**.
 - Le même fichier audio partout ; un seul fps ; tout en secondes puis `round(t × fps)`.
 - Coupes = downbeats proches des fins de phrase ; captions = mots WhisperX ; intensité = RMS.
+
+> ⚠️ Testé le 2026-12-07 : FFmpeg 6.1.1, librosa 1.0.1, Remotion 4.0.548 — étape 1 (préparation audio, mix, versions d'analyse) exécutée et vérifiée à `ffprobe` ; étape 2 (`analyze.py` → `beats.json`) OK ; étape 4 (script `cuts.json`) OK avec un faux JSON de segments ; rendu ProRes Remotion OK. Corrigé : le mix `amix` sortait en mono (ajout de `aformat=channel_layouts=stereo`). **Non testé** : étape 3, la commande `whisperx` (modèles Hugging Face non téléchargeables ici) ; chaîne complète sur une vraie voix + musique.

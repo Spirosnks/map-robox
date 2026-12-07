@@ -80,7 +80,7 @@ Palette exemple : primaire `oklch(0.62 0.19 264)`, accent `oklch(0.78 0.17 50)`,
 - Les safe areas 9:16 (bas 18-20 %) sont cohérentes avec [[Composition et hiérarchie]] ; plus strictes que d'autres sources « 10 % ».
 
 ## Liens
-[[Composition et hiérarchie]] · [[Couleur et contraste]] · [[Transitions]] · [[Storytelling et structure d'une vidéo motion]] · [[After Effects]] · [[FFmpeg]] · [[Stageshow - Cadrage et composition]] · [[iArt - Freelance - Specs de livraison et QC]] · [[iArt Motion Skills - index]]
+[[Composition et hiérarchie]] · [[Couleur et contraste]] · [[Transitions]] · [[Storytelling et structure d'une vidéo motion]] · [[After Effects]] · [[FFmpeg]] · [[Stageshow - Cadrage et composition]] · [[iArt - Freelance - Système de motion et specs de livraison]] · [[iArt Motion Skills - index]]
 
 ## 💎 À retenir
 Écrire la spec (1 easing, 1 unité de temps, 1 famille de transitions, 1 stagger, 1 budget d'intensité) avant d'animer ; un héros par plan, un mouvement de caméra par plan, parallaxe 0,2/0,6/1,2 ; couleurs interpolées en OKLCH ; exports tagués Rec.709 et validés hors QuickTime.

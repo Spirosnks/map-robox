@@ -66,12 +66,18 @@ ffmpeg -y -i "$IN" -vf "scale=1080:1350:force_original_aspect_ratio=increase,cro
 ffmpeg -y -i "$IN" -t 6 -lavfi "fps=15,scale=480:-1:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=3:diff_mode=rectangle" "$OUT/${NAME}_preview.gif"
 
 # 6) Poster (frame à 2 s)
-ffmpeg -y -ss 2 -i "$IN" -frames:v 1 "$OUT/${NAME}_poster.png"
+ffmpeg -y -ss 2 -i "$IN" -frames:v 1 -update 1 -pix_fmt rgba "$OUT/${NAME}_poster.png"
 
 # 7) WebM alpha (si le master a de l'alpha)
 ffmpeg -y -i "$IN" -c:v libvpx-vp9 -pix_fmt yuva420p -b:v 0 -crf 30 -row-mt 1 -an "$OUT/${NAME}_alpha.webm"
 ```
 (Script assemblé à partir des filtres documentés ; options d'encodeurs x264/VP9/AAC = complément. Nécessite `jq`.)
+
+Usage : `bash deliver.sh render/master.mov projet` → 7 fichiers dans `out/`. Notes de test :
+- Poster : `-pix_fmt rgba` évite un PNG **16 bits** (`rgba64be`, 3,5× plus lourd) quand le master est un ProRes 10 bits ; `-update 1` supprime l'avertissement « image sequence pattern ».
+- Master **avec alpha** → les MP4 sont aplatis sur noir (H.264 n'a pas d'alpha) ; seul le `_alpha.webm` garde la transparence.
+- Master **sans piste audio** : le script fonctionne quand même (la passe `loudnorm` ne mesure rien, `-af` est ignoré).
+- `ffprobe` affiche `yuv420p` pour le WebM alpha : vérifier le tag `alpha_mode=1` (voir [[FFmpeg]], recette 3).
 
 ### Sous-titres
 - SRT séparé (préféré par YouTube, accessible) : copier le `.srt` WhisperX.
@@ -101,3 +107,5 @@ ffmpeg -i out/projet_16x9_1080p.mp4 -af ebur128=peak=true -f null - 2>&1 | tail 
 - H.264 diffusion : `-crf 18 -preset slow -pix_fmt yuv420p -movflags +faststart`, CFR, dimensions paires.
 - Audio : `loudnorm` deux passes à −14 LUFS / −1 dBTP, puis 48 kHz.
 - Les versions 9:16 se conçoivent, elles ne se recadrent pas (FFmpeg = dépannage).
+
+> ✅ Testé le 2026-12-07 : FFmpeg 6.1.1 + jq, master ProRes 4444 alpha 1920×1080 30 fps 6 s avec audio — `deliver.sh` exécuté tel quel : 16:9, 9:16, 1:1, 4:5 (H.264 `yuv420p`, 30 fps, AAC 48 kHz), GIF 480 px 15 fps, poster, WebM (`alpha_mode=1`) ; loudness du livrable mesurée à −14,0 LUFS par `ebur128` ; contrôles qualité `ffprobe` OK. Corrigé : poster en PNG 8 bits (`-update 1 -pix_fmt rgba`). Non testé : incrustation `ass=` dans la ligne 9:16 (testée séparément dans [[Sous-titres mot à mot (pipeline WhisperX)]]), fallback HEVC alpha.

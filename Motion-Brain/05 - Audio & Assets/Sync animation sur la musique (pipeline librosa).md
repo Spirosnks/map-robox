@@ -68,6 +68,7 @@ print(f"{bpm:.1f} BPM, {len(beats)} beats, {len(onsets)} accents")
 ```bash
 python analyze.py music_analysis.wav 30
 ```
+Résultat de test (clics à 120 BPM, 20 s) : `117.5 BPM, 40 beats, 39 accents` ; `beats` = 15, 31, 45, 61, 76, 91… pour une vérité à 15, 30, 45, 60, 75, 90 → **gigue de ±1 image**, normale (résolution d'un hop = 23 ms). Le `bpm` affiché est quantifié (117,45 pour 120 réels) : il sert d'indication, pas à reconstruire une grille — voir [[librosa]] pour le BPM précis par régression sur `beatsSec`.
 
 ### 2. Vérifier à l'oreille (indispensable)
 ```python
@@ -98,6 +99,7 @@ export const Pulse: React.FC = () => {
 // <Composition durationInFrames={data.durationInFrames} fps={data.fps} … />
 ```
 Coupes : un `<Sequence from={d} durationInFrames={next - d}>` par downbeat (ou toutes les 2 mesures).
+L'import de `beats.json` demande `resolveJsonModule` dans `tsconfig.json` (déjà actif dans le template `create-video --blank`). `Audio` de `remotion` compile toujours en 4.0.548 ; les skills officielles récentes préfèrent `import {Audio} from '@remotion/media'` (même usage).
 
 ### 3b. Manim
 ```python
@@ -115,7 +117,7 @@ class BeatScene(Scene):
                 self.wait(t - 0.15 - self.time)      # anticipation 0,15 s
             self.play(dot.animate.scale(1.3), rate_func=there_and_back, run_time=0.3)
 ```
-Rendre au même fps que celui de l'analyse (`--fps 30`).
+Rendre au même fps que celui de l'analyse (`--fps 30`). Testé : `manim -ql --fps 30 scene.py BeatScene` → MP4 de 20,1 s avec la piste audio mixée (AAC).
 
 ### 3c. After Effects (complément)
 Importer les beats en **marqueurs de calque** via un script ExtendScript qui lit `beats.json` (`layer.property("Marker").setValueAtTime(t, new MarkerValue("b"))`), puis piloter avec une expression type : `n = marker.nearestKey(time).index; t = time - marker.key(n).time; t>=0 ? 100+8*Math.exp(-t*12) : 100`. Ou utiliser « Convert Audio to Keyframes » pour l'énergie (natif AE).
@@ -127,7 +129,7 @@ Monter **l'audio original** (pas le WAV mono d'analyse), même point de départ,
 - Décalage constant de quelques frames : audio coupé/offset différent entre analyse et rendu, ou padding MP3. Analyser un WAV extrait du master.
 - `trim=True` par défaut supprime les derniers beats si la musique ne finit pas en silence.
 - Trop d'accents : monter `delta` (0,2–0,4) et `wait` (≥ 150 ms), ou ne garder que les onsets coïncidant avec des beats.
-- Downbeats « approximés » : la phase heuristique peut se tromper (intro sans batterie) → vérifier et corriger à la main (décaler `phase`).
+- Downbeats « approximés » : la phase heuristique peut se tromper (intro sans batterie) → vérifier et corriger à la main (décaler `phase`). Testé : temps fort marqué par un clic **plus fort de même timbre** → phase correcte ; temps fort marqué par un **kick grave** (80 Hz) parmi des clics aigus → phase fausse (l'`onset_strength` favorise les aigus). Toujours contrôler sur une vraie batterie.
 - Énergie trop nerveuse : lisser (moyenne mobile 3–5 frames, ou attaque rapide/relâche lente).
 
 ## Liens
@@ -141,3 +143,5 @@ Monter **l'audio original** (pas le WAV mono d'analyse), même point de départ,
 - Analyser un WAV extrait du master ; rendre avec le même audio, même offset, CFR.
 - Toujours écouter le click track avant d'animer (erreurs ×2/÷2).
 - Pulse type : 1 → 1,08 en 2 frames → 1 en 10 frames.
+
+> ✅ Testé le 2026-12-07 : librosa 1.0.1 (Python 3.13), Remotion 4.0.548, Manim 0.22.1, FFmpeg 6.1.1 — `analyze.py` exécuté tel quel sur un clic synthétique 120 BPM (40 beats, ±1 image à 30 fps, énergie 600 valeurs) ; click track `check.wav` écrit en stéréo ; composant `Pulse` rendu (pulse 1,04 une image après le beat) ; `BeatScene` Manim rendue avec le son. Ajouté : résultats de test, limites du BPM et de l'heuristique de downbeats. Non testé : musique réelle, script After Effects (3c).

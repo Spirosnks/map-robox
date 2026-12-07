@@ -8,4 +8,5 @@ if [ ! -d scrolltide-library ]; then
   git clone --depth 1 https://github.com/scrolltide/ai-studio-skill _st
   mv _st/skills/scrolltide-ai-studio/library scrolltide-library && rm -rf _st
 fi
+[ -d iart-generative-illustration-skills ] || git clone --depth 1 https://github.com/iart-ai/generative-illustration-skills iart-generative-illustration-skills
 echo OK
