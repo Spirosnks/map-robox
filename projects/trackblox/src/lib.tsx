@@ -96,7 +96,7 @@ export const Line: React.FC<{text: string; f: number; size?: number; stagger?: n
   return (
     <div style={{display: 'flex', flexWrap: 'wrap', justifyContent: align, gap: `0 ${size * 0.27}px`, fontFamily: SANS, fontSize: size, letterSpacing: '-0.045em', lineHeight: 1.12, color: color ?? C.ink, textShadow: base}}>
       {words.map((x, i) => {
-        const p = ci(f, [i * stagger, i * stagger + 8], [0, 1], EXPO);
+        const p = ci(f, [i * stagger, i * stagger + 6], [0, 1], EXPO);
         return (
           <span key={i} style={{display: 'inline-block', overflow: p >= 1 ? 'visible' : 'hidden', textShadow: x.b && glow > 0 ? neon : undefined, padding: `0 ${size * 0.05}px ${size * 0.14}px`, margin: `0 ${-size * 0.05}px ${-size * 0.14}px`}}>
             <span style={{display: 'inline-block', color: x.b ? accent ?? C.sky : undefined, fontWeight: x.b ? bold : regular, transform: `translateY(${(1 - p) * 112}%)`}}>{x.w}</span>

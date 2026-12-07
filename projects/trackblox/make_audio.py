@@ -27,7 +27,18 @@ def load2(path):
     w=wave.open(path); a=np.frombuffer(w.readframes(w.getnframes()),dtype=np.int16).astype(np.float64)/32768
     return a.reshape(-1,w.getnchannels())
 EL='audio/el/'
-mus=load2(EL+'music_tb2.wav'); cut=0
+import os
+MUS=os.environ.get('MUSIC',EL+'music_tb2.wav'); START=float(os.environ.get('START','0')); LA=float(os.environ.get('LOOP_A','0')); LB=float(os.environ.get('LOOP_B','0')); OUT=os.environ.get('OUT','public/soundtrack.wav'); cut=0
+mus=load2(MUS)
+if mus.shape[1]==1: mus=np.repeat(mus,2,axis=1)
+if LB>LA:  # loop [LA, LB] with a short crossfade until the film is covered
+    k=int(0.04*SR); body=mus[int(LA*SR):int(LB*SR)]; out=mus[int(START*SR):int(LB*SR)]
+    while len(out)<N+SR:
+        r=np.linspace(0,1,k)[:,None]; out=np.concatenate([out[:-k],out[-k:]*(1-r)+body[:k]*r,body[k:]])
+    mus=out
+else: mus=mus[int(START*SR):]
+body_rms=np.sqrt((mus[:N]**2).mean()); mus=mus*(0.2/max(body_rms,1e-6))
+mus[:int(0.05*SR)]*=np.linspace(0,1,int(0.05*SR))[:,None]
 mus=np.concatenate([mus,np.zeros((N,2))])[:N]
 k=int(0.3*SR); duck=1-0.45*np.convolve(vmask,np.ones(k)/k,mode='same'); mus=mus*duck[:,None]*np.clip((DUR-t)/1.2,0,1)[:,None]
 # --- SFX
@@ -48,14 +59,15 @@ def boom(f,g=-8,f0=90,dur=0.5):
     n=int(dur*SR); x=np.arange(n)/SR; fq=40+f0*np.exp(-x/0.06); y=np.sin(2*np.pi*np.cumsum(fq)/SR)*np.exp(-x/0.18)*db(g)
     i=int(fr(f)*SR); y=y[:N-i]; sfx[i:i+len(y)]+=y[:,None]
 W=lambda f,g=-13,n='whoosh1',pan=0.0: ev(n,f,g,peak=True,pan=pan)
-# 1 intro
-ev('spin',1,-14); ev('pop',T['roblox'],-13); W(T['every']-6,-11,'whoosh2'); ev('impact',T['every'],-9); boom(T['every'],-8,80,0.4)
-for i in range(4): ev('pop',T['every']+3+i*2,-15,pan=0.5)
-# 2 search, click, error
-W(T['except']-5,-11,'whoosh1'); ev('keys',T['except']+8,-12,dur=1.9)
-c=T['makes']+12; ev('click',c,-3); e=c+3; ev('buzzer',e,-3); ev('deny',e+2,-10); boom(e,-6,60,0.5); ev('glitch',e,-12)
+# 1 intro: word drum
+ev('spin',1,-14); ev('pop',T['roblox'],-13)
+for i in range(4): ev('tick',T['every']-16+i*4,-10)
+ev('impact',T['every'],-8); boom(T['every'],-7,85,0.5); ev('shimmer',T['every']+2,-15)
+# 2 search, click, glitch
+W(T['except']-6,-10,'whoosh1'); ev('keys',T['which']-2,-12,dur=(T['now']+7-T['which'])/FPS); ev('pop',T['and']-2,-13); ev('keys',T['how']-1,-12,dur=(T['make']+7-T['how'])/FPS)
+c=T['make']+15; ev('click',c,-3); e=c+2; ev('buzzer',e,-2); ev('glitch',e,-4); ev('glitch',e+7,-6); ev('deny',e+2,-9); boom(e,-5,60,0.6); W(e+12,-9,'whoosh2')
 # 3 until today
-F=T['until']-7; W(F,-8,'whoosh2'); boom(F,-7,70,0.6); ev('impact',T['today'],-6); boom(T['today'],-5,95,0.7); ev('shimmer',T['today']+2,-16)
+ev('impact',T['today'],-6); boom(T['today'],-5,95,0.7); ev('shimmer',T['today']+2,-16)
 # 4 meet
 W(T['meet']-3,-13,'whoosh3'); ev('pop',T['track']-14,-12); ev('keys',T['track']-4,-14,dur=0.6); ev('pop',T['track']+15,-13)
 # 5 catalogue
@@ -69,8 +81,7 @@ for i in range(5): ev('tick',T['see']+8+i*4,-11,pan=(i-2)*0.3)
 for i in range(4): ev('pop',T['blow']+i*4,-12,pan=(i-2)*0.3)
 W(T['like']-4,-10,'whoosh3'); boom(T['like'],-9,85,0.4); W(T['days']-3,-13,'whoosh3'); ev('pop',T['days'],-9)
 # 7 game page
-sw=T['money']-13; ev('click',sw-2,-4); W(sw+1,-8,'whoosh2'); W(T['money']+4,-12,'whoosh3'); ev('impact',T['money']+12,-7); boom(T['money']+12,-6,90,0.6); ev('count',T['money']+12,-14,dur=0.7)
-W(T['month']-8,-11,'whoosh1'); ev('shimmer',T['month']+4,-15)
+sw=T['money']-13; ev('click',sw-2,-4); W(sw+1,-8,'whoosh2'); W(T['money']+2,-11,'whoosh1'); ev('impact',T['money']+10,-7); boom(T['money']+10,-6,90,0.6); ev('shimmer',T['money']+12,-15); W(T['money']+34,-12,'whoosh3'); ev('pop',T['money']+40,-9)
 ev('impact',T['wow'],-5); boom(T['wow'],-4,100,0.7); ev('success',T['wow']+2,-10)
 for k in ['players','visits','revenue']: W(T[k]-5,-12,'whoosh3'); ev('pop',T[k],-8); boom(T[k],-11,75,0.3)
 W(T['live']-6,-10,'whoosh2'); ev('impact',T['live'],-9); boom(T['live'],-8,85,0.4); ev('tick',T['live']+6,-11); ev('tick',T['live']+10,-11); W(T['live']+16,-14,'whoosh3',0.5)
@@ -85,10 +96,9 @@ for i in range(12): ev('tick',T['copies']+5+i*4,-11)
 # 8 copy
 W(T['found']-7,-8,'whoosh2'); boom(T['found']-2,-9,80,0.4); W(T['hit']-5,-12,'whoosh3'); ev('riser',T['hit']+9-40,-17,dur=1.3)
 c=T['hit']+9; ev('click',c,-2); ev('impact',c,-6); boom(c,-4,95,0.6)
-m=T['ai']-2; b=T['stop']-9; ready=b-24; span=(ready-m-8)/3
-W(m+1,-10,'whoosh1'); ev('process',m+6,-13,dur=(ready-m-6)/FPS)
-for i in range(3): ev('tick',m+8+(i+1)*span,-8)
-ev('success',ready,-6); boom(ready,-10,70,0.35)
+m=T['ai']-2; rev=T['ai']+32
+W(m+1,-10,'whoosh1'); W(m+4,-12,'whoosh3',0.5); ev('process',m+6,-13,dur=(rev-m-6)/FPS); ev('success',rev,-8); ev('impact',rev,-9); ev('count',rev,-13,dur=(T['identical']-rev)/FPS)
+st=T['identical']; W(st-4,-11,'whoosh2'); ev('impact',st+4,-4); boom(st+4,-3,100,0.8); ev('pop',st+6,-10); ev('pop',st+10,-10); ev('success',st+6,-8)
 # 9 end
 W(T['stop']-4,-9,'whoosh2'); ev('impact',T['stop'],-8); boom(T['stop'],-7,90,0.6); W(T['spy']-8,-13,'whoosh3')
 for k in ['spy','copy','ship']: ev('impact',T[k],-9); boom(T[k],-6,100,0.45)
@@ -96,5 +106,5 @@ ev('shimmer',T['ship']+12,-17); ev('riser',T['voEnd']+8-46,-15,dur=1.5); W(T['vo
 l=T['voEnd']+8; ev('impact',l,-6); boom(l,-5,95,0.8); ev('keys',l+4,-15,dur=0.6); ev('pop',l+14,-11); ev('click',l+46,-5); ev('success',l+47,-9)
 mix=voice[:,None]*0.95+mus*0.42+sfx*0.8
 mix/=max(1.0,np.abs(mix).max()/0.92)
-w=wave.open('public/soundtrack.wav','w'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
+w=wave.open(OUT,'w'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
 w.writeframes((mix*32767).astype(np.int16).tobytes()); w.close(); print('ok',DUR,'bars cut',cut)
