@@ -7,8 +7,14 @@ Stdlib uniquement (Python 3.9+). Exemples :
   python3 openverse_sfx.py impact --license cc0,pdm --dry-run
   python3 openverse_sfx.py riser --license-type commercial,modification   # inclut CC BY : attribution obligatoire
 
+  python3 openverse_sfx.py whoosh --max-seconds 3       # filtre de durée côté client
+
 Limites anonymes vérifiées (déc. 2026) : page_size <= 20, profondeur <= 240 résultats,
-100 requêtes/min et 1000/jour. Le script fait 1 requête de recherche par page de 20.
+100 requêtes/min et 1000/jour PAR IP (une IP partagée, cloud ou NAT, peut déjà être à sec).
+Le script fait 1 requête de recherche par page de 20.
+Jeton optionnel : variable d'environnement OPENVERSE_TOKEN (envoyée en "Authorization: Bearer").
+L'API n'a pas de paramètre de durée exacte (seulement length=shortest|short|medium|long) :
+--max-seconds filtre donc après coup sur le champ duration (millisecondes).
 """
 import argparse, json, os, re, sys, time, urllib.parse, urllib.request, urllib.error
 
@@ -18,7 +24,10 @@ UA = "motion-sfx-fetcher/1.0"
 
 def get_json(url, tries=3):
     for i in range(tries):
-        req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
+        headers = {"User-Agent": UA, "Accept": "application/json"}
+        if os.environ.get("OPENVERSE_TOKEN"):
+            headers["Authorization"] = "Bearer " + os.environ["OPENVERSE_TOKEN"]
+        req = urllib.request.Request(url, headers=headers)
         try:
             with urllib.request.urlopen(req, timeout=30) as r:
                 return json.load(r)
@@ -29,10 +38,14 @@ def get_json(url, tries=3):
                 print(f"429, nouvel essai dans {wait or 5} s", file=sys.stderr)
                 time.sleep(wait or 5)
                 continue
+            if e.code == 429:
+                sys.exit(f"Openverse HTTP 429 (quota de cette IP épuisé, réessayer dans {wait} s ou utiliser OPENVERSE_TOKEN) : {body}")
             sys.exit(f"Openverse HTTP {e.code}: {body}")
+        except urllib.error.URLError as e:
+            sys.exit(f"Openverse injoignable : {e.reason}")
 
 
-def search(q, n, license_, license_type, length, source):
+def search(q, n, license_, license_type, length, source, max_ms=0):
     params = {"q": q, "page_size": min(20, n), "mature": "false"}
     if license_type:
         params["license_type"] = license_type
@@ -46,7 +59,7 @@ def search(q, n, license_, license_type, length, source):
     while len(out) < n:
         params["page"] = page
         d = get_json(API + "?" + urllib.parse.urlencode(params))
-        out += d.get("results", [])
+        out += [r for r in d.get("results", []) if not max_ms or (r.get("duration") or 0) <= max_ms]
         if page >= d.get("page_count", 0) or page * params["page_size"] >= 240:
             break
         page += 1
@@ -66,14 +79,17 @@ def main():
     ap.add_argument("--license-type", default="", help="commercial,modification (remplace --license)")
     ap.add_argument("--length", default="shortest", help="shortest(<30 s),short,medium,long ; '' = tout")
     ap.add_argument("--source", default="", help="ex. freesound, wikimedia_audio, jamendo")
+    ap.add_argument("--max-seconds", type=float, default=0, help="écarte les sons plus longs (0 = pas de filtre)")
     ap.add_argument("--dry-run", action="store_true", help="liste et écrit les crédits sans télécharger")
     ap.add_argument("--from-json", help="(test) lire une réponse API sauvegardée au lieu d'appeler l'API")
     a = ap.parse_args()
 
     if a.from_json:
-        results = json.load(open(a.from_json, encoding="utf-8"))["results"][: a.n]
+        max_ms = a.max_seconds * 1000
+        results = [r for r in json.load(open(a.from_json, encoding="utf-8"))["results"]
+                   if not max_ms or (r.get("duration") or 0) <= max_ms][: a.n]
     else:
-        results = search(a.query, a.n, a.license, a.license_type, a.length, a.source)
+        results = search(a.query, a.n, a.license, a.license_type, a.length, a.source, a.max_seconds * 1000)
     if not results:
         sys.exit("Aucun résultat (astuce : ne pas filtrer category=sound_effect, Freesound n'a pas de catégorie).")
 

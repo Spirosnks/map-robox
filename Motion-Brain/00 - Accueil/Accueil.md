@@ -70,6 +70,9 @@ Comparatif web détaillé : [[GSAP vs Motion vs CSS]].
 | Game feel, shaders, VFX — Gamedev | [[Index Gamedev]] |
 | Showcase GSAP — iArt | [[iArt Motion Skills - index]] |
 | Pixel art — Pixel Plays | [[Pixel Plays - index]] |
+| Figures isométriques au trait, empty states — Hairline | [[Hairline - Index]] |
+| Illustration technique isométrique — Anatomy | [[Anatomy - Index]] |
+| Film de révélation produit — Anatomy Reveal | [[Anatomy Reveal - Index]] |
 
 ### Audio & assets
 [[SFX - Placement des bruitages sur une animation]] · [[SFX - Bibliothèque et top picks]] · [[SFX - Licences]] · [[SFX - Musiques libres suggérées]] · [[Sync animation sur la musique (pipeline librosa)]] · [[Sous-titres mot à mot (pipeline WhisperX)]] · [[Banques d'assets libres]] · [[Openverse API]]
@@ -81,7 +84,7 @@ Comparatif web détaillé : [[GSAP vs Motion vs CSS]].
 - **3D** : [[3D - Three.js dans Remotion]] · [[3D - Scène produit 3D animée pour vidéo]] · [[3D - Physique et particules pour vidéo]] · [[Blender - Turntable produit avec le camera path planner]] · [[Blender - Previs greybox vers plan IA avec Scenario]] · [[Blender - Export glTF animé pour le web]]
 
 ### Sources
-Une fiche par dépôt dans `06 - Sources/` (lien, licence, qualité /5). Liens non récupérés : [[Liens web à compléter]].
+Une fiche par dépôt dans `06 - Sources/` (lien, licence, qualité /5). Suivi des liens web : [[Liens web à compléter]] (tous récupérés).
 
 ## ⚠️ À savoir
 - Les passages marqués **(complément)** viennent de connaissances générales, pas des sources : à vérifier si critique.

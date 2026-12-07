@@ -61,7 +61,7 @@ Un plan = `{ x, y, w, d, r }`. Un `SolidPaths` = `fill` (couleur papier, cache l
 ### `tube.mjs` : tuyaux et câbles
 - `tubePieces(points3, radius, P, { maxLength = 30, breaks, gaps, caps, rings })` découpe un trajet 3D en tronçons triables ; `maxLength` **6–18** quand le tuyau serpente entre voisins, 400 pour un anneau posé à plat.
 - Clé de tri d'un tronçon : `G.dot3(piece.mid, G.viewOf(P))`.
-- **Tout ce qui entoure un tuyau le coupe** : collier, bride, soufflet → `gaps: [[at - t/2, at + t/2]]`.
+- **Tout ce qui entoure un tuyau le coupe** : collier, bride, soufflet → `gaps: [ [at - t/2, at + t/2] ]`.
 - Texture (tresse, annelé) : `rings: { pitch = 3, … }` suit la section, jamais un trait en pointillés sur l'axe.
 - Rayon de cintrage : `fillet` à **2,6 × r** (≥ 3) ; dégagement ≈ **1,5 rayon** à tout sauf à sa propre connexion.
 
