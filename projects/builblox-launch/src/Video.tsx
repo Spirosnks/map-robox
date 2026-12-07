@@ -537,13 +537,13 @@ const Publish: React.FC = () => {
         <div style={{position: 'absolute', left: 0, right: 0, top: 120}}>
           <Words text={f < 46 ? 'Download it.' : 'Publish it on Roblox.'} f={f < 46 ? f - 3 : f - 46} size={110} weight={800} accent={{Roblox: C.blue}} />
         </div>
-        <div style={{position: 'absolute', left: 200, top: 470, display: 'flex', alignItems: 'center', gap: 18, background: C.blue, color: '#fff', fontFamily: SANS, fontWeight: 800, fontSize: 50, padding: '34px 50px', borderRadius: 34, boxShadow: '0 24px 60px rgba(47,85,255,0.4)', transform: `scale(${(1.6 - 0.6 * land) * (1 - press * 0.08)})`, opacity: land}}>
+        <div style={{position: 'absolute', left: 200, top: 470, display: 'flex', alignItems: 'center', gap: 18, background: 'linear-gradient(135deg, #4F7BFF, #2F55FF 55%, #1B34C9)', color: '#fff', fontFamily: SANS, fontWeight: 800, fontSize: 50, padding: '34px 50px', borderRadius: 34, boxShadow: '0 30px 70px rgba(47,85,255,0.5), inset 0 2px 0 rgba(255,255,255,0.35)', transform: `scale(${(1.6 - 0.6 * land) * (1 - press * 0.08)})`, opacity: land}}>
           <Icon name="download" size={56} color="#fff" stroke={2.4} /> Download .rbxlx
         </div>
         <Ripple x={470} y={545} f={f - 18} max={360} />
         <Cursor x={520 + (1 - ci(f, [6, 15], [0, 1], EXPO)) * 300} y={570 + (1 - ci(f, [6, 15], [0, 1], EXPO)) * 200} press={press} />
         {/* destination */}
-        <div style={{position: 'absolute', left: 1060, top: 400, width: 660, height: 420, borderRadius: 40, background: C.white, border: `3px ${ok > 0 ? 'solid' : 'dashed'} ${ok > 0 ? C.green : C.soft}`, boxShadow: shadow, fontFamily: SANS, padding: 40, boxSizing: 'border-box', opacity: ci(f, [10, 18], [0, 1]), transform: `scale(${1 + ci(f, [44, 47, 52], [0, 0.05, 0])})`}}>
+        <div style={{position: 'absolute', left: 1060, top: 400, width: 660, height: 420, borderRadius: 40, ...glass(0.8), border: `3px ${ok > 0 ? 'solid' : 'dashed'} ${ok > 0 ? C.green : C.soft}`, fontFamily: SANS, padding: 40, boxSizing: 'border-box', opacity: ci(f, [10, 18], [0, 1]), transform: `scale(${1 + ci(f, [44, 47, 52], [0, 0.05, 0])})`}}>
           <div style={{fontSize: 30, fontWeight: 700, color: C.grey}}>Roblox Studio</div>
           <div style={{fontSize: 52, fontWeight: 800, color: C.ink, letterSpacing: '-0.03em', marginTop: 8}}>{ok > 0 ? 'Published' : 'Publish to Roblox'}</div>
           <div style={{marginTop: 40, height: 20, borderRadius: 10, background: C.bg, overflow: 'hidden'}}>
@@ -590,21 +590,23 @@ const Cta: React.FC = () => {
           </AbsoluteFill>
           <AbsoluteFill style={{background: 'rgba(243,244,247,0.55)'}} />
           <AbsoluteFill style={center}>
-            <div style={{background: C.white, borderRadius: 50, padding: '36px 70px', boxShadow: shadow}}>
+            <div style={{...glass(0.82), borderRadius: 50, padding: '36px 70px'}}>
               <Words text="Say your idea." f={f - 5} size={120} weight={800} />
               <Words text="Leave with your game." f={f - 34} size={120} weight={800} color={C.blue} />
             </div>
           </AbsoluteFill>
         </AbsoluteFill>
       ) : (
-        <AbsoluteFill style={{...center, background: C.white}}>
+        <AbsoluteFill style={center}>
+          <div style={{position: 'absolute', width: 1700, height: 900, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(255,255,255,0.96), transparent)'}} />
+          <Sparkles n={50} />
           <div style={{position: 'absolute', inset: 0, background: C.blue, opacity: ci(g, [0, 5], [0.9, 0])}} />
           <Img src={staticFile('builblox-logo-light.png')} style={{width: 980, opacity: logo, transform: `scale(${1.6 - 0.6 * logo + ci(g, [14, 78], [0, 0.03])})`, filter: logo < 1 ? `blur(${(1 - logo) * 16}px)` : undefined}} />
-          <div style={{marginTop: 46, fontFamily: SANS, fontWeight: 600, fontSize: 46, color: C.grey, letterSpacing: '-0.02em', opacity: ci(g, [16, 24], [0, 1])}}>Say your idea. Leave with your game.</div>
-          <div style={{marginTop: 36, padding: '18px 44px', borderRadius: 999, background: C.ink, color: '#fff', fontFamily: MONO, fontSize: 44, opacity: ci(g, [28, 34], [0, 1]), transform: `scale(${ci(g, [28, 36], [0.7, 1], EXPO)})`}}>
+          <div style={{marginTop: 46, opacity: ci(g, [16, 24], [0, 1]), position: 'relative'}}><Shimmer text="Say your idea. Leave with your game." size={48} period={36} /></div>
+          <div style={{marginTop: 40, opacity: ci(g, [28, 34], [0, 1]), transform: `scale(${ci(g, [28, 36], [0.7, 1], EXPO)})`, position: 'relative'}}><GlowBorder radius={999} width={4} speed={8}><div style={{padding: '18px 44px', borderRadius: 999, background: C.ink, color: '#fff', fontFamily: MONO, fontSize: 44}}>
             {url.slice(0, Math.floor(ci(g, [34, 46], [0, url.length])))}
             <span style={{opacity: g % 14 < 8 ? 1 : 0, color: C.blueSoft}}>▍</span>
-          </div>
+          </div></GlowBorder></div>
         </AbsoluteFill>
       )}
     </AbsoluteFill>
