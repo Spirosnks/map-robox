@@ -10,3 +10,13 @@ if [ ! -d scrolltide-library ]; then
 fi
 [ -d iart-generative-illustration-skills ] || git clone --depth 1 https://github.com/iart-ai/generative-illustration-skills iart-generative-illustration-skills
 echo OK
+# Aceternity UI (composants gratuits) : retélécharger depuis le registre
+if [ ! -d aceternity-ui ]; then
+  mkdir -p aceternity-ui/registry
+  curl -sL https://ui.aceternity.com/registry.json -o aceternity-ui/registry.json
+  python3 - <<'PY'
+import json,subprocess
+for it in json.load(open('aceternity-ui/registry.json'))['items']:
+    n=it['name']; subprocess.run(['curl','-sLf','-o',f'aceternity-ui/registry/{n}.json',f'https://ui.aceternity.com/registry/{n}.json'])
+PY
+fi

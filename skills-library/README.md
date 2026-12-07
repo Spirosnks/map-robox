@@ -23,6 +23,7 @@ Seuls sont retirés : `.git`, `node_modules`, les médias de démo de plus de 1 
 | `scenario-labs-blender-plugin` | scenario-labs/blender-plugin | 5 (+ add-on Blender) | GPL |
 | `amirmushichge-pixel-plays` | amirmushichge/pixel-plays | 0 (jeux pixel art) | MIT (musiques Suno non réutilisables) |
 | `scrolltide-ai-studio-skill` | scrolltide/ai-studio-skill | 1 | MIT (sauf `library/`) |
+| `aceternity-ui` | ui.aceternity.com (registre shadcn) | catalogue + config ; code dans `_private/` | usage libre, non redistribuable |
 | `_packages/bodymovin.zxp` | airbnb/lottie-web | extension After Effects pour exporter en Lottie | MIT |
 
 ## Non versionné (`_private/`, ignoré par git)
@@ -30,6 +31,7 @@ Téléchargé pour usage personnel, mais **non redistribuable** dans un dépôt 
 - `mattypark-Motion-graphics-skill` (« All rights reserved »)
 - `remotion-dev-skills` (licence Remotion)
 - `scrolltide-library` (builds © Scrolltide)
+- `aceternity-ui` (120 composants gratuits Aceternity UI : usage libre, redistribution interdite)
 - `iart-generative-illustration-skills` (aucune licence dans le dépôt)
 
 Pour les récupérer ailleurs : `bash skills-library/fetch-private.sh`.

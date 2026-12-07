@@ -47,7 +47,7 @@ Comparatif web détaillé : [[GSAP vs Motion vs CSS]].
 
 ### Outils
 - **Vidéo** : [[Remotion]] · [[After Effects]] · [[Moteur HTML seek(t) (Playwright + FFmpeg)]] · [[Manim]] · [[FFmpeg]]
-- **Web** : [[GSAP]] · [[Motion (Framer Motion)]] · [[CSS Animations et View Transitions]] · [[Lenis]] · [[Lottie]]
+- **Web** : [[Aceternity UI]] · [[GSAP]] · [[Motion (Framer Motion)]] · [[CSS Animations et View Transitions]] · [[Lenis]] · [[Lottie]]
 - **3D** : [[Three.js]] · [[React Three Fiber]] · [[React Three Rapier]] · [[React Postprocessing]] · [[three.quarks]] · [[Blender]] · [[Scenario (IA générative)]]
 - **Audio** : [[librosa]] · [[WhisperX]]
 

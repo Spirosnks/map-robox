@@ -22,3 +22,7 @@ Knowledge lives in `Motion-Brain/` at the repo root (French notes, code in Engli
 - `anatomy` — detailed interactive isometric 3D-looking figures built from many solid parts (iso kit, lathe, tubes, WebGL layers).
 - `anatomy-reveal` — isometric product figure + product-reveal film (MP4, exploded view, macro shots).
 - `hairline-create` / `hairline-adopt` — isometric line figures that react to the pointer, from an idea or from an SVG.
+
+## UI component sources
+- Aceternity UI (120 free animated React components): `npx shadcn@latest add @aceternity/<name>`; catalogue in `skills-library/aceternity-ui/CATALOGUE.md`, source in `skills-library/_private/aceternity-ui/src/` when present. See `Motion-Brain/02 - Outils/Aceternity UI.md`.
+- MCP servers declared in `.mcp.json`: `shadcn` (registry search/install) and `21st` (21st.dev components, needs API key).

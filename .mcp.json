@@ -1,0 +1,6 @@
+{
+  "mcpServers": {
+    "shadcn": {"command": "npx", "args": ["-y", "shadcn@latest", "mcp"]},
+    "21st": {"type": "http", "url": "https://21st.dev/api/mcp"}
+  }
+}
