@@ -338,6 +338,7 @@ Défilement d'un cran (89 px), f795 à f806 : 0, 1, 4, 8, 15, 42, 68, 76, 80, 82
 Valeurs en px pour une composition 1920x1080, 30 fps.
 
 ```tsx
+const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 const EXPO_OUT = Easing.bezier(0.16, 1, 0.3, 1);
 const EXPO_IN = Easing.bezier(0.7, 0, 0.84, 0);
 const BRAND = 'radial-gradient(circle at 50% 55%, #F4793E 0%, #EA468D 38%, #996EE4 68%, #7B9DF6 88%, #fff0 100%)';

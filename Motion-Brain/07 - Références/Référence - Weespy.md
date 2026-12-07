@@ -204,5 +204,171 @@ Valeurs à 30 fps. Courbe par défaut : `Easing.bezier(0.16, 1, 0.3, 1)` (expo-o
 - Hex d'accents (rouge, rose) et tailles de texte estimés à l'œil ; fonds mesurés au pixel.
 - Easings déduits de planches image par image (pas de suivi de position au pixel).
 
+## UI design — anatomie des composants
+Mesures prises sur des images pleine résolution de `ref4.mp4` (1920x1080 natif, **facteur d'échelle 1,0** : les pixels donnés sont déjà ceux d'un cadre 1920x1080). Bords relevés par profils de couleur ligne/colonne (précision ±2 px), couleurs moyennées sur des aplats. Les tailles de police sont déduites de la largeur des phrases et de la hauteur des capitales : toutes **(estimé)**. Source propre, peu compressée ; seuls les textes de moins de 14 px dans la fenêtre de navigateur sont illisibles (compressé).
+
+### Inventaire
+| Composant (t) | Taille, part du cadre, position | Rayon, bord, fond, ombre | Intérieur (marges, texte, icônes) | Simplifié par rapport au vrai produit | États |
+|---|---|---|---|---|---|
+| **Compteur géant** (0.0–0.8) | glyphe `$` haut de 297 px (27 % de la hauteur), soit corps ≈ 330 px ; bloc `$99,xxx` ≈ 1300 px de large (68 %), centré | aucun contenant ; texte blanc, ombre portée douce (flou ≈ 20 px, estimé) | 3 chiffres de gauche blancs nets, 3 de droite rouge saumon (≈ `#F0685A`, compressé) floutés verticalement ; courbe rouge `#FE4036` de 6 px avec point de 14 px ; mentions mono 13 px en capitales espacées à 60 px des bords | aucun tableau de bord : un nombre, une courbe, deux étiquettes | qui défile → figé → rétréci en pastille |
+| **Pastille de verre dans la phrase** (1.4–3.2) | ≈ 340 x 80 px (18 % de la largeur), dans une phrase de corps ≈ 40 px | rayon plein (40) ; fond blanc ≈ 12 % sur le ciel (`#79ADC3` sur `#5D90A6`) ; liseré clair 2 px en haut (`#82AFC5`), plus net en bas ; ombre douce dessous | icône carrée 38 px (rayon 9, violet `#573CF9`) à 22 px du bord, nombre mono blanc ≈ 30 px, mini-courbe rouge | le logo de Stripe est réduit à une tuile de couleur ; le nombre continue de compter | largeur qui s'ouvre, chiffres qui roulent |
+| **Pastille blanche de titre** (14.8 → 35) | hauteur fixe **76 px**, largeur 120 à 377 px (`X` 120, `DR 64` 203, `1.2M` 204, `Weespy` 242, `Meta Ad Library` 377) ; titre de corps ≈ 60 px, ligne de base commune, y = 86–161 | rayon plein (38) ; fond `#FEFEFE` ; ombre courte (≈ 0 4 px 10 px, noir 15 %, estimé) | marge interne 18–20 px ; icône 48–50 px ; texte noir `#19191B` ≈ 34 px semi-gras ; écart icône–texte 10 px | les logos tiers sont de vraies icônes, mais une seule donnée par pastille | largeur animée ; contenu remplacé (X → LinkedIn/Reddit) |
+| **Phrase tapée + repères** (3.4–5.1) | texte ≈ 56 px noir `#110F0F` sur `#F3F2EE`, centré ; 4 points noirs de 6 px aux coins d'un rectangle ≈ 970 x 350 px | aucun contenant | accolades grises fines autour de la zone tapée ; caractères récents rouges `#FE4036` ; curseur barre rouge 3 px | pas de champ de recherche : juste des accolades | frappe ; repères qui s'écartent |
+| **Nuage de captures** (5.2–7.0) | ≈ 12 cartes de 300 à 450 px de large (16–23 %), titre central ≈ 76 px | rayon ≈ 8 px ; ombre douce ; cartes lointaines plus petites, plus pâles et floutées | vraies captures (Google, X, LinkedIn, tableur) illisibles par choix | on ne lit rien : c'est une texture de « trop d'onglets » | entrée, dérive, convergence |
+| **Barre de recherche** (7.1–8.9) | **≈ 1700 → 1760 x 203 px** (89–92 % de la largeur, 19 % de la hauteur), centrée, y = 438–641 | rayon plein (101) ; fond `#E5EEF1` (blanc ≈ 85 % sur le ciel) ; pas de bord ; ombre large très douce | logo du site 60 px à 80 px du bord gauche ; texte noir `#0F1014` ≈ 100 px medium ; 3 derniers caractères rouges (`#FA4238` → `#852925` → noir) ; curseur rouge 4 x 95 px ; sur-titre mono blanc 26 px, interlettrage ≈ 0,2 em, 40 px au-dessus | ni loupe, ni bouton, ni suggestions : une pilule et une phrase | s'élargit, frappe, rétrécit |
+| **Pastille à emplacement vide** (10.1–11.3) | 158 x 97 px ; phrase ≈ 46 px | rayon plein ; blanc `#FEFEFE` ; ombre 18 px dessous (`#D7D6D3`) | icône puzzle grise 30 px + carré 58 px rose `#FEF1EF` à bord pointillé rouge 2 px, rayon 12 | — | vide → rempli par le logo qui tombe |
+| **Pastille logo en verre** (11.5–12.4) | ≈ 538 x 141 px (28 %), centrée | rayon ≈ 36 ; verre : blanc ≈ 35 % + flou d'arrière-plan ; liseré clair 2 px | icône rouge 72 px (rayon 16), `Weespy` blanc ≈ 76 px, puzzle fantôme à droite | — | s'élargit à la frappe du nom, puis devient fenêtre |
+| **Fenêtre de navigateur** (12.9–16.9) | **1142 x 630 px** (59,5 % x 58 %), puis 1175 x 680 après le dézoom ; centrée, titre à y ≈ 130 | rayon ≈ 12 ; ombre faible ; barre d'onglets `#E8E9ED` 27 px + barre d'adresse 35 px | site concurrent réel (dégradé bleu `#7294F5` → rose `#E84173`), textes de 8–10 px illisibles (compressé) | chrome réduit à 62 px ; un seul onglet ; aucune extension tierce | nette → floutée dès qu'une carte passe devant |
+| **Gros plan de barre d'outils** (14.5–15.4) | icône rouge **333 x 334 px** (31 % de la hauteur) ; pastille de survol 537 x 538 px (rayon ≈ 110, `#EEEDF0`) ; bande blanche de 663 px de haut | icône : rayon ≈ 70, dégradé vertical `#FE502F` → `#F32400` ; ombre courte | étoile et `⋮` gris `#606266` à ≈ 520 px de part et d'autre ; trait d'épaisseur 22 px | grossissement **≈ x19** par rapport à la vue large (bande d'outils de 678 px contre ≈ 36 px) ; 3 objets seulement dans le champ | repos, écrasé (x0,81), halo rosé, onde |
+| **Curseur** | gros plan : ≈ 110 x 170 px ; vue carte : ≈ 30 x 44 px | flèche noire, contour blanc ≈ 12 % de sa largeur, ombre légère | — | même flèche à toutes les échelles | fixe, en déplacement ; survol = disque rosé 80 px + anneau |
+| **Panneau de l'extension** (15.6–17.0) | ≈ 278 x 598 px (14,5 % de la largeur) collé en haut à droite de la fenêtre | rayon ≈ 16 ; cadre noir `#050505` ; en-tête sombre à lueur rouge ; corps `#F0F0F0` ; barre d'onglets noire en bas | cartes blanches empilées (`Site visits`, `Geography`, `SUPPORT`) avec 10 px de marge | sert de sommaire : chaque carte en sort ensuite agrandie **x3,5** (240 → 849 px) | jaillit de l'icône ; se floute quand une carte en sort |
+| **Carte de données** (17.1 → 35) | intérieur blanc **860 x 560 px** (45 % x 52 %) pour `Site visits` ; 708 x 769 (`Tech Stack`), 694 x 633 (`Social`), 540 x 778 (Reddit), 570 x 844 (`Meta Ads`), 552 x 885 (`SEO`) ; décalée à gauche (centre x ≈ 730) pour laisser la bulle à droite | intérieur `#FEFEFE`, rayon ≈ 14 ; **cadre de verre de 19 px** tout autour (blanc ≈ 60 %, `#D0D3C6` sur l'herbe, `#BCC7D0` sur le ciel), rayon extérieur ≈ 30 ; ombre quasi nulle | marge 44 px ; titre ≈ 46 px gras `#19191B` ; nombre mono ≈ 52 px ; delta vert `#187656` 26 px ; axes gris `#767679` ≈ 20 px ; courbe `#CD173E` 6 px, remplissage `#FEE8EB` → blanc, point final 16 px + anneau 60 px | 1 titre, 1 nombre, 1 graphique, 5–6 étiquettes d'axe ; aucune légende, aucun menu ; texte ≈ x3,5 la taille réelle | entrée, survol (point + trait pointillé vertical), fondu croisé |
+| **Sélecteur segmenté** | 398 x 64 px ; segment actif 124 x 58 px | fond `#EEEEF0`, segment actif `#FDFDFE` avec ombre fine ; rayons pleins | libellés ≈ 26 px, actif `#19191B`, inactifs gris `#909092` | 3 options au lieu d'un sélecteur de dates | un seul état montré (`1 mo`) |
+| **Ligne d'outil** (`Tech Stack`) | ≈ 320 x 66 px, grille de 2 colonnes | survol : fond rose `#FFECEE`, bord rose 2 px, rayon 12 | pastille grise 30 px avec initiale, nom ≈ 28 px medium ; intertitres gris 20 px en capitales | initiales à la place des logos dans la carte | repos, survol |
+| **Bulle d'info** | **384 x 107 px** (2 lignes) ; 485 x 108, 530 x 110, 247 x 77 (1 ligne), 486 x 139 (3 lignes) ; à 85 px à droite de la carte | blanc `#FEFEFE`, rayon ≈ 16, petite pointe à gauche (10 px), ombre légère dessous | marge 24 px ; point rouge `#FC3F38` 12 px avec halo ; ligne 1 noire ≈ 26 px medium ; ligne 2 grise `#767676` ≈ 20 px ; interligne 34 px | c'est le seul texte fait pour être lu dans la scène | fondu + échelle |
+| **Écran de synthèse** (24.0–26.6) | titre noir `#10100E` ≈ 92 px ; pastille `[X · in · Reddit] organic traffic` **641 x 123 px** ; 3 pastilles de chiffres ≈ 300 x 84 px (estimé), espacées de 40 px | pastilles blanches, rayon plein, ombre 20 px dessous | icônes 50 px ; chiffres ≈ 36 px | 3 nombres, rien d'autre | mots un à un, compteurs |
+| **Bouton CTA en verre** (37.1–38.4) | ≈ 636 x 138 px (33 %) → 661 px à l'état `Added` ; centré, y = 428–566 | rayon plein ; fond blanc ≈ 10 % (`#6FA7BB` sur `#6093A8`) → ≈ 40 % (`#9DC1D0`) après le clic ; liseré clair 2 px ; ombre 14 px dessous | icône rouge 64 px à 52 px du bord ; `Add to Chrome` blanc ≈ 44 px ; filet vertical 2 px ; `Free` blanc 40 % ; `weespy.now` ≈ 30 px, 45 px sous le bouton | pas le bouton du Chrome Web Store : une pilule de verre | apparition, survol, clic (anneau), `Added` + coche |
+| **Carton final** (39.0–40.15) | cadre de verre **416 x 414 px** (38 % de la hauteur), icône 286 px, centré, y = 208–622 | cadre : rayon ≈ 95, blanc ≈ 30 % + flou, liseré blanc 2 px ; icône : rayon ≈ 62, `#FE2701` | marge 64 px ; URL blanche ≈ 46 px à 60 px sous le cadre ; curseur rouge 3 x 50 px | — | grandit, reflet, URL tapée |
+
+### Système de mise en page
+- **Une colonne centrée, deux zones** : titre sur la ligne y = 86–161 (8 à 15 % de la hauteur), composant en dessous à partir de y ≈ 195–260. Rien à moins de 190 px des bords gauche et droit, sauf la barre de recherche (52 px).
+- **Carte + bulle** : la carte est décalée à gauche (x = 283–1180 cadre compris) et la bulle occupe x = 1246–1629 ; l'ensemble reste centré.
+- **Agrandissement** : barre de recherche 92 % de la largeur ; carte 45 % de la largeur et 52 % de la hauteur ; fenêtre 60 % ; icône cliquée 31 % de la hauteur ; carton final 38 %. Le panneau réel ne fait que 14,5 % du cadre : aucune donnée n'est montrée à cette taille, tout est extrait et agrandi x3,5.
+- **Vide** : sur les phrases seules, le texte couvre moins de 5 % de la surface ; la carte `Site visits` couvre 23 % du cadre, bulle 2 %.
+
+### Échelle typographique (estimée)
+| Rôle | Corps | Graisse, couleur |
+|---|---|---|
+| Compteur d'ouverture | ≈ 330 px | bold, blanc + rouge |
+| Texte de la barre de recherche | ≈ 100 px | medium, `#0F1014` |
+| Titre de synthèse | ≈ 92 px | medium, `#10100E`, interlettrage ≈ −0,03 em |
+| `Twelve tabs later...`, nom dans la pastille logo | ≈ 76 px | medium |
+| Titre au-dessus des cartes | ≈ 60 px | medium, blanc |
+| Phrase tapée, phrase « What if » | 46–56 px | medium, noir |
+| Titre de carte, nombre mono, texte du CTA | 44–52 px | gras / mono |
+| Phrase sur ciel, pastille de titre | 34–40 px | medium |
+| Bulle ligne 1, libellés de sélecteur | ≈ 26 px | medium |
+| Axes, bulle ligne 2 | ≈ 20 px | regular, gris |
+| Sur-titres mono en capitales | 13 px (coins) à 26 px | mono, interlettrage ≈ 0,2 em |
+
+### Jetons de couleur
+| Jeton | Hex | Usage |
+|---|---|---|
+| `bg.sky` | `#5D90A6` → `#7EB1C7` | ciel |
+| `bg.paper` | `#F3F2EE` | aplat des phrases seules |
+| `surface.card` | `#FEFEFE` | cartes, bulles, pastilles |
+| `surface.glass` | blanc 10 à 60 % + flou | cadre des cartes (60 %), pastilles sur ciel (12 %), CTA (10 → 40 %) |
+| `surface.muted` | `#EEEEF0` | sélecteur, survol d'icône |
+| `surface.hover` | `#FFECEE` | ligne survolée, halo du clic |
+| `text.primary` | `#19191B` (cartes), `#10100E` (aplat) | |
+| `text.secondary` | `#767676` | ligne 2 des bulles, axes |
+| `text.onSky` | `#FFFFFF`, seconde ligne à ≈ 70 % | |
+| `brand.red` | `#FE2701` (dégradé `#FE502F` → `#F32400`) | icône |
+| `accent.type` | `#FE4036` | curseur, caractères récents, point de bulle `#FC3F38` |
+| `chart.line` | `#CD173E`, aire `#FEE8EB` | courbes et jauges |
+| `success` | `#187656` | delta positif |
+| `chrome` | `#E8E9ED` / `#F7F7F6` | barre d'onglets / page |
+
+### Profondeur
+Quatre couches, sans 3D ni inclinaison : (1) décor, net ou flouté ; (2) fenêtre ou panneau, flouté et pâli dès qu'une carte en sort ; (3) carte dans son cadre de verre ; (4) bulle et curseur. Les ombres sont presque absentes : la séparation vient du **flou de l'arrière-plan** et du **cadre de verre de 19 px**, qui laisse voir le décor flouté.
+
+## UI animation — comment chaque composant bouge
+Durées en images à 30 i/s. Positions suivies image par image sur la source à 60 i/s (une valeur sur deux = 30 i/s).
+
+| Composant, changement | Propriétés | Durée | Courbe |
+|---|---|---|---|
+| Compteur → pastille (0.80–1.42) | échelle 1 → 0,13 (hauteur du `$` : **297, 280, 254, 218, 175, 136, 102, 72, 55, 40 px** toutes les 2 images), le bloc glisse vers sa place dans la phrase, les mots voisins arrivent en fondu flouté sur les 6 dernières images | 19 | lente au départ, rapide au milieu : `bezier(0.5, 0, 0.3, 1)` |
+| Chiffres du compteur | colonnes en `translateY`, flou vertical ≈ 12 px tant qu'elles tournent ; les colonnes s'arrêtent de gauche à droite | 25–30 | décélération longue |
+| Barre de recherche, entrée (7.12–7.38) | largeur **860, 1026, 1351, 1609, 1698, 1702 px** (toutes les 2 images), hauteur fixe 203 px, le fond passe du papier au ciel en même temps | 8–10 | symétrique : `bezier(0.65, 0, 0.35, 1)` |
+| Barre de recherche, tenue | poussée lente : 1702 → 1761 px en 1,07 s, soit **+3,2 %/s** | 32 | linéaire |
+| Barre de recherche, sortie (8.52–8.85) | largeur 1761, 1738, 1630, 1446, 1159, 989 px, hauteur 203 → 111 px, puis fondu | 10 | accélération : `bezier(0.5, 0, 1, 0.6)` |
+| Frappe | 17–22 car./s ; les 3 derniers caractères rouges virent au noir en ≈ 4 images ; curseur fixe, sans clignotement | — | linéaire |
+| Clic vedette : pression (15.23–15.30) | icône 330 → 266 px (**x0,81**) en 2 images, les yeux du logo se ferment en un trait ; tenue 3 images | 2 + 3 | sèche |
+| Clic vedette : onde | anneau fin rose 2 px, rayon ≈ 200 → 430 px en 1 image puis hors champ ; la pastille de survol devient rose `#FDE8E8` avec bord saumon de 12 px, puis s'efface | 2 + 4 | linéaire |
+| Avant le clic | poussée de caméra : icône 313 → 330 px en 7 images (+0,75 %/image) | 7 | linéaire |
+| Panneau qui sort de l'icône (15.40–15.60) | l'icône rouge **s'étire vers le bas** (265 x 266 → 300 x 423 px) et devient l'en-tête du panneau, le contenu apparaît dessous ; flou de mouvement visible | 6 | accélération puis arrêt net |
+| Dézoom caméra (15.37–16.20) | hauteur de la barre d'outils : **678, 664, 609, 524, 439, 368, 307, 257, 216, 182, 153, 130, 111, 95, 82 px**, puis ≈ 36 px ; soit **x0,84 par image** pendant 14 images (zoom exponentiel), amorti sur les 8 dernières ; facteur total ≈ x19 | 25 | échelle interpolée en log, `bezier(0.3, 0, 0.2, 1)` |
+| Pastille de titre qui glisse (15.93–16.20) | x : **1010, 996, 946, 864, 769, 682, 621, 591, 584 px** | 8 | symétrique : `bezier(0.65, 0, 0.35, 1)` |
+| Carte qui sort du panneau (16.97–17.43) | largeur **240, 345, 417, 517, 608, 677, 730, 768, 797, 818, 832, 841, 846, 849 px** ; le centre glisse de x = 1373 à x = 743 ; le reste se floute | 13 | départ franc puis décroissance (reste x0,72 par image) : `bezier(0.25, 0.6, 0.2, 1)` |
+| Carte, tenue | poussée lente 849 → 863 px en 1 s (**+1,6 %/s**) et dérive de 0,35 px/image vers la gauche | — | linéaire |
+| Pastille de titre, ouverture (17.33–17.47) | largeur 125 → 204 px : 127, 137, 159, 192, 204 | 5 | ease-out |
+| Bulle d'info (17.72–17.90) | opacité 0 → 1 en **3 images** (luminance 170, 187, 229, 254) ; échelle ≈ 0,96 → 1 depuis la pointe gauche (bord droit : 1598, 1608, 1615, 1619, 1621, 1623 px) | 3 + 6 | expo-out |
+| Délai carte → bulle | 9 images après la fin de l'entrée de la carte | 9 | — |
+| Fondu croisé entre cartes | opacité et flou croisés, même emplacement | 10–14 | `bezier(0.65, 0, 0.35, 1)` |
+| Bouton CTA, ouverture (37.20–37.75) | largeur **232, 402, 491, 550, 595, 627, 647, 662, 669 px** (toutes les 2 images) depuis l'icône | 16 | reste x0,79 par image : `bezier(0.16, 1, 0.3, 1)` |
+| Bouton CTA, clic (37.9–38.3) | anneau blanc fin de 120 px au point de clic (fondu 6 images) ; `Free` se floute et s'efface ; `Add` devient `Added` (les lettres `ed` s'insèrent) ; fond 10 % → 40 % ; l'icône **se soulève hors du bouton** et laisse une coche qui se trace | 12 | ease-out |
+| Icône → carton final (38.03–39.30) | taille **64, 86, 122, 158, 192, 222, 244, 262, 274, 284, 288 px** (toutes les 4 images) ; trajectoire en arc : part en haut à gauche (x = 452 à 38.5) puis revient au centre | 38 | linéaire puis amortie : `bezier(0.3, 0.3, 0.2, 1)` |
+| Cadre de verre final | grandit depuis le bord de l'icône, reflet diagonal qui balaie | 6 + 12 (estimé) | ressort léger (estimé) |
+
+**Curseur** : arrive sur l'élément par une courte courbe, déjà en place avant chaque gros plan ; au survol d'un élément de carte, disque rosé de 80 px + anneau fin et trait pointillé vertical sous le point de la courbe. Pas de traînée. **Caméra** : jamais immobile sur une carte (poussée de 1,6 à 3,2 %/s), fixe sur les aplats de texte. Flou de mouvement présent seulement sur le dézoom et la sortie du panneau.
+
+## Reconstruire ces composants (React/Remotion)
+```tsx
+const OUT = Easing.bezier(0.16, 1, 0.3, 1);
+const INOUT = Easing.bezier(0.65, 0, 0.35, 1);
+const T = {paper:'#F3F2EE', card:'#FEFEFE', ink:'#19191B', sub:'#767676',
+  red:'#FE2701', type:'#FE4036', chart:'#CD173E', ok:'#187656'};
+
+// Carte dans son cadre de verre
+type CardProps = {w: number; h: number; title: string; children: React.ReactNode};
+const glassFrame = {padding: 19, borderRadius: 30, background: 'rgba(255,255,255,0.6)',
+  backdropFilter: 'blur(24px)'};
+const cardInner = {width: 860, height: 560, borderRadius: 14, background: T.card, padding: 44};
+const cardTitle = {fontSize: 46, fontWeight: 700, color: T.ink};
+const bigNumber = {fontFamily: 'monospace', fontSize: 52, fontWeight: 700};
+
+// Entrée : la carte sort du panneau (240 px) et vient au centre
+const p = interpolate(frame, [0, 13], [0, 1], {easing: Easing.bezier(0.25, 0.6, 0.2, 1), extrapolateRight: 'clamp'});
+const width = interpolate(p, [0, 1], [240, 849]);
+const cx = interpolate(p, [0, 1], [1373, 743]);
+const push = 1 + 0.016 * Math.max(0, frame - 13) / 30;        // +1,6 %/s
+const bgBlur = interpolate(frame, [0, 10], [0, 24], {extrapolateRight: 'clamp'});
+
+// Bulle d'info : 9 images après la carte
+type TipProps = {title: string; sub?: string};
+const tip = {width: 384, padding: 24, borderRadius: 16, background: T.card};
+const tipTitle = {fontSize: 26, fontWeight: 500, color: T.ink};
+const tipSub = {fontSize: 20, color: T.sub};
+const tipOpacity = interpolate(frame, [22, 25], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+const tipScale = interpolate(frame, [22, 28], [0.96, 1], {easing: OUT, extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}); // origin: 'left center'
+
+// Pastille de titre
+type PillProps = {icon?: React.ReactNode; label: string; finalWidth: number};
+const pill = {height: 76, borderRadius: 38, background: T.card, padding: '0 20px', gap: 10,
+  fontSize: 34, fontWeight: 600, boxShadow: '0 4px 10px rgba(0,0,0,0.15)'};
+const pillWidth = interpolate(frame, [0, 5], [0, finalWidth], {easing: OUT, extrapolateRight: 'clamp'});
+
+// Barre de recherche
+const bar = {height: 203, borderRadius: 101, background: 'rgba(255,255,255,0.85)', fontSize: 100};
+const barW = interpolate(frame, [0, 9], [860, 1702], {easing: INOUT, extrapolateRight: 'clamp'}) * (1 + 0.032 * frame / 30);
+const chars = Math.floor(interpolate(frame, [6, 6 + text.length * 1.6], [0, text.length], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}));
+// les 3 derniers caractères : color T.type, puis interpolateColors vers T.ink en 4 images
+
+// Clic vedette + dézoom exponentiel
+const press = interpolate(frame, [0, 2, 5, 7], [1, 0.81, 0.81, 1], {extrapolateRight: 'clamp'});
+const ringR = interpolate(frame, [1, 4], [200, 900], {extrapolateLeft: 'clamp'});
+const ringO = interpolate(frame, [1, 4], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+const z = interpolate(frame, [4, 29], [0, 1], {easing: Easing.bezier(0.3, 0, 0.2, 1), extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+const camera = Math.exp(interpolate(z, [0, 1], [Math.log(19), 0]));   // x19 → x1, origine sur l'icône
+
+// Bouton CTA
+const cta = {height: 138, borderRadius: 69, background: 'rgba(255,255,255,0.10)',
+  border: '2px solid rgba(255,255,255,0.35)', backdropFilter: 'blur(20px)', fontSize: 44};
+const ctaW = interpolate(frame, [0, 16], [138, 636], {easing: OUT, extrapolateRight: 'clamp'});
+const added = interpolate(frame, [40, 46], [0.10, 0.40], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}); // fond après le clic
+```
+
+**Règles de design UI pour la vidéo**
+1. **Ne jamais montrer l'UI à sa taille réelle** : le panneau fait 14,5 % du cadre, on en extrait une carte et on l'agrandit x3,5 jusqu'à 45 % de la largeur.
+2. **Une carte = 1 titre (46 px) + 1 nombre (52 px mono) + 1 graphique** ; aucun texte sous 20 px sur un cadre de 1080 px.
+3. **Cadre de verre de 19 px** (blanc 60 % + flou) plutôt qu'une ombre : il détache la carte d'un décor flouté.
+4. **Une seule phrase à lire par scène** : la bulle (26 px noir + 20 px gris), qui arrive 9 images après la carte, en 3 images de fondu.
+5. **Pastilles de hauteur fixe 76 px** dans des titres de 60 px ; seule la largeur s'anime (5 images).
+6. **Le clic se filme à x19** : icône à 31 % de la hauteur, pression à 0,81, puis dézoom exponentiel (x0,84 par image) de 25 images.
+7. **Champ de saisie géant** : 92 % de la largeur, 203 px de haut, texte de 100 px, 3 derniers caractères en couleur d'accent.
+8. **La caméra pousse toujours un peu** sur une carte tenue (1,6 à 3,2 %/s) ; elle reste fixe sur les écrans de texte.
+
+**Non déterminé** : polices exactes ; valeur réelle du flou d'arrière-plan ; rayon exact des coins (±3 px) ; durée précise du reflet final.
+
 ## Voir aussi
 [[Easing]] · [[Timing et durées]] · [[Chorégraphie et stagger]] · [[Transitions]] · [[Remotion]] · [[Synthèse des références]]

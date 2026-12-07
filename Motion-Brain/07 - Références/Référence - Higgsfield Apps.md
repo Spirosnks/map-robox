@@ -233,5 +233,178 @@ Toutes les valeurs sont en frames à 30 fps.
 - Easings estimés à l'œil sur les images successives ; les durées, elles, sont comptées en frames.
 - Les limites entre plans 14 à 18 et 34 à 37 sont des découpages d'un mouvement continu : elles sont justes à ±3 frames.
 
+## UI design — anatomie des composants
+
+Méthode : frames pleine résolution extraites dans `ref2/ui/all/` (source 1920x1080, **facteur 1, les pixels sont ceux d'une composition 1080p**), boîtes englobantes mesurées par seuillage (Python/PIL), couleurs moyennées sur des aplats. Les rayons sont lus sur des recadrages : « (estimé) ».
+
+Point clé : le film alterne deux échelles du même composant. En **plan large** l'interface est à peu près à sa taille réelle (texte de 15 à 22 px) ; en **gros plan** la caméra grossit de 3 à 5 fois (texte de 50 à 75 px). C'est le gros plan qui se lit, le plan large sert à situer.
+
+### Inventaire
+| Composant (frame) | Taille et part du cadre | Forme, fond, bord, ombre | Contenu, typo | Simplifié par rapport au vrai produit | États |
+|---|---|---|---|---|---|
+| **Barre de prompt sombre**, plan large (f75) | 1283 x 188 px à (288, 724), 66,8 % de L | rayon ~32 px (estimé) ; fond `#1E1F23` sur `#131416` ; bord 1 px `#26272B` + liseré clair en haut (verre fumé) ; pas d'ombre | rangée du bas : bouton « + » rond ~40 px, étoile + `Fable 5` ~22 px gris, `Ask ⌄` à droite, bouton d'envoi rond ~54 px vert citron avec flèche noire | pas de placeholder, pas de pièces jointes, 1 seul sélecteur | vide / tapé |
+| **La même en gros plan** (f120) | la barre déborde du cadre ; zoom ~3,2x | idem, bord toujours 1 px visuel | texte du prompt : capitale 37 px (~52 px de corps), gris clair `#D0D0D0` (estimé) ; bouton « + » Ø 132 px ; libellé de modèle ~52 px blanc ; étoile orange | on ne voit que la moitié gauche : le cadrage sert de rognage | frappe (pas de curseur barre visible) |
+| **Bouton d'envoi** (f136–170) | ~54 px en plan large, ~170 px en gros plan | disque `#D5FF21` (mesuré sur le bouton vert de f600 ; ici halo qui fausse l'échantillon) | flèche ↑ noire → 2 étincelles à 4 branches | 1 icône | repos ; halo qui gonfle ; icône étincelles ; blanc ; avalé par le zoom |
+| **Boîte de prompt blanche** (f700, f1020, f1340) | **1636 x 286 px à (142, 397) : 85,2 % de L, 26,5 % de H**, centrée | rayon ~50 px ; `#FFFFFF` sur `#F0F0F0` ; pas d'ombre, simple filet 1 px `#EDEDED` | ligne 1 : prompt, capitale 37 px (~51 px de corps), regular, `#000000`, à 38 px du bord gauche, 1 seule ligne (jusqu'à 72 caractères). Ligne 2 : bouton « + » Ø 84 px (dégradé radial `#F9FBFD` → `#D8E0EE`), centre à 79 px du bord gauche et 77 px du bas ; étoile 28 px ; `Claude` ~30 px semi-bold `#191919` ; `Fable 5` ~30 px regular `#A8A8A8` ; bouton d'envoi Ø 72 px noir (dégradé radial, bord plus clair) à 33 px du bord droit, 2 étincelles blanches | une boîte de chat réduite à 2 lignes : pas de menu, pas de compteur, pas de micro ; texte ~3 fois plus gros que dans un vrai produit | vide ; tapé ; envoi (trame de points) |
+| **Boîte de prompt en surimpression** (f890, f1110, f1610) | 1636 x 284, puis 1576 x 316, puis 1496 x 260 px | idem ; **le fond est flouté et assombri à 77 %** (`#F7F6F2` → `#BFBEBA`), toujours pas d'ombre sous la boîte | idem | idem | + curseur qui vient cliquer l'envoi |
+| **Trame de points** (f700, f387) | zone ~450 x 280 px dans l'extrémité droite de la boîte ; déborde ensuite | grille régulière au pas de 15,5 px, points de 2 à 8 px selon une carte de bruit ; gris sur blanc, vert citron sur sombre | aucun | remplace spinner et barre de progression | s'étend puis disparaît |
+| **Carte « Working... »** (f195) | 1250 px de large (65 %), en-tête 163 px | rayon ~60 px (estimé) ; en-tête `#F5F5F5`, corps `#FFFFFF`, fond `#F0F0F0` ; pas de bord | icône d'app 88 px ; titre ~40 px `#383838` ; 3 lignes en chasse fixe ~34 px, pas ~62 px, préfixe `</>` ; compteurs alignés à droite vert `#1CC234` / rouge `#D7000B` | journal d'agent réduit à 3 lignes et 2 nombres par ligne | lignes qui s'écrivent ; compteurs qui montent |
+| **Carte d'app créée** (f250, gros plan) | 1408 x 586 px (73 %) | rayon ~150 px (estimé) ; blanche ; pas d'ombre | tuile d'icône 338 px, rayon ~85 px, gris anthracite en dégradé ; nom ~95 px semi-bold ; URL ~95 px | 2 lignes : nom + domaine | lettres qui s'écrivent |
+| **Rangée de boutons** (f265, gros plan) | lien rond Ø 160 px ; `Edit` 333 x 160 ; `Open website` 671 x 154 px | gélules ; gris anthracite en dégradé ; vert citron pour l'action principale, halo flou vert autour | icône + libellé ~60 px, interlettrage large pendant l'écriture | 3 actions | écriture |
+| **Fenêtre d'app** (f290) | 1440 x 922 px à (240, 79) : 75 % x 85 % | blanche, rayon ~28 px (estimé), padding 18 px ; panneau intérieur sombre 1402 x 789, rayon ~30 px, `#131315` ; viewport `#3F3F3F` | en-tête 116 px : icône 69 px, nom ~18 px, 3 boutons ~30 px de haut | pas de barre de navigateur, pas d'onglets, pas de pastilles rouge/jaune/vert | — |
+| **Barre d'outils du viewport** (f320, f600) | pastille d'état 519 x 98 ; boutons ~490 x 100 px (gros plan) | pastille : contour 1 px ; `Inspect` : `#1E1E22`, rayon ~14 px ; `Generate final video` : `#D5FF21`, texte noir bold ~36 à 55 px selon le zoom | 4 boutons + 1 pastille avec point vert | panneau latéral réel conservé mais jamais lu | apparition décalée ; pressé |
+| **Champ de prompt de l'app + `Build scene`** (f385) | champ ~198 px de haut ; bouton 325 x 114 px | champ : gélule sombre, rayon ~50 px ; bouton vert citron, rayon ~16 px | texte blanc ~75 px (estimé) ; bouton noir bold | 1 champ + 1 bouton | frappe ; clic (écrasement) ; trame |
+| **Curseur** | ~50 x 75 px en gros plan (7 % de H) | flèche noire, contour blanc ~3 px, ombre douce | — | curseur système agrandi ~3 fois | trajet ; clic |
+| **Panneau `Transform`** (f480) | colonne de 478 px | sombre `#141416`, curseurs à poignée vert citron 6 x 34 px | libellés ~17 px | UI réelle, taille réelle | poignées qui bougent |
+| **Carte téléphone** (f940) | 549 x 970 px (28,6 % de L) | rayon ~45 px (estimé), `#FDFDFB` sur `#1A2523` | site en 1 colonne | pas de coque de téléphone, pas d'encoche : un simple rectangle arrondi | défilement interne |
+| **Landing générée** (f1060) | ~1685 x 990 px (87,8 %) | rayon ~42 px (estimé), lavande `#EAE9F9` sur `#F0F0F0` | titre ~57 px bold ; 4 vignettes vidéo 465 x 260 px, rayon ~12 px, écart 10 px ; bouton violet `#533ADE` | pas de barre de navigateur | — |
+| **Carte tendance + étiquettes** (f1160) | carte 748 x 420 px, rayon ~22 px ; étiquette 215 x 40 px | étiquette : gélule noire ~70 % d'opacité, texte blanc ~17 px ; bouton lecture rond translucide | — | — | insertion avec halo vert ; clic |
+| **Modale + formulaire** (f1195–1255) | bouton `Generate video` 1729 x ~120 px en gros plan | fond lavande, champs blancs rayon ~12 px, bouton gélule violet | 2 champs + 1 bouton | 3 éléments seulement | dépôt d'image ; bouton écrasé |
+| **App photo d'identité** (f1400) | carte gauche 928 x 870 px, rayon ~30 px ; colonne d'options 551 px | puces `Suit`… 130 x 55 px, rayon ~10 px, écart 10 px ; tuiles fond 130 x 97 ; tuiles format 177 x 110 ; ligne toggle 551 x 68 avec toggle 55 x 32 `#DF5C30` ; boutons 263 x 77, rayon ~12 px | libellés capitales ~14 px, puces ~15 px, titre serif italique ~44 px ; sélection = fond `#C5FF45` | la seule UI montrée à taille presque réelle, donc on zoome dessus (f1530 : x1,6) | sélectionné / non sélectionné, changement en 1 frame |
+| **Pastille d'adresse** (f1670) | 727 x 81 px (37,9 %) | gélule `#1B2928`, sans bord | anneau de chargement Ø ~34 px vert citron, puis `HiggsKadr.com` ~56 px | barre d'adresse réduite à une gélule | chargement / texte |
+| **Vignettes de galerie** (f1710) | 548 x 362 px, écart 17 px, rayon ~20 px ; 3 colonnes = 1678 px (87 %) | image plein cadre, titre incrusté dans l'image | — | pas de nom d'auteur, pas de compteur | nettes / floues |
+| **Titre `APPS`** (f75) | capitale 103 px (9,5 % de H), 321 px de large ; icône 187 px ; logo 179 x 36 px | grotesque bold blanc cassé | — | — | — |
+| **Carton final** (f1830) | 1288 x 28 px : capitale 28 px (2,6 % de H), 67 % de L, centré à y = 540 | blanc `#FFFFFF` sur `#141517` | capitales, regular | pas de logo, pas de bouton | — |
+
+### Système de mise en page
+- **Boîte de prompt = 85 % de la largeur**, marge latérale 142 px (7,4 %), toujours centrée verticalement (centre à y = 540) ou au tiers supérieur. Hauteur 26,5 % : c'est l'élément unique de l'écran, 73 % de vide autour.
+- **Résultats = 75 à 88 % de la largeur** : fenêtre 75 %, landing 88 %, galerie 87 %. Marge extérieure 117 à 240 px.
+- **Gros plans** : le composant déborde du cadre sur un ou deux côtés ; le texte utile est calé entre 10 % et 90 % de la largeur.
+- **Un seul texte lisible par écran** : en gros plan, corps de 50 à 95 px ; tout le reste est en dessous de 22 px et sert de décor.
+
+### Échelle typographique
+| Rôle | Corps |
+|---|---|
+| Titre de marque `APPS` | capitale 103 px |
+| Étiquettes en très gros plan (nom d'app, boutons) | 60 à 95 px |
+| Prompt (toutes les boîtes) | 51 px regular |
+| Titre de carte (`Working...`) | 40 px |
+| Chasse fixe (fichiers, compteurs) | 34 px |
+| Libellés de la boîte (`Claude`, `Fable 5`) | 30 px |
+| Carton final | capitale 28 px |
+| Interface réelle en plan large | 14 à 22 px |
+
+### Jetons de couleur
+| Jeton | Hex |
+|---|---|
+| fond sombre | `#131416` |
+| surface sombre (barre, boutons) | `#1E1F23` ; bord `#26272B` |
+| panneau d'app / viewport | `#141416` / `#3F3F3F` à `#424242` |
+| fond clair | `#F0F0F0` |
+| surface claire | `#FFFFFF` ; en-tête `#F5F5F5` ; filet `#EDEDED` |
+| texte primaire clair / sombre | `#000000` à `#191919` / `#FFFFFF` |
+| texte secondaire | `#A8A8A8` |
+| accent | `#D5FF21` (boutons de l'app 3D), `#C5FF45` (sélections) |
+| bouton neutre clair | `#D8E0EE` (bord du « + ») ; envoi noir |
+| succès / suppression | `#1CC234` / `#D7000B` |
+| voile de surimpression | noir ~23 % + flou |
+
+### Profondeur
+Aucune ombre portée mesurable (profil sous la boîte blanche : `#FFFFFF`, `#F4F4F4`, puis directement le fond). Aucune inclinaison 3D. Quatre couches seulement : fond, résultat (net ou flouté + assombri à 77 %), boîte de prompt, curseur. Sur sombre, un liseré clair de 1 px en haut tient lieu de relief ; les halos verts sont réservés à l'accent.
+
+## UI animation — comment chaque composant bouge
+
+Frames à 30 fps, positions en px 1080p.
+
+### Boîte de prompt blanche
+- **Entrée** (largeur de la boîte, f666 à f675) : 728, 1024, 1217, 1356, 1456, 1530, 1580, 1614, 1632, 1636 → scale depuis le centre de 0,445 à 1 : 0,45 ; 0,63 ; 0,74 ; 0,83 ; 0,89 ; 0,94 ; 0,97 ; 0,99 ; 1,00. Le reste à parcourir est multiplié par ~0,67 à chaque frame → expo-out, `Easing.bezier(0.16, 1, 0.3, 1)` sur 10 f. Première frame visible déjà à 45 % (pas de fondu long). Le fond passe de la vidéo à `#F0F0F0` sur les mêmes 9 f.
+- **Sortie vers le haut** (haut de la boîte, f705 à f716) : 397, 396, 392, 386, 375, 360, 339, 306, 258, 171, 19, hors cadre. Déplacements cumulés : 1, 5, 11, 22, 37, 58, 91, 139, 226, 378 → chaque pas ≈ x1,55 : expo-in, `Easing.bezier(0.7, 0, 0.84, 0)` sur 11 f, vitesse finale ~150 px/f. La hauteur blanche mesurée passe de 286 à 253 px sur les 3 dernières frames : flou de mouvement vertical (~30 px).
+- **Frappe** : 2 à 5 caractères par frame, sans curseur barre. Le texte ne bouge pas, la boîte non plus.
+- **Envoi** : la trame de points part du bouton et gagne ~450 px vers la gauche en ~12 f ; l'icône du bouton est déjà « étincelles ».
+
+### Barre sombre et bouton d'envoi (f136 à f172)
+| Frames | Ce qui change |
+|---|---|
+| 136–142 | repos, flèche sur disque vert |
+| 142–148 | halo vert qui gonfle (flou ~10 → ~60 px), 6 f |
+| 148 | flèche remplacée par 2 étincelles (swap en 1 à 2 f) |
+| 151–157 | trame de pixels verts qui s'étend dans la barre vers la gauche |
+| 154–166 | onde de choc : anneau jaune vert, rayon ~310 px à f157, ~650 px à f160, hors cadre à f163 → ~110 px/f, épaisseur qui croît de ~60 à ~250 px |
+| 157–160 | le disque devient blanc |
+| 166–170 | zoom dans le disque blanc (x5 en 5 f), flou, franges rouges et bleues |
+| 172–183 | écran blanc, puis la carte `Working...` arrive du fond : échelle 0,47 ; 0,67 ; 0,84 ; 0,97 ; 1 toutes les 2 f (lu sur recadrages, estimé) → expo-out 8 f |
+
+### Caméra sur les gros plans
+- Après chaque coupe, le cadre arrive avec de l'élan puis se pose (bord gauche du texte, toutes les 4 f de f85 à f105) : 485, 419, 377, 350, 331, 317 → pas de 66, 42, 27, 19, 14 : décroissance x0,68 par 4 f, soit ~16 px/f au départ et ~1,5 px/f à la tenue.
+- Tenue : dérive de 1 à 2 px/f.
+- Avant la coupe suivante elle ré-accélère (f125 à f133 : −20 puis −48 px par 4 f).
+- **Suivi de curseur** (bouton `Build scene`, f366 à f385) : x = 1481, 1480, 1479, 1478, 1477, 1475, 1472, 1469, 1465, 1460, 1453, 1444, 1432, 1416, 1393, 1366, 1343, 1325, 1313, 1304, 1297 → 184 px en 19 f, ease-in long puis arrêt court, pic 27 px/f : `Easing.bezier(0.7, 0, 0.3, 1)`.
+
+### Curseur et clics
+- Arrive flou depuis le bas à gauche, net en ~13 f (f372 à f385), trajectoire courbe ; il s'arrête 1 f avant le clic.
+- **Clic `Build scene`** (largeur du bouton) : 325 (f385), 296 (f386), 256 (f387) → échelle 1 ; 0,91 ; 0,79 en 2 f, tenue 1 à 2 f, puis rebond à ~1,05–1,10 en 3 f (f390 à f393, lu sur recadrages) et retour. Dès f386 la trame de points verts sort du bouton et balaie le champ vers la gauche à 100–150 px/f (bord gauche de la zone verte : 1244, 1187, 1038, 922, 836, 690, 546, 343, 199, 84 de f388 à f397).
+- **Clic `Generate video`** (largeur, f1244 à f1252) : 1729, 1709, 1583, 1557, 1553, 1562, 1662, 1720, 1729 → écrasement à 0,90 en 3 f, 1 f de tenue, retour en 3 f, sans rebond. Puis panoramique fouetté (f1252+ : +20, +31, +29, +48 px/f puis hors cadre).
+- Changements d'option (`Suit`, `Light blue`, format) : 1 frame, aucune transition ; seul le curseur bouge.
+
+### Autres composants
+- Lettres d'étiquette (`Scenefield`, `Open website`) : 1 lettre par frame, chaque lettre arrive plus petite et espacée puis se resserre (visible à f240, f265).
+- Compteurs de diff : +1 toutes les 1 à 2 f, sans easing.
+- Anneau de chargement : arc de ~270° en rotation pendant 28 f, puis remplacé par le texte.
+- Surimpression : flou du fond 0 → ~14 px (estimé) et assombrissement à 77 % en 5 à 8 f.
+- Galerie : défilement vertical accéléré avec flou vertical et franges rouges/bleues (voir « Animations et transitions »).
+- Flou de mouvement : sur toutes les sorties de boîte, les panoramiques fouettés, les zooms et la frame de coupe elle-même (f80 est un filé horizontal d'une frame).
+
+## Reconstruire ces composants (React/Remotion)
+
+```tsx
+const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
+const EXPO_OUT = Easing.bezier(0.16, 1, 0.3, 1);
+const EXPO_IN = Easing.bezier(0.7, 0, 0.84, 0);
+
+// 1. Boîte de prompt
+type PromptBoxProps = { text: string; enterAt: number; typeAt: number; cps?: number; sendAt: number; exitAt: number; overlay?: boolean };
+const box = { width: 1636, height: 286, left: 142, top: 397, borderRadius: 50, background: '#fff', boxShadow: '0 0 0 1px #EDEDED' };
+const promptText = { left: 38, top: 62, fontSize: 51, fontWeight: 400, color: '#000', letterSpacing: '-0.01em', whiteSpace: 'nowrap' };
+const plus = { size: 84, left: 37, bottom: 35, background: 'radial-gradient(#F9FBFD, #D8E0EE)' };
+const model = { fontSize: 30, name: { fontWeight: 600, color: '#191919' }, version: { color: '#A8A8A8' } };
+const send = { size: 72, right: 33, bottom: 38, background: 'radial-gradient(#111 55%, #555)' };
+const scale = interpolate(frame, [enterAt, enterAt + 10], [0.3, 1], { easing: EXPO_OUT, ...clamp });
+const chars = Math.floor(Math.max(0, frame - typeAt) * (cps ?? 3));           // 2 à 5 caractères par frame, pas de curseur
+const y = interpolate(frame, [exitAt, exitAt + 11], [0, -420], { easing: EXPO_IN, ...clamp });
+const blurY = interpolate(frame, [exitAt + 7, exitAt + 11], [0, 30], clamp);   // flou vertical
+// overlay : fond avec filter: `blur(${14 * k}px) brightness(${1 - 0.23 * k})`, k de 0 à 1 en 6 f
+
+// 2. Trame de points
+type DitherProps = { originX: number; startAt: number; color: string };       // '#9a9a9a' sur clair, '#D5FF21' sur sombre
+const pitch = 15.5;                                                            // grille
+const r = (ix: number, iy: number) => 1 + 3 * noise2D('d', ix * 0.18, iy * 0.18 + frame * 0.05); // rayon 1 à 4 px
+const reach = interpolate(frame, [startAt, startAt + 12], [0, 450], clamp);   // distance au bouton ; ~120 px/f pour un balayage complet
+
+// 3. Bouton + clic
+const press = (t: number) => interpolate(frame, [t, t + 2, t + 4, t + 7, t + 10], [1, 0.79, 0.79, 1.07, 1], clamp); // Build scene
+const pressSoft = (t: number) => interpolate(frame, [t, t + 3, t + 4, t + 7], [1, 0.9, 0.9, 1], clamp);              // Generate video
+const lime = { background: '#D5FF21', color: '#000', fontWeight: 700, borderRadius: 16 };
+
+// 4. Curseur
+const cursor = { width: 50, height: 75 };                                      // flèche noire, contour blanc 3 px
+const c = interpolate(frame, [t0, t0 + 13], [0, 1], { easing: Easing.bezier(0.65, 0, 0.35, 1), ...clamp });
+const pos = { x: lerp(x0, x1, c), y: lerp(y0, y1, c) + Math.sin(c * Math.PI) * -40 }; // arc, pas de ligne droite
+const cursorBlur = interpolate(c, [0, 0.6, 1], [8, 2, 0]);
+
+// 5. Caméra de gros plan (après une coupe)
+const settle = 60 * Math.pow(0.68, frame / 4);                                 // élan résiduel en px
+const camX = -(165 - settle) - Math.max(0, frame - 20) * 1.5;                  // puis dérive 1,5 px/f
+
+// 6. Envoi sur fond sombre
+const halo = interpolate(frame, [s, s + 6], [10, 60], clamp);                  // box-shadow blur du bouton
+const ringR = Math.max(0, frame - (s + 12)) * 110;                             // rayon de l'onde, px
+const ringW = interpolate(frame, [s + 12, s + 24], [60, 250], clamp);
+const punch = interpolate(frame, [s + 24, s + 29], [1, 5], { easing: EXPO_IN, ...clamp });
+
+// 7. Carte Working
+const working = { width: 1250, borderRadius: 60, header: { height: 163, background: '#F5F5F5' }, title: { fontSize: 40, color: '#383838' },
+  row: { fontFamily: 'monospace', fontSize: 34, lineHeight: '62px' }, plus: '#1CC234', minus: '#D7000B' };
+```
+
+### Règles de design UI pour la vidéo
+1. **Le composant vedette fait 85 % de la largeur du cadre** (1636 px) et son texte 51 px ; rien d'autre à l'écran, 73 % de vide.
+2. **Deux échelles seulement** : plan large à taille réelle pour situer (texte 14–22 px, non lu), gros plan à x3–x5 pour lire (texte 50–95 px). Pas d'échelle intermédiaire.
+3. **Pas d'ombre, pas de bordure visible** : blanc `#FFFFFF` sur `#F0F0F0` avec un filet de 1 px, sombre `#1E1F23` sur `#131416` avec un liseré de 1 px. La séparation vient du contraste de 6 % et du flou du fond.
+4. **Un seul accent** (`#D5FF21`) réservé à l'action principale et à son retour visuel (halo, trame, onde).
+5. **Le chargement n'est jamais un spinner** (sauf 28 f dans la pastille d'adresse) : c'est une trame de points au pas de 15,5 px qui part du bouton cliqué.
+6. **Chaque clic se voit sur le bouton** : écrasement à 0,79–0,90 en 2 à 3 f, puis retour ; l'état de l'interface change en 1 frame.
+7. **Entrée 10 f en expo-out depuis 45 % d'échelle, sortie 11 f en expo-in à 150 px/f avec flou** ; jamais de fondu d'opacité long.
+8. **Supprimer tout le chrome** : pas de barre de navigateur, pas de coque de téléphone, pas de placeholder, pas de curseur barre ; une fenêtre est un rectangle blanc de rayon 28 px avec 18 px de padding.
+
 ## Voir aussi
 [[Easing]] · [[Timing et durées]] · [[Chorégraphie et stagger]] · [[Transitions]] · [[Remotion]] · [[Synthèse des références]]
