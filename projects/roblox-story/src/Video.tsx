@@ -44,6 +44,44 @@ const Head: React.FC<{f: number; a: number; b: number; text: string; size?: numb
   );
 };
 
+/* a tilted clock with real thickness: the hands race while the hours add up */
+const Clock: React.FC<{f: number; prog: number}> = ({f, prog}) => {
+  const R = 190, D = 2 * R;
+  const speed = Math.max(0, 1 - prog) ** 0.6;
+  const min = 360 * 22 * (1 - (1 - prog) ** 2.2), hr = 360 * 3 * (1 - (1 - prog) ** 2.2);
+  const hand = (deg: number, len: number, w: number, c: string) => <div style={{position: 'absolute', left: R - w / 2, top: R - len, width: w, height: len, borderRadius: w, background: c, transformOrigin: `50% ${len}px`, transform: `rotate(${deg}deg)`, boxShadow: `0 0 18px ${c}`}} />;
+  return (
+    <div style={{width: D, height: D, perspective: 1300, flexShrink: 0}}>
+      <div style={{position: 'relative', width: D, height: D, transformStyle: 'preserve-3d', transform: `rotateY(${-30 + Math.sin(f / 16) * 7}deg) rotateX(${14 + Math.cos(f / 19) * 4}deg)`}}>
+        {Array.from({length: 14}, (_, i) => <div key={i} style={{position: 'absolute', inset: 0, borderRadius: '50%', background: i === 13 ? 'radial-gradient(circle at 35% 30%, #1B2550, #070A16 70%)' : `rgb(${20 + i * 4},${34 + i * 6},${120 + i * 9})`, transform: `translateZ(${(i - 13) * 4}px)`, boxShadow: i === 0 ? '0 60px 90px -20px #000' : undefined}} />)}
+        <svg width={D} height={D} style={{position: 'absolute', inset: 0, transform: 'rotate(-90deg) translateZ(2px)'}}>
+          <circle cx={R} cy={R} r={R - 12} fill="none" stroke="#1D2748" strokeWidth={14} />
+          <circle cx={R} cy={R} r={R - 12} fill="none" stroke="#7C9DFF" strokeWidth={14} strokeLinecap="round" strokeDasharray={2 * Math.PI * (R - 12)} strokeDashoffset={2 * Math.PI * (R - 12) * (1 - prog)} style={{filter: 'drop-shadow(0 0 14px rgba(124,157,255,1))'}} />
+        </svg>
+        {Array.from({length: 12}, (_, i) => <div key={i} style={{position: 'absolute', left: R - (i % 3 ? 2.5 : 5), top: 34, width: i % 3 ? 5 : 10, height: i % 3 ? 16 : 28, borderRadius: 5, background: i % 3 ? '#5E6C9A' : '#fff', transformOrigin: `50% ${R - 34}px`, transform: `rotate(${i * 30}deg)`}} />)}
+        <div style={{position: 'absolute', inset: 30, borderRadius: '50%', background: `conic-gradient(from ${min - 70}deg, rgba(124,157,255,0) 0deg, rgba(124,157,255,${0.55 * speed}) 70deg, rgba(124,157,255,0) 70deg)`}} />
+        {hand(hr, 92, 14, '#fff')}
+        {hand(min, 138, 9, '#8FB0FF')}
+        <div style={{position: 'absolute', left: R - 16, top: R - 16, width: 32, height: 32, borderRadius: '50%', background: '#fff', boxShadow: '0 0 20px #7C9DFF'}} />
+        <div style={{position: 'absolute', inset: 0, borderRadius: '50%', background: 'linear-gradient(125deg, rgba(255,255,255,0.22), rgba(255,255,255,0) 42%)', transform: 'translateZ(6px)'}} />
+      </div>
+    </div>
+  );
+};
+/* one rolling digit of the hours counter */
+const Digit: React.FC<{v: number; lead?: boolean; snap?: boolean; gap?: boolean; moving: boolean}> = ({v, lead, snap, gap, moving}) => {
+  const H = 250, pos = v % 10;
+  const roll = lead || snap ? Math.floor(pos) + ci(pos % 1, [0.8, 1], [0, 1]) : pos;
+  if (lead && v < 0.999) return <div style={{width: 0}} />;
+  return (
+    <div style={{height: H, width: 168, overflow: 'hidden', marginRight: gap === undefined ? 0 : 0, marginLeft: gap ? 26 : 0, filter: moving && !lead && !snap ? 'blur(2.5px)' : undefined}}>
+      <div style={{transform: `translateY(${-roll * H}px)`}}>
+        {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((n, i) => <div key={i} style={{height: H, lineHeight: `${H}px`, textAlign: 'center', fontSize: 290, fontWeight: 700, letterSpacing: '-0.06em', color: '#fff', fontVariantNumeric: 'tabular-nums'}}>{n}</div>)}
+      </div>
+    </div>
+  );
+};
+
 /* ───────── 1 · the hours you played; the counter flips into a game of your own ───────── */
 const FLIP = at('v2', 6) - 4;
 const WALL0 = at('v3', 4) - 6;
@@ -71,9 +109,15 @@ const Hours: React.FC<{f: number}> = ({f}) => {
       <div style={{position: 'absolute', left: 0, right: 0, top: 330, height: 520, display: 'flex', justifyContent: 'center', alignItems: 'center', perspective: 1600}}>
         <div style={{position: 'relative', width: 980, height: 440, transform: `rotateX(${p * 180}deg) scale(${(0.8 + 0.2 * inP) * pulse})`, opacity: Math.min(1, inP * 1.5)}}>
           {p < 0.5 ? (
-            <div style={{position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', fontFamily: SANS}}>
-              <div style={{fontSize: 290, fontWeight: 700, letterSpacing: '-0.06em', lineHeight: 1, color: '#fff', fontVariantNumeric: 'tabular-nums', textShadow: '0 0 60px rgba(51,95,255,0.9), 0 0 160px rgba(51,95,255,0.6)'}}>{nb(hours)}<span style={{fontSize: 150, color: C.sky, marginLeft: 16}}>h</span></div>
-              <div style={{marginTop: 10, display: 'flex', alignItems: 'center', gap: 16, fontSize: 44, fontWeight: 500, color: '#B9C4DA', letterSpacing: '-0.02em'}}><RobloxMark size={44} color="#fff" />{X('played on Roblox', 'de jeu sur Roblox')}</div>
+            <div style={{position: 'absolute', inset: '-30px -170px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 70, fontFamily: SANS}}>
+              <Clock f={f} prog={hours / 2000} />
+              <div>
+                <div style={{display: 'flex', alignItems: 'flex-end', height: 250, filter: 'drop-shadow(0 0 40px rgba(51,95,255,0.9))'}}>
+                  {[3, 2, 1, 0].map((d) => <Digit key={d} v={hours / 10 ** d} lead={d === 3} snap={d === 2} gap={d === 2} moving={hours < 1999.5} />)}
+                  <span style={{fontSize: 150, fontWeight: 700, color: C.sky, marginLeft: 18, lineHeight: '210px'}}>h</span>
+                </div>
+                <div style={{marginTop: 14, display: 'flex', alignItems: 'center', gap: 16, fontSize: 46, fontWeight: 500, color: '#B9C4DA', letterSpacing: '-0.02em'}}><RobloxMark size={46} color="#fff" />{X('played on Roblox', 'de jeu sur Roblox')}</div>
+              </div>
             </div>
           ) : (
             <div style={{position: 'absolute', inset: '-40px -60px', transform: 'rotateX(180deg)', borderRadius: 36, background: '#0A0C11', border: '2px solid rgba(124,157,255,0.7)', boxShadow: `0 0 ${90 + 30 * Math.sin(f / 5)}px rgba(51,95,255,0.75), 0 50px 100px -40px #000`, display: 'flex', gap: 34, padding: 28, boxSizing: 'border-box', fontFamily: SANS}}>
@@ -207,12 +251,29 @@ const Snipe: React.FC<{f: number}> = ({f}) => {
 };
 
 /* ───────── 3b · how it pays: Game Passes, play time, and what the top 1,000 creators earned ───────── */
+const PASSES: [string, number, string][] = [['X2 GROWTH SPEED!', 467, 'Steal An Egg'], ['X2 MONEY!', 299, 'Steal An Egg'], ['Fruit Notifier', 2700, 'Blox Fruits'], ['Dark Blade', 1200, 'Blox Fruits'], ['2x Money', 450, 'Blox Fruits'], ['2x Mastery', 450, 'Blox Fruits'], ['2x Boss Drops', 350, 'Blox Fruits']];
+const Robux: React.FC<{size: number; color?: string}> = ({size, color = GOLD}) => (
+  <svg width={size} height={size} viewBox="0 0 24 24"><path d="M12 1.6 21 6.8v10.4l-9 5.2-9-5.2V6.8Z" fill="none" stroke={color} strokeWidth={2.4} /><rect x="8.6" y="8.6" width="6.8" height="6.8" fill={color} /></svg>
+);
+const PassCard: React.FC<{i: number; w: number; style?: React.CSSProperties}> = ({i, w, style}) => (
+  <div style={{width: w, borderRadius: w * 0.08, background: '#fff', overflow: 'hidden', boxShadow: '0 30px 70px -24px #000, 0 0 50px rgba(255,176,32,0.35)', fontFamily: SANS, ...style}}>
+    <div style={{width: w, height: w, backgroundImage: `url(${staticFile(`thumbs/gp/p${i}.png`)})`, backgroundSize: `${w}px auto`, backgroundPosition: '0 0', backgroundColor: '#EEF1F6'}} />
+    <div style={{padding: `${w * 0.05}px ${w * 0.07}px ${w * 0.07}px`}}>
+      <div style={{fontSize: w * 0.092, fontWeight: 600, color: '#0B0D12', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>{PASSES[i][0]}</div>
+      <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: w * 0.03}}>
+        <span style={{fontSize: w * 0.065, color: '#6B7385'}}>{PASSES[i][2]}</span>
+        <span style={{display: 'flex', alignItems: 'center', gap: w * 0.025, height: w * 0.15, padding: `0 ${w * 0.05}px`, borderRadius: w * 0.075, background: '#FFF3DC', color: '#E58A00', fontSize: w * 0.095, fontWeight: 700}}><Robux size={w * 0.1} color="#E58A00" />{nb(PASSES[i][1])}</span>
+      </div>
+    </div>
+  </div>
+);
+const HUES = [222, 262, 198, 328, 24, 150, 46, 284];
 const Pay: React.FC<{f: number}> = ({f}) => {
   const a = T.p1 - 4;
   const pass = at('p1', 3) - 3, buy = T.p2 - 2, play = at('p2', 7) - 3, top = T.p3 - 4, mil = at('p3', 12) - 2, poss = T.p4 - 3;
   const panelsOut = ci(f, [top - 6, top], [0, 1], IN);
   const sales = Math.max(0, Math.floor((f - buy - 6) / 4));
-  const robux = Math.min(sales, 60) * 499;
+  const robux = Math.min(sales, 60) * 299;
   const hrs = ci(f, [play + 4, top - 8], [0, 1]);
   const million = 1000000 * ci(f, [mil, mil + 22], [0, 1], (t) => 1 - (1 - t) ** 4);
   const [sx, sy] = shake(f, mil + 22, 16, 9);
@@ -232,28 +293,31 @@ const Pay: React.FC<{f: number}> = ({f}) => {
       <Head f={f} a={play + 2} b={top - 2} text={X('The more they *play,* the more Roblox *pays you.*', 'Plus ils *jouent,* plus Roblox *te paie.*')} top={90} accent={GOLD} />
       {/* the Game Pass itself, first alone in the middle, then filed in the left panel */}
       {f >= pass && f < buy + 10 ? (
-        <div style={{position: 'absolute', left: 660, top: 400, width: 600, height: 340, perspective: 1500, opacity: 1 - ci(f, [buy, buy + 8], [0, 1]), transform: `scale(${1 + ci(f, [buy, buy + 8], [0, 0.4], IN)})`}}>
-          <div style={{position: 'relative', width: '100%', height: '100%', borderRadius: 40, background: 'linear-gradient(135deg, #FFC94D, #FF8A1F 55%, #E0486B)', boxShadow: '0 0 120px rgba(255,176,32,0.7), 0 60px 120px -40px #000', transform: `rotateY(${(1 - spring(f, pass, 16)) * 120 + Math.sin(f / 9) * 10}deg) rotateX(${Math.cos(f / 11) * 6}deg) scale(${spring(f, pass, 14)})`, fontFamily: SANS, color: '#1A0E00', padding: 36, boxSizing: 'border-box', overflow: 'hidden'}}>
-            <div style={{position: 'absolute', left: `${((f - pass) * 9) % 220 - 60}%`, top: -40, width: 120, height: 460, background: 'rgba(255,255,255,0.45)', transform: 'rotate(20deg)', filter: 'blur(14px)'}} />
-            <div style={{fontSize: 34, fontWeight: 700, letterSpacing: '0.14em'}}>GAME PASS</div>
-            <div style={{fontSize: 104, fontWeight: 700, letterSpacing: '-0.05em', lineHeight: 1.05, marginTop: 6}}>VIP ×2</div>
-            <div style={{position: 'absolute', left: 36, bottom: 32, display: 'flex', alignItems: 'center', gap: 12, fontSize: 52, fontWeight: 700}}><RobloxMark size={46} color="#1A0E00" />499</div>
-            <div style={{position: 'absolute', right: 32, bottom: 30, height: 70, padding: '0 30px', borderRadius: 35, background: '#1A0E00', color: '#FFC94D', fontSize: 34, fontWeight: 700, display: 'flex', alignItems: 'center'}}>{X('Buy', 'Acheter')}</div>
+        <AbsoluteFill style={{opacity: 1 - ci(f, [buy, buy + 8], [0, 1]), transform: `scale(${1 + ci(f, [buy, buy + 8], [0, 0.25], IN)})`}}>
+          <div style={{position: 'absolute', left: 0, right: 0, top: 300, textAlign: 'center', fontFamily: SANS, fontSize: 44, fontWeight: 600, color: GOLD, letterSpacing: '0.12em', opacity: ci(f, [pass, pass + 8], [0, 1])}}>GAME PASS</div>
+          <div style={{position: 'absolute', left: 0, right: 0, top: 400, height: 460, perspective: 1700}}>
+            {PASSES.map((_, i) => {
+              const q = spring(f, pass + i * 2, 13);
+              const o = i - 3;
+              return <PassCard key={i} i={i} w={236} style={{position: 'absolute', left: 960 + o * 258 - 118, top: 20 + Math.abs(o) * 14 + Math.sin(f / 10 + i) * 8, transform: `translateY(${(1 - q) * 700}px) rotateY(${o * -9}deg) rotateZ(${o * 1.5}deg) scale(${0.6 + 0.4 * q})`, opacity: Math.min(1, q * 2)}} />;
+            })}
           </div>
-        </div>
+          <div style={{position: 'absolute', left: 0, right: 0, bottom: 34, textAlign: 'center', fontFamily: SANS, fontSize: 22, color: '#7C869C', opacity: ci(f, [pass + 10, pass + 18], [0, 1])}}>{X('Real Game Passes · Steal An Egg and Blox Fruits · captured on TrackBlox', 'Vrais Game Pass · Steal An Egg et Blox Fruits · captures TrackBlox')}</div>
+        </AbsoluteFill>
       ) : null}
       {panel(f < play, 110, -1, buy + 2, (
         <>
-          <div style={{display: 'flex', alignItems: 'center', gap: 16, fontSize: 36, fontWeight: 700, letterSpacing: '0.1em', color: GOLD}}><div style={{width: 64, height: 44, borderRadius: 10, background: 'linear-gradient(135deg, #FFC94D, #FF8A1F)'}} />GAME PASS</div>
+          <div style={{display: 'flex', alignItems: 'center', gap: 16, fontSize: 36, fontWeight: 700, letterSpacing: '0.1em', color: GOLD}}><Robux size={44} />GAME PASS</div>
+          <PassCard i={1} w={250} style={{position: 'absolute', right: 40, top: 40, transform: `rotate(${4 + Math.sin(f / 12) * 2}deg) scale(${1 + 0.04 * (sales % 2)})`}} />
           <div style={{marginTop: 60, fontSize: 34, color: '#8A93A8'}}>{X('Sales', 'Ventes')}</div>
           <div style={{fontSize: 96, fontWeight: 700, letterSpacing: '-0.04em', color: '#fff', lineHeight: 1.05, fontVariantNumeric: 'tabular-nums'}}>{Math.min(sales, 60)}</div>
           <div style={{marginTop: 30, fontSize: 34, color: '#8A93A8'}}>{X('You earn', 'Tu encaisses')}</div>
-          <div style={{display: 'flex', alignItems: 'center', gap: 16, fontSize: 132, fontWeight: 700, letterSpacing: '-0.05em', color: GOLD, lineHeight: 1.05, fontVariantNumeric: 'tabular-nums', textShadow: '0 0 50px rgba(255,176,32,0.6)', transform: `scale(${1 + 0.03 * (sales % 2)})`, transformOrigin: '0 50%'}}><RobloxMark size={96} color={GOLD} />{nb(robux)}</div>
+          <div style={{display: 'flex', alignItems: 'center', gap: 16, fontSize: 132, fontWeight: 700, letterSpacing: '-0.05em', color: GOLD, lineHeight: 1.05, fontVariantNumeric: 'tabular-nums', textShadow: '0 0 50px rgba(255,176,32,0.6)', transform: `scale(${1 + 0.03 * (sales % 2)})`, transformOrigin: '0 50%'}}><Robux size={104} />{nb(robux)}</div>
           {Array.from({length: 7}, (_, i) => {
             const n = sales - i;
             if (n < 1 || n > 60) return null;
             const t0 = buy + 6 + n * 4, q = ci(f, [t0, t0 + 22], [0, 1]);
-            return <div key={n} style={{position: 'absolute', right: 60 + ((n * 67) % 150), top: 520 - q * 430, height: 58, padding: '0 22px', borderRadius: 29, background: 'rgba(255,176,32,0.18)', border: '1.5px solid rgba(255,176,32,0.8)', color: GOLD, fontSize: 32, fontWeight: 700, display: 'flex', alignItems: 'center', opacity: 1 - q * q, transform: `scale(${0.7 + 0.5 * ci(f, [t0, t0 + 5], [0, 1], EXPO)})`}}>+499</div>;
+            return <div key={n} style={{position: 'absolute', right: 330 + ((n * 67) % 150), top: 540 - q * 430, height: 58, padding: '0 22px', borderRadius: 29, background: 'rgba(255,176,32,0.18)', border: '1.5px solid rgba(255,176,32,0.8)', color: GOLD, fontSize: 32, fontWeight: 700, display: 'flex', alignItems: 'center', opacity: 1 - q * q, transform: `scale(${0.7 + 0.5 * ci(f, [t0, t0 + 5], [0, 1], EXPO)})`}}>+299</div>;
           })}
         </>
       ))}
@@ -270,19 +334,43 @@ const Pay: React.FC<{f: number}> = ({f}) => {
           <div style={{marginTop: 60, fontSize: 34, color: '#8A93A8'}}>{X('Players', 'Joueurs')}</div>
           <div style={{fontSize: 96, fontWeight: 700, letterSpacing: '-0.04em', color: '#fff', lineHeight: 1.05, fontVariantNumeric: 'tabular-nums'}}>{nb(hrs * 3120)}</div>
           <div style={{marginTop: 110, fontSize: 34, color: '#8A93A8'}}>{X('Roblox pays you', 'Roblox te paie')}</div>
-          <div style={{display: 'flex', alignItems: 'center', gap: 16, fontSize: 132, fontWeight: 700, letterSpacing: '-0.05em', color: GOLD, lineHeight: 1.05, fontVariantNumeric: 'tabular-nums', textShadow: '0 0 50px rgba(255,176,32,0.6)'}}><RobloxMark size={96} color={GOLD} />{nb(hrs * 18650)}</div>
+          <div style={{display: 'flex', alignItems: 'center', gap: 16, fontSize: 132, fontWeight: 700, letterSpacing: '-0.05em', color: GOLD, lineHeight: 1.05, fontVariantNumeric: 'tabular-nums', textShadow: '0 0 50px rgba(255,176,32,0.6)'}}><Robux size={104} />{nb(hrs * 18650)}</div>
         </>
       ))}
       {/* the top 1,000 creators: a thousand dots, then the figure */}
       {f >= top && f < poss + 4 ? (
         <AbsoluteFill style={{opacity: 1 - ci(f, [poss - 4, poss + 2], [0, 1]), transform: `translate(${sx}px, ${sy}px) scale(${1 + ci(f, [poss - 4, poss + 2], [0, 0.5], IN)})`}}>
-          <div style={{position: 'absolute', left: 210, top: 190, width: 1500, height: 700, display: 'grid', gridTemplateColumns: 'repeat(50, 1fr)', gap: 0, opacity: 0.55 - 0.3 * ci(f, [mil, mil + 10], [0, 1])}}>
-            {Array.from({length: 1000}, (_, i) => {
-              const t0 = top + 2 + (i % 50) * 0.5 + Math.floor(i / 50) * 1.2;
-              const q = ci(f, [t0, t0 + 5], [0, 1]);
-              return <div key={i} style={{width: 12, height: 12, margin: '11px auto', borderRadius: '50%', background: q > 0 ? GOLD : '#1B2030', opacity: 0.25 + 0.75 * q, boxShadow: q > 0.5 ? '0 0 10px rgba(255,176,32,0.8)' : undefined}} />;
-            })}
-          </div>
+          {(() => {
+            const COLS = 6, RH = 124, rows = Math.ceil(1000 / COLS);
+            const sc = ci(f, [top + 4, mil + 6], [0, rows - 5.4], (t) => t * t * (3 - 2 * t));
+            const r0 = Math.floor(sc);
+            const dim = ci(f, [mil - 2, mil + 10], [0, 1]);
+            return (
+              <div style={{position: 'absolute', left: 90, top: 210, width: 1740, height: 700, overflow: 'hidden', perspective: 1600, opacity: 1 - 0.72 * dim, filter: dim > 0 ? `blur(${dim * 5}px)` : undefined, WebkitMaskImage: 'linear-gradient(180deg, transparent, #000 14%, #000 86%, transparent)'}}>
+                <div style={{transform: 'rotateX(16deg)', transformOrigin: '50% 50%'}}>
+                  {Array.from({length: 8}, (_, k) => r0 + k - 1).filter((r) => r >= 0 && r < rows).map((r) => Array.from({length: COLS}, (_, c) => {
+                    const n = r * COLS + c + 1;
+                    if (n > 1000) return null;
+                    const hue = HUES[(n * 7) % HUES.length];
+                    const inq = r < 6 ? spring(f, top + 2 + r * 2 + c, 10) : 1;
+                    return (
+                      <div key={n} style={{position: 'absolute', left: c * 290, top: (r - sc) * RH + 40, width: 270, height: 104, borderRadius: 52, background: 'linear-gradient(180deg, #141824, #0B0E15)', border: '1.5px solid rgba(255,176,32,0.45)', display: 'flex', alignItems: 'center', gap: 16, padding: '0 14px', boxSizing: 'border-box', fontFamily: SANS, transform: `scale(${inq})`, boxShadow: '0 16px 30px -16px #000'}}>
+                        <div style={{position: 'relative', width: 76, height: 76, borderRadius: '50%', background: `linear-gradient(160deg, hsl(${hue},85%,62%), hsl(${hue + 30},80%,38%))`, overflow: 'hidden', flexShrink: 0}}>
+                          <div style={{position: 'absolute', left: 25, top: 13, width: 26, height: 26, borderRadius: 7, background: 'rgba(255,255,255,0.95)'}} />
+                          <div style={{position: 'absolute', left: 14, top: 44, width: 48, height: 44, borderRadius: '12px 12px 0 0', background: 'rgba(255,255,255,0.95)'}} />
+                        </div>
+                        <div>
+                          <div style={{fontSize: 21, color: '#8A93A8'}}>{X('Creator', 'Créateur')}</div>
+                          <div style={{fontSize: 38, fontWeight: 700, letterSpacing: '-0.03em', color: '#fff', lineHeight: 1.05, fontVariantNumeric: 'tabular-nums'}}>#{n}</div>
+                        </div>
+                        <div style={{flex: 1}} /><span style={{fontSize: 30, fontWeight: 700, color: GOLD, marginRight: 8}}>$</span>
+                      </div>
+                    );
+                  }))}
+                </div>
+              </div>
+            );
+          })()}
           <div style={{position: 'absolute', left: 0, right: 0, top: 96, display: 'flex', justifyContent: 'center'}}>
             <div style={{height: 78, padding: '0 34px', borderRadius: 39, background: 'rgba(10,12,17,0.9)', border: '1.5px solid rgba(255,176,32,0.8)', color: '#FFE2A6', fontFamily: SANS, fontSize: 38, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 14, transform: `scale(${spring(f, top + 2, 12)})`}}><RobloxMark size={36} color="#FFE2A6" />{X('2025 · Top 1,000 Roblox creators', '2025 · Top 1 000 créateurs Roblox')}</div>
           </div>

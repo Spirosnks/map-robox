@@ -1,6 +1,6 @@
 """Mix the soundtrack: voice lines, the music bed (ducked under the voice, lifted during the game clips) and effects.
 Reads audio/layout.json (timing.py). Output: public/soundtrack-<lang>.wav."""
-import numpy as np, wave, json
+import numpy as np, wave, json, os
 L=json.load(open('audio/layout.json')); T=L['T']; W=L['W']; CLIP=L['clip']; SR=44100; FPS=30; N=int(SR*L['dur']/FPS); t=np.arange(N)/SR
 db=lambda x:10**(x/20); fr=lambda f:f/FPS
 def load2(path):
@@ -13,12 +13,17 @@ def put(buf,sig,at):
 voice=np.zeros((N,2)); vmask=np.zeros(N)
 for path,at in L['lines']:
     a=load2(path); a=a/np.abs(a).max(); put(voice,a,at); i=int(at*SR); vmask[i:i+len(a)]=1
-mus=load2('audio/el/story2.wav'); mus=np.concatenate([mus,np.zeros((N,2))])[:N]; mus*=0.18/np.sqrt((mus[:int(60*SR)]**2).mean())
-k=int(0.3*SR); duck=1-0.5*np.convolve(vmask,np.ones(k)/k,mode='same')
+# music: one of the user's own tracks (not versioned), from its drop, looped on bar lines
+MP=os.environ.get('MUSIC','/tmp/claude-0/s/954815003952/scratchpad/mus/m2.wav'); LA=float(os.environ.get('LOOP_A','21.98')); LB=float(os.environ.get('LOOP_B','52.439'))
+src=load2(MP); seg=src[int(LA*SR):int(LB*SR)]; xf=int(0.04*SR); parts=[]
+while sum(len(p) for p in parts)<N+SR:
+    p=seg.copy(); p[:xf]*=np.linspace(0,1,xf)[:,None]; p[-xf:]*=np.linspace(1,0,xf)[:,None]; parts.append(p)
+mus=np.concatenate(parts)[:N]; mus*=0.085/np.sqrt((mus**2).mean())
+k=int(0.3*SR); duck=1-0.45*np.convolve(vmask,np.ones(k)/k,mode='same')
 c1=fr(T['c1']); dev=fr(T['dev'])
 # each game plays its own sound during its clip; the bed drops under the ones that carry music
 game=np.zeros((N,2)); lift=np.ones(N)
-for i,(g,bed) in enumerate(((0.10,0.75),(0.22,0.12),(0.10,0.75),(0.22,0.12))):
+for i,(g,bed) in enumerate(((0.07,0.9),(0.16,0.15),(0.07,0.9),(0.16,0.15))):
     a=load2(f'audio/game/g{i+1}.wav')[:int(SR*CLIP/FPS)].copy(); a*=g/np.sqrt((a**2).mean()); q=int(0.08*SR); a[:q]*=np.linspace(0,1,q)[:,None]; a[-q:]*=np.linspace(1,0,q)[:,None]
     t0=c1+i*CLIP/FPS; put(game,a,t0); lift=np.minimum(lift,1-(1-bed)*np.clip((t-t0)/0.15,0,1)*np.clip((t0+CLIP/FPS-t)/0.15,0,1))
 mus=mus*(duck*lift*np.clip(t/0.4,0,1)*np.clip((N/SR-t)/1.2,0,1))[:,None]
@@ -58,7 +63,7 @@ ev('whoosh3',T['v11']-2,-15); ev('keys',T['v11']+4,-17,dur=0.6); ev('success',W[
 ev('impact',W['v12'][2],-6); ev('whoosh1',T['v12']-4,-13)
 ev('whoosh3',T['v13']-2,-15); ev('pop',W['v13'][2]-2,-15,pan=-0.4); ev('pop',W['v13'][6]-2,-12,pan=0.4)
 ev('riser',T['click']-54,-17); ev('click',T['click'],-6); ev('impact',T['click']+9,-8); ev('shimmer',T['click']+12,-15); ev('pop',T['v14e']-14,-15)
-mix=voice*0.95+mus+game+sfx*0.8
+mix=voice*1.0+mus+game+sfx*0.55
 pk=np.abs(mix).max(); mix=mix/max(pk,1)*0.97
 out=f"public/soundtrack-{L['lang']}.wav"
 w=wave.open(out,'w'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix*32767).astype(np.int16).tobytes()); w.close(); print('ok',out,round(N/SR,1),'peak',round(pk,2))
