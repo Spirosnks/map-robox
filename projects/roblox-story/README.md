@@ -1,6 +1,6 @@
 # "Et si tu arrêtais de jouer ?" film
 
-Storytelling film for Builblox, 1920x1080 at 30 fps, built with Remotion: the hours spent playing Roblox, what real
+Storytelling film for Builblox, 1920x1080 at 30 fps, built with Remotion: the hours spent playing Roblox, what real games earn and how Roblox pays (Game Passes, play time), what real
 games earn (TrackBlox estimates), one sentence in the prompt box, four games built with Builblox, every device, the choice.
 
 - `src/Video.tsx`: the scenes, in French and English (`LANG` in `src/t.ts`).
