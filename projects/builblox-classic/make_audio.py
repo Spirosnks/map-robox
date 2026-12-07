@@ -23,90 +23,77 @@ for a,b,at in LAY['layout']:
     if len(seg)<3*k: continue
     seg[:k]*=np.linspace(0,1,k); seg[-k:]*=np.linspace(1,0,k)
     place(voice,seg,at); i=int(at*SR); vmask[i:i+len(seg)]=1
-# --- music: bright and driving, 120 BPM
-BEAT=0.5; BAR=2.0; S0=T['welcome']/FPS; S1=T['end']/FPS
-prog=[[48,55,64,67],[45,57,60,64],[41,53,57,60],[43,55,59,62]]
-mus=np.zeros(N); nb=int(DUR/BAR)+1
-for b in range(nb):
-    ch=prog[b%4]; n=int(2.2*SR); x=np.arange(n)/SR; s=np.zeros(n)
-    for m in ch:
-        f=note(m); s+=sum(np.sin(2*np.pi*f*k*x)/k**2.2 for k in (1,2,3,4))*np.exp(-x/1.1)
-    e=np.minimum(x/0.01,1)*np.minimum((2.2-x)/0.3,1); place(mus,s*e*0.05,b*BAR)
-    s=np.zeros(n)
-    for m in ch[1:]:
-        f=note(m+12); s+=np.sin(2*np.pi*f*x)+np.sin(2*np.pi*f*1.003*x)
-    e=np.minimum(x/0.4,1)*np.minimum((2.2-x)/0.4,1); place(mus,s*e*0.012,b*BAR)
-pat=[2,3,1,3,2,3,1,2]
-for i in range(int(S0/0.25),int((S1+2)/0.25)):
-    tt=i*0.25; ch=prog[int(tt//BAR)%4]; m=ch[pat[i%8]]+12
-    n=int(0.35*SR); x=np.arange(n)/SR; f=note(m)
-    place(mus,(np.sin(2*np.pi*f*x)+0.35*np.sin(4*np.pi*f*x))*env(n,0.004,0.09)*0.04,tt)
-brk=(T['noinst']/FPS-0.3,T['nocode']/FPS+0.6)
-for i in range(int(S0/BEAT)+1,int(S1/BEAT)):
-    tt=i*BEAT
-    if brk[0]<=tt<brk[1]: continue
-    n=int(0.25*SR); x=np.arange(n)/SR; f=46+80*np.exp(-x/0.03)
-    place(mus,np.sin(2*np.pi*np.cumsum(f)/SR)*np.exp(-x/0.09)*0.2,tt)
-    n=int(0.04*SR); s=rng.standard_normal(n); s=s-np.convolve(s,np.ones(8)/8,mode='same'); place(mus,s*env(n,0.001,0.01)*0.03,tt+BEAT/2)
-    if i%2==1:
-        n=int(0.15*SR); s=rng.standard_normal(n); s=np.convolve(s,np.ones(6)/6,mode='same')-np.convolve(s,np.ones(60)/60,mode='same'); place(mus,s*env(n,0.002,0.04)*0.06,tt)
-    m=prog[int(tt//BAR)%4][0]-12; n=int(0.4*SR); x=np.arange(n)/SR; f=note(m)
-    place(mus,(np.sin(2*np.pi*f*x)+0.4*np.sin(4*np.pi*f*x))*env(n,0.005,0.14)*0.09,tt+BEAT/2)
-mus*=np.clip(t/0.3,0,1)*np.clip((DUR-t)/2.5,0,1)
-k=int(0.25*SR); duck=1-0.5*np.convolve(vmask,np.ones(k)/k,mode='same'); mus*=duck
+# --- music: generated 120 BPM bed, extended on bar boundaries so its ending lands with the film
+def load2(path):
+    w=wave.open(path); a=np.frombuffer(w.readframes(w.getnframes()),dtype=np.int16).astype(np.float64)/32768
+    return a.reshape(-1,w.getnchannels())
+EL='audio/el/'
+m0=load2(EL+'music.wav'); BAR=2.0; MEND=32.0
+need=DUR-0.6-MEND; nb=max(0,int(round(need/BAR)))
+def cat(x,y,k=int(0.02*SR)):
+    r=np.linspace(0,1,k)[:,None]; return np.concatenate([x[:-k],x[-k:]*(1-r)+y[:k]*r,y[k:]])
+head=m0[:int(24*SR)]; rep=m0[int(16*SR):int((16+nb*BAR)*SR)] if nb<=4 else np.concatenate([m0[int(8*SR):int(24*SR)]]*2)[:int(nb*BAR*SR)]
+mus=cat(cat(head,rep),m0[int(24*SR):]) if nb>0 else m0
+mus=np.concatenate([mus,np.zeros((N,2))])[:N]
+k=int(0.3*SR); duck=1-0.5*np.convolve(vmask,np.ones(k)/k,mode='same'); mus=mus*duck[:,None]*np.clip((DUR-t)/0.8,0,1)[:,None]
 # --- SFX
-sfx=np.zeros(N); fr=lambda f:f/FPS
-def ev(name,f,g): place(sfx,load(SFX+name+'.wav')*db(g),fr(f))
-def boom(f,g=-6,f0=95,dur=0.7):
-    n=int(dur*SR); x=np.arange(n)/SR; fq=38+f0*np.exp(-x/0.07); place(sfx,np.sin(2*np.pi*np.cumsum(fq)/SR)*np.exp(-x/0.22)*db(g),fr(f))
-def sweep(f,g=-14,dur=0.28,up=True):
-    n=int(dur*SR); x=np.arange(n)/SR; s=rng.standard_normal(n); k=np.linspace(60,4,n) if up else np.linspace(4,60,n)
-    y=np.empty(n); acc=0.0
-    for i in range(n): acc+=(s[i]-acc)/k[i]; y[i]=acc
-    y=y-np.convolve(y,np.ones(200)/200,mode='same'); e=np.sin(np.pi*x/dur)**2; place(sfx,y*e*db(g)*3,fr(f)-dur*0.6)
-def keys(f0,f1,g=-13):
-    c=load(SFX+'click.wav'); f=f0
-    while f<f1:
-        place(sfx,c*db(g+rng.uniform(-3,2))*(0.8+0.4*rng.random()),fr(f)); f+=rng.uniform(1.4,2.6)
-def neon(f,g=-15):
-    FL=[0,1,0.1,0.85,0.25,1,0.55,1,0.8,1]; n=int(0.9*SR); x=np.arange(n)/SR
-    gate=np.array([FL[min(len(FL)-1,int(v*FPS))] for v in x])*np.exp(-np.clip(x-0.33,0,None)/0.16)
-    k=int(0.004*SR); gate=np.convolve(gate,np.ones(k)/k,mode='same')
-    hum=sum(np.sin(2*np.pi*100*h*x+h)/h for h in (1,2,3,5,7,9,12))*0.35
-    hi=rng.standard_normal(n); hi=hi-np.convolve(hi,np.ones(12)/12,mode='same'); buzz=hi*(0.5+0.5*np.sign(np.sin(2*np.pi*100*x)))*0.5
-    y=(hum+buzz)*gate
-    for j,v in enumerate(FL):
-        if v>0.8 and (j==0 or FL[j-1]<0.6):
-            m=int(0.012*SR); c=rng.standard_normal(m)*np.exp(-np.arange(m)/(0.002*SR)); i0=int(j/FPS*SR); y[i0:i0+m]+=c*1.6
-    place(sfx,y*db(g),fr(f))
-W=lambda f,g=-13: (sweep(f,g), ev('whoosh',f-3,g-5))
-ev('pop',T['meet']+1,-12); ev('pop',T['meet']+7,-10)
-for kf,off in [('lovable',4),('roblox',5),('idea',6),('get',14),('any',14),('models',14),('publish',10),('say',10),('leave',14)]: neon(T[kf]+off)
-W(T['but']-2); ev('riser',T['roblox']+1-60,-17)
-ev('fs-786514-swoosh-v2',T['roblox']-6,-10); boom(T['roblox']+8,-12,70,0.4); ev('pop',T['roblox']+8,-10)
-W(T['welcome']-6); ev('pop',T['welcome']+5,-11); boom(T['builblox'],-8,70,0.5); ev('impact',T['builblox'],-13)
-W(T['type']-8,-15); keys(T['type']+3,T['type']+28)
-c=T['hit']+12; ev('click',c,-5); boom(c,-7,80,0.45); ev('kenney-interface-confirmation-001',c+3,-13)
-W(T['hit']-6,-17); W(T['get']-6,-17)
-W(T['hxh']-22,-12); boom(T['hxh']-4,-10,60,0.4)
-for k in ['pac','box','gta']: W(T[k]-4,-12); ev('pop',T[k]+3,-11); keys(T[k]-4,T[k]+4,-17)
-W(T['any']-2,-12); sweep(T['any']+25,-15,0.6)
-W(T['chat']-10,-12); boom(T['chat']-2,-10,60,0.4); ev('pop',T['chat'],-11); ev('pop',T['right'],-11)
-for i in range(4): ev('tick',T['chat']-4+26+i*13+10,-12)
-W(T['models']-8,-13)
-for i in range(4): ev('pop',T['models']+5+i*3,-15)
-ev('click',T['models']+28,-7); boom(T['models']+28,-12,70,0.35)
-W(T['build']-8,-13); W(T['build']+9,-15); W(T['tablet']-3,-15); W(T['mobile']-3,-15)
-for k in ['build','tablet','mobile']: ev('pop',T[k]+8 if k=='build' else T[k]+5,-13)
-W(T['noinst']-6,-13)
-for k in ['noinst','nocode']: boom(T[k]+9,-5,85,0.5); ev('impact',T[k]+9,-9); sweep(T[k]+10,-14,0.2,False)
-W(T['change']-8,-13); keys(T['change']+4,T['change']+24)
-c=T['ask']+12; ev('click',c,-5); boom(c,-8,80,0.45)
-W(T['play']-6,-12); W(T['publish']-8,-16)
-c=T['publish']+14; ev('click',c,-5); boom(c,-7,80,0.45); ev('kenney-interface-confirmation-001',c+5,-8)
-W(T['end']-12,-12); ev('pop',T['end']-2,-11); boom(T['end']+4,-8,70,0.6); ev('kenney-interface-glass-001',T['voEnd']-4,-12)
-mix=voice*0.95+mus*0.8+sfx*0.85
+sfx=np.zeros((N,2)); fr=lambda f:f/FPS
+CACHE={}
+def snd(name):
+    if name not in CACHE:
+        a=load2(EL+name+'.wav'); e=np.abs(a).max(axis=1); pk=e.max(); i0=max(0,int(np.argmax(e>0.03*pk))-200); a=a[i0:]/pk
+        sm=np.convolve(np.abs(a).max(axis=1),np.ones(2000)/2000,mode='same'); CACHE[name]=(a,int(np.argmax(sm)))
+    return CACHE[name]
+def ev(name,f,g=-12,peak=False,dur=None,pan=0.0):
+    a,pk=snd(name); at=fr(f)-(pk/SR if peak else 0)
+    if dur:
+        n=int(dur*SR); a=a[:n].copy(); k=int(0.06*SR); a[-k:]*=np.linspace(1,0,k)[:,None]
+    a=a*db(g)*np.array([min(1,1-pan),min(1,1+pan)])
+    i=int(max(0,at)*SR); a=a[:N-i]; sfx[i:i+len(a)]+=a
+def boom(f,g=-8,f0=90,dur=0.5):
+    n=int(dur*SR); x=np.arange(n)/SR; fq=40+f0*np.exp(-x/0.06); y=np.sin(2*np.pi*np.cumsum(fq)/SR)*np.exp(-x/0.18)*db(g)
+    i=int(fr(f)*SR); y=y[:N-i]; sfx[i:i+len(y)]+=y[:,None]
+W=lambda f,g=-13,n='whoosh1',pan=0.0: ev(n,f,g,peak=True,pan=pan)
+c1=T['hit']+12; a2=c1+13; b2=T['hxh']-24; ready=b2-18; span=(ready-a2-6)/4
+# intro
+ev('pop',T['meet']+1,-14); ev('pop',T['lovable']+1,-12)
+W(T['but']-1,-11,'whoosh2',-0.3); ev('spin',T['roblox']-6,-10); ev('shimmer',T['roblox']+10,-20)
+ev('riser',T['builblox']-48,-16,dur=1.6); W(T['welcome']-3,-13,'whoosh3'); ev('impact',T['builblox'],-9); boom(T['builblox'],-10)
+# prompt
+W(T['type']-6,-14,'whoosh3'); ev('keys',T['type']+3,-13,dur=0.85)
+W(T['hit']-4,-17,'whoosh3',0.3); ev('click',c1,-4); boom(c1,-8,80,0.4); ev('impact',c1,-14)
+# thinking
+W(a2+1,-13,'whoosh2'); ev('process',a2+4,-15,dur=(ready-a2-4)/FPS)
+for i in range(4): ev('tick',a2+6+(i+1)*span,-11)
+ev('success',ready,-9); boom(ready,-12,70,0.35)
+# carousel
+W(T['hxh']-22,-11,'whoosh2'); boom(T['hxh']-4,-11,60,0.4)
+for i,k in enumerate(['pac','box','gta']): W(T[k]-1,-12,'whoosh3',0.4*(-1)**i); ev('pop',T[k]+3,-13); ev('keys',T[k]-4,-18,dur=0.3)
+W(T['any']+2,-12,'whoosh1'); ev('riser',T['chat']-10-40,-17,dur=1.4)
+W(T['chat']-16,-8,'whoosh2'); boom(T['chat']-21,-7,95,0.6); ev('impact',T['chat']-21,-11)
+# interface
+ev('pop',T['chat'],-12,pan=-0.5); ev('pop',T['right'],-12,pan=0.5)
+for i in range(4): ev('tick',T['chat']-4+26+i*13+10,-14)
+# models
+W(T['models']-6,-13,'whoosh3')
+for i in range(5): ev('pop',T['models']+4+i*3,-16,pan=(i-2)*0.3)
+ev('click',T['models']+28,-6); ev('success',T['models']+29,-16); boom(T['models']+28,-13,70,0.3)
+# devices
+W(T['build']-6,-13,'whoosh3'); W(T['build']+11,-12,'whoosh1',-0.5); W(T['tablet']-1,-13,'whoosh3',0.2); W(T['mobile']-1,-13,'whoosh3',0.6)
+for k,o in [('build',16),('tablet',5),('mobile',5)]: ev('pop',T[k]+o,-15)
+# no install / no code: the words shatter
+W(T['noinst']-4,-13,'whoosh2')
+for k in ['noinst','nocode']: ev('glass',T[k]+10,-6); boom(T[k]+10,-7,85,0.45); ev('impact',T[k]+10,-13)
+# change
+W(T['change']-6,-13,'whoosh3'); ev('keys',T['change']+4,-13,dur=0.7)
+c=T['ask']+12; ev('click',c,-4); boom(c,-9,80,0.4)
+# play / publish
+W(T['play']-5,-11,'whoosh2'); W(T['publish']-6,-16,'whoosh3')
+c=T['publish']+14; ev('click',c,-4); boom(c,-8,80,0.4); ev('success',c+4,-8)
+# end
+ev('riser',T['end']-52,-15,dur=1.7); W(T['end']-9,-10,'whoosh2'); ev('impact',T['end']-2,-8); boom(T['end']-2,-8,75,0.6)
+W(T['end']+10,-14,'whoosh1'); ev('shimmer',T['end']+12,-18); ev('pop',T['say'],-15); ev('pop',T['leave'],-15); ev('success',T['voEnd']-5,-12)
+mix=voice[:,None]*0.95+mus*0.3+sfx*0.8
 mix/=max(1.0,np.abs(mix).max()/0.92)
-st=np.stack([mix,mix],1)
 w=wave.open('public/soundtrack.wav','w'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
-w.writeframes((st*32767).astype(np.int16).tobytes()); w.close(); print('ok',DUR)
+w.writeframes((mix*32767).astype(np.int16).tobytes()); w.close(); print('ok',DUR,'bars added',nb)

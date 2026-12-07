@@ -20,7 +20,7 @@ while i<len(sil):
         if b-a>0.38 and a>0.2 and j<len(sil): edits.append((a+KEEP/2,b-KEEP/2))
         i=j
     else: i+=1
-LEAD=6; EXTRA={'Hunter':26,'Chat':8,'Builblox.':10}
+LEAD=6; EXTRA={'Hunter':50,'Chat':8,'Builblox.':10}
 def film(t,ex): return (t-sum(min(t,y)-x for x,y in edits if t>x))*30+LEAD+ex
 ex=0; fw=[]
 seen=set()
