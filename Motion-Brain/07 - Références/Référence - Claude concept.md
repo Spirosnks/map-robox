@@ -140,5 +140,147 @@ Scènes types pour Builblox :
 
 💎 À retenir : la preuve tient en un changement de couleur. Choisir pour Builblox une retouche aussi lisible à l'œil (jour → nuit, herbe → lave), pas un réglage subtil.
 
+## UI design — anatomie des composants
+> Méthode : les 390 images extraites en PNG à la résolution native avec ffmpeg (dossier de travail supprimé après mesure ; les recadrages annotés restent dans `claude/ui/`), mesures au pixel sur la source 1024x576 puis converties en **référence 1920x1080 (facteur 1,875)**. Sauf mention contraire, les valeurs sont en px à 1920x1080. Couleurs relevées avec PIL (moyenne d'un carré de 3 à 5 px). Numéros d'image = image native à 30 fps.
+
+### Inventaire
+| Composant (image de référence) | Taille et place | Forme, fond, bord, ombre | Intérieur | Simplifié par rapport au vrai produit | États montrés |
+|---|---|---|---|---|---|
+| **Logo** (30) | Étoile ~280 de diamètre, mot en serif ~110 px (estimé), groupe centré | Étoile corail, mot blanc cassé, halo doux de la couleur du fond | – | – | Étoile de profil → face ; blanc → corail |
+| **Puces de mode** (60) | Rangée de 5, **1545 de large = 80 % de l'image**, centrée, y 465 à 606. Hauteur 141 ; largeurs mesurées : `Write` 285, `Code` 261, `Life Stuff` 338 ; espacement 19 | Rayon 30. **Contour clair 4 à 5 px** `#FAC9C0` (blanc rosé) avec halo de ~10 px de la même teinte. Fond : noir ~35 % (estimé : l'intérieur de `Write` est `#653D36` là où le fond voisin est `#9F5D3C`). Pas d'ombre | Marge gauche 39 ; icône 52 ; écart icône-texte ~32 ; texte 52 px medium, blanc cassé | Les vraies puces de Claude font ~36 px de haut avec un texte de 14 px, sur fond clair. Ici 4 fois plus hautes, sans le champ au-dessus, sans titre d'accueil | Morph depuis une pastille pleine, repos. **Aucun état de survol** : la puce `Code` ne change pas sous le curseur |
+| **Curseur** (66) | Main pointeur ~84 x 94 (estimé), posée sur le bas de `Code` | Blanche, contour noir, style système | – | 2 à 3 fois la taille réelle | Entrée floue, posée 16 images ; pas de clic visible |
+| **Saisie en très gros plan** (96) | Texte **112 px** (hauteur de capitale 81, soit 7,5 % de la hauteur d'image), départ à x 467 ; `+` de 124 de large (trait 9) à gauche en bas | Le champ est noir sur noir : on ne voit que le texte, le `+` et un liseré orange sur le bord haut (y 343) | 1 ligne | Aucun cadre lisible : le champ n'existe que par son contenu | Saisie, texte orange → blanc |
+| **Champ de prompt complet** (128) | **1558 x 409, soit 81 % de la largeur et 38 % de la hauteur** ; coin haut-gauche (186, 346) | Rayon 68. Aplat noir `#000000` posé sur l'onde orange (`#914104` à `#B25005`) : c'est le fond qui dessine la forme. **Pas de bordure, pas d'ombre** ; un halo orange très faible sur l'arête basse | Marges : gauche 77, haut 66, droite 83. Texte 60 px semi-gras blanc, 1 ligne. Rangée basse centrée à 82 du bas : `+` 66 ; `Sonnet 5` 45 px avec chevron ; micro ~56 de haut ; onde sonore 60 de large ; écarts 82 / 45 / 56 | Fidèle au vrai champ (mêmes 5 éléments, même ordre) mais sans texte d'aide, sans bouton de recherche ni de style, et 2,5 fois plus gros | Vide (jamais montré), saisie, plein |
+| **Bouton envoyer** (128) | 65 x 60 ; en gros plan (234) 96 x 90 | Rayon 8 (12 en gros plan). Aplat `#EF4502`. Pas d'ombre | Flèche ↑ blanche fine | – | Repos uniquement : il n'est jamais pressé, c'est la caméra qui « valide » |
+| **Mur de code** (152) | Colonne ~900 de large, centrée ; lignes de 32 px, pas de ligne 41 | Texte blanc avec lueur, **centré** et en police sans-serif (pas une police mono) ; mots clés vert `#12FF00`, rouge-rose `#FF3355`, bleu `#4455FF` (teintes estimées, compressé) ; bords de colonne flous (profondeur de champ) | ~20 lignes visibles | Du code décoratif : centré et sans indentation, il ne compilerait pas | Écriture ligne à ligne, filé vertical |
+| **Carte du site généré** (186) | **1298 x 969, soit 68 % de la largeur et 90 % de la hauteur** (rapport 1,34) ; bord gauche à x 261 | Rayon 47. Dégradé : haut-gauche `#2B1300`, centre `#854104`, bas-gauche `#B74A05`, bas-droite `#CC7F05`. **Bordure lumineuse ~4 px** `#F5BC32`. Halo extérieur de la couleur de la carte, ~95 px de portée (`#923B00` à 11 px du bord, `#331602` à 90 px) | Marge 58. Logo rond 120 (bleu nuit `#212F46`, étoile argent). Menu 4 entrées, 45 px, écart ~62. Titre 2 lignes **103 px** (capitale 75), interligne 135, medium, blanc. Bouton `Price` 180 x 69, rayon 11, blanc `#FDFEFF`, texte noir 45 px semi-gras, à 84 du bas | Un site entier = logo + 4 liens + 1 titre + 1 bouton. Aucune image, aucune section | Version orange, version bleue (dégradé `#00012A` → `#042D7D` → `#0312AD`, lueur `#051FC9` à gauche) |
+| **Second champ** (234) | Même composant, vu à x1,48 : texte 86 px, bouton 96 x 90 | Idem ; son arête haute porte un filet orange, et l'arête basse de la carte au-dessus un filet jaune `#F0A800` | – | – | Saisie, lecture, sortie |
+| **Signature** (342) | Étoile 193 de diamètre ; `Built with Claude.` en serif gras ~75 px (estimé), 624 de large, centré, ~75 sous l'étoile | Étoile corail avec halo ; texte blanc avec légère lueur | – | – | Lettres qui tombent, tenue, étirement |
+
+### Système de mise en page
+- **Tout est centré et très gros** : puces 80 % de la largeur, champ 81 %, carte 68 % de la largeur mais 90 % de la hauteur. Les marges de sécurité sont de 5 à 10 % seulement.
+- **Grossissement** : dans le produit, le champ fait ~670 px sur un écran de 1440 (46 %) avec un texte de 16 px. Ici 81 % de la largeur et 60 px de texte, soit x3,4 sur le texte à largeur d'écran égale. En très gros plan : 112 px, soit x6.
+- **Page verticale** : champ 1, code, carte, champ 2 sont empilés dans une seule page beaucoup plus haute que l'image ; on n'en voit jamais plus d'un et demi à la fois.
+- **Vide** : le fond est noir à plus de 50 % dans tous les plans après le logo. L'UI est noire elle aussi : ce sont le texte, les contours et les lueurs qui dessinent les formes.
+
+### Échelle typographique (px à 1920)
+| Rôle | Taille | Graisse |
+|---|---|---|
+| Saisie en très gros plan | 112 | semi-gras, sans-serif |
+| Logo | ~110 (estimé) | gras, serif |
+| Titre de la carte | 103 | medium |
+| Saisie du second champ (gros plan) | 86 | semi-gras |
+| Signature | ~75 (estimé) | gras, serif |
+| Texte du champ complet | 60 | semi-gras |
+| Puces | 52 | medium |
+| Menu du site, `Sonnet 5`, bouton `Price` | 45 | regular à semi-gras |
+| Code | 32 | regular |
+Deux familles : une serif pour la marque (logo et signature uniquement), une sans-serif pour tout le reste.
+
+### Jetons de couleur
+| Jeton | Valeur |
+|---|---|
+| Fond | `#000000` |
+| Surface (champ) | `#000000` |
+| Lumière de fond, acte orange | `#F5AC39`, `#DE7824`, `#B25005`, `#914104` |
+| Lumière de fond, acte bleu | `#051FC9`, `#0647AB`, `#021152` |
+| Contour néon | `#FAC9C0` + halo |
+| Bordure de carte | `#F5BC32` (orange), bleu clair pour la version bleue (non relevé au pixel) |
+| Texte principal | `#FFFFFF` |
+| Texte en cours de frappe | `#EA5E11` (moyenne relevée `#EA6111` en gros plan, `#EA4D0D` en vue large) |
+| Accent / action | `#EF4502` |
+| Bouton sur carte | fond `#FDFEFF`, texte noir |
+| Code | vert `#12FF00`, rouge `#FF3355`, bleu `#4455FF` (estimés) |
+
+### Profondeur
+- **Lumière plutôt qu'ombre** : aucune ombre portée. Chaque objet a soit un contour lumineux (puces, carte), soit une lueur derrière lui (champ, carte).
+- **3D réelle sur la carte** : à l'arrivée, le bouton `Price` est mesuré à 87 % de sa largeur finale (image 167), 98 % à l'image 186, 100 % à 192, soit une rotation Y d'environ 29° → 11° → 0° (estimé par le raccourci). À l'image 186 le bord droit de la carte est 2,7 % plus court que le gauche.
+- **Profondeur de champ** : le code derrière la carte est flou, la carte nette.
+- **Flou de mouvement directionnel** sur tous les déplacements de caméra.
+
+## UI animation — comment chaque composant bouge
+Positions en px à 1920 (source x 1,875), durées en images à 30 fps.
+
+| Composant | Propriétés animées | Durée | Décalage | Easing reproduisant l'espacement mesuré | Effets secondaires |
+|---|---|---|---|---|---|
+| **Morph logo → puces** | Image 36 : le logo se floute. 37 : une **pastille blanche pleine** de la taille d'une puce apparaît d'un coup entre l'étoile et le mot. 38 : le mot `Write` y apparaît, le remplissage tombe à ~70 %. 39–41 : remplissage → 0, il ne reste que le contour ; le logo a disparu. 42–45 : les 4 autres puces sortent de derrière la puce centrale avec un flou horizontal très fort. 46 : les 5 sont là mais se chevauchent. 48 : séparées. 51 : en place | 15 (36–51) | aucun : les 4 puces partent ensemble, symétriquement | écartement expo-out sur 6 images, puis 3 images de pose : `Easing.bezier(0.16, 1, 0.3, 1)` sur 9 | puis la rangée dérive vers la gauche à ~1 px/image jusqu'à la coupe |
+| Curseur | entre par le bas, flou à l'image 62, posé à 66 ; reste 16 images sans bouger | 4 + 16 | – | expo-out | pas de clic, pas de changement d'état de la puce : coupe franche à l'image 82 |
+| **Saisie bicolore** | Ce n'est pas « le mot en cours » qui est orange : c'est une **traîne de ~5 caractères** derrière le curseur. Chaque caractère naît orange `#EA5E11` et vire au blanc en passant par un rose pâle. Mesure : à l'image 96 le texte va de x 250 à 559 (source) et l'orange de 412 à 559 ; à 104, texte jusqu'à 717, orange à partir de 608. Après le dernier caractère, la traîne finit de se résorber (orange restant : 40 px source à l'image 128, 0 à 131) | 43 caractères en 46 images (84–129) | – | ~0,9 caractère/image, par paquets de 1 à 2 | pas de curseur de saisie visible |
+| **Punch-out en cours de saisie** | Le dézoom x1,87 se fait en **1 image** (109 → 110, hauteur de ligne 53 → 28 px source). Puis glissement doux : bord gauche du texte **411, 405, 398, 386, 373, 360, 345, 330, 317, 306, 296, 289, 283, 278, 274, 272, 268, 266, 264** (110–128), soit 146 px vers la gauche et 17 px vers le haut | 1 + 18 | – | coupe, puis ease-in-out doux : `Easing.bezier(0.45, 0, 0.3, 1)` (vitesse 6, 8, 11, 13, 13, 15, 15, 13, 11, 9, 8, 6, 6, 4, 2 px/image) | la saisie continue sans interruption |
+| Descente vers le code | le champ sort par le haut : y du texte 411, 409, 403, 394, 381, 360 (128–133) | ~21 | – | expo-in puis flou de mouvement vertical | le code s'écrit ligne par ligne pendant la descente |
+| **Carte : entrée** | `translateX` depuis la droite + rotation Y. Distance du bouton `Price` à sa position de repos : **971, 773, 654, 579, 514, 450, 319, 257, 221, 195, 174, 158, 141, 126, 111, 94, 79, 64, 53, 41, 34, 28, 23, 19, 15, 11** (159–184) | ~30 | – | deux temps : 7 images rapides (flou fort) puis longue glisse (reste x0,85 par image) : `Easing.bezier(0.12, 0.8, 0.25, 1)` sur 30 | rotation Y ~29° → 0° sur les mêmes 30 images ; lueur orange qui suit la carte |
+| Descente vers le 2e champ | `translateY` de la page : 844 px en 34 images (186–220), avec échelle 1 → 1,55. Position y du bouton `Price` : 844, 840, 834, 829, 821, 814, 806, 795, 784, 771, 754, 735, 713, 684, 647, 600, 536, 463, 398, 351, 315, 283, 257, 229, 201, 171, 141, 111, 84, 60, 41, 24, 15, 8, 0 | 34 | – | ease-in-out asymétrique : 16 images d'élan, pic de 73 px/image aux images 202–203, palier à ~30 px/image, pose en 6 images : `Easing.bezier(0.6, 0, 0.3, 1)` | la saisie du 2e champ démarre à l'image 202, en plein mouvement |
+| **Travelling vers le bouton envoyer** | `translateX` de 356 px en 28 images (220–248). Vitesse en px/image : 8, 8, 8, 8, 11, 9, 13, 11, 15, 15, 19, 21, 23, 24, **26**, 26, 23, 19, 17, 13, 11, 8, 8, 4 | 28 | – | ease-in-out symétrique, pic au milieu (image 235) : `Easing.inOut(Easing.sin)` | flou horizontal léger sur le texte ; aucun curseur, aucun clic |
+| Remontée + changement de couleur | `translateY` 638 px en 30 images (250–280), échelle 1,55 → 1. Vitesse : 17, 19, 21, 24, 24, 28, 30, 34, 38, 41, 43, **45**, 45, 39, 34, 28, 24, 19, 15, 13, 11, 11, 8, 8, 6, 4 px/image. La carte passe d'orange à bleu entre les images **254 et 258** (relevé au même point : `#291203`, `#271108`, `#170D21`, `#080939`, `#09074C`) | 30 ; 4 à 5 pour la couleur | – | `Easing.inOut(Easing.sin)` ; couleur : fondu linéaire | la lueur de fond change en même temps ; le changement a lieu quand la carte est encore à moitié hors champ |
+| Carte : sortie | `translateY` vers le haut : 0, −2, −6, −9, −15, −23, −28, −38, −47, −58, −73, −86, −105, −128, −152, −184, −227 (283–299) | 17 | – | expo-in (x1,2 par image) : `Easing.bezier(0.5, 0, 0.9, 0.3)` | flou vertical sur les 3 dernières images |
+| Étoile finale | monte du bas avec flou (304–308), puis dérive lente vers le haut pendant toute la tenue (~2 px/image) | 5 | – | expo-out | halo |
+| Lettres de la signature | chaque lettre tombe le long d'un arc avec rotation (~15° → 0, estimé) | 4 à 5 par lettre | 1,5 | ease-out sans rebond | – |
+| Sortie de la signature | `scaleY` 1 → ~3 + flou vertical + descente | 3 (348–350) | – | ease-in | – |
+
+**Caméra et UI** : un seul conteneur porte la page ; la caméra ne s'arrête jamais complètement. Aucun clic n'est montré dans toute la vidéo : la validation est toujours un mouvement de caméra (coupe après le curseur, descente après la 1re phrase, remontée après la 2e).
+
+## Reconstruire ces composants (React/Remotion)
+Valeurs pour une composition 1920x1080, 30 fps.
+
+```tsx
+const EXPO = Easing.bezier(0.16, 1, 0.3, 1);
+const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
+
+// --- Puce néon -----------------------------------------------------------
+type NeonChipProps = {icon: React.ReactNode; label: string; fill?: number /* 0..1, 1 = pastille pleine */};
+const neonChip = (fill = 0): React.CSSProperties => ({
+  height: 141, padding: '0 39px', borderRadius: 30, gap: 32,
+  border: '4px solid #FAC9C0',
+  boxShadow: '0 0 10px #FAC9C0, inset 0 0 10px rgba(250,201,192,0.5)',
+  background: `rgba(255,255,255,${fill})`,           // sinon rgba(0,0,0,0.35)
+  fontSize: 52, fontWeight: 500, color: '#fff', display: 'flex', alignItems: 'center',
+});
+// morph : pastille pleine (1 image), remplissage 1 → 0 en 4 images, puis écartement
+const fill = interpolate(f, [1, 5], [1, 0], clamp);
+const spread = interpolate(f, [6, 15], [0, 1], {...clamp, easing: EXPO});
+// puce i (−2..2) : translateX(i * 304 * spread), filter: blur(${(1 - spread) * 24}px)
+
+// --- Champ de prompt -----------------------------------------------------
+type PromptProps = {text: string; typed: number; model: string};
+const prompt: React.CSSProperties = {
+  width: 1558, height: 409, borderRadius: 68, background: '#000',
+  padding: '66px 83px 0 77px', fontSize: 60, fontWeight: 600, color: '#fff',
+};
+const sendButton: React.CSSProperties = {width: 65, height: 60, borderRadius: 8, background: '#EF4502'};
+// saisie avec traîne orange de 5 caractères
+const typed = Math.floor(interpolate(f, [0, 46], [0, 43], clamp));
+const charColor = (i: number) => interpolateColors(typed - i, [0, 4, 7], ['#EA5E11', '#EA5E11', '#FFFFFF']);
+// punch-out : 1 image, puis glissement
+const cam = f < 25 ? 1.87 : 1;
+const slideX = interpolate(f, [25, 43], [146, 0], {...clamp, easing: Easing.bezier(0.45, 0, 0.3, 1)});
+
+// --- Carte 3D ------------------------------------------------------------
+type SiteCardProps = {theme: 'orange' | 'blue'; title: string[]; links: string[]};
+const siteCard: React.CSSProperties = {
+  width: 1298, height: 969, borderRadius: 47, padding: 58,
+  background: 'linear-gradient(160deg,#2B1300 0%,#854104 50%,#CC7F05 100%)',
+  border: '4px solid #F5BC32',
+  boxShadow: '0 0 95px 10px rgba(146,59,0,0.9)',
+};
+const cardIn = interpolate(f, [0, 30], [0, 1], {...clamp, easing: Easing.bezier(0.12, 0.8, 0.25, 1)});
+// transform: `perspective(2400px) translateX(${(1 - cardIn) * 971}px) rotateY(${(1 - cardIn) * -29}deg)`
+const pageY = interpolate(f, [27, 61], [0, -844], {...clamp, easing: Easing.bezier(0.6, 0, 0.3, 1)});
+const pageScale = interpolate(f, [27, 61], [1, 1.55], {...clamp, easing: Easing.bezier(0.6, 0, 0.3, 1)});
+const panX = interpolate(f, [61, 89], [0, -356], {...clamp, easing: Easing.inOut(Easing.sin)});
+const back = interpolate(f, [91, 121], [0, 1], {...clamp, easing: Easing.inOut(Easing.sin)});
+const theme = interpolate(f, [95, 99], [0, 1], clamp);       // fondu orange → bleu, carte encore hors champ
+const cardOut = interpolate(f, [124, 140], [0, -1100], {...clamp, easing: Easing.bezier(0.5, 0, 0.9, 0.3)});
+```
+
+### Règles de design UI pour la vidéo
+1. **UI noire sur fond noir : c'est la lumière qui dessine.** Contour de 4 px + halo de 10 px pour les petits éléments, bordure de 4 px + halo de 95 px pour la carte. Aucune ombre.
+2. **Remplir l'image** : 80 % de la largeur pour une rangée de puces ou un champ, 90 % de la hauteur pour la carte de résultat.
+3. **Texte tapé à 60 px, puis 112 px en gros plan.** Si le spectateur doit lire la phrase, elle fait au moins 4 % de la hauteur d'image en hauteur de capitale.
+4. **Garder les vrais éléments du produit, mais 5 seulement** (`+`, modèle, micro, onde, envoyer) : le champ reste reconnaissable en un coup d'œil.
+5. **La saisie laisse une traîne d'accent de 5 caractères** qui vire au blanc : l'œil suit le point d'écriture sans curseur.
+6. **Jamais de clic.** Le bouton envoyer n'est pas pressé ; la caméra va jusqu'à lui (356 px en 28 images) puis repart, et le résultat a déjà changé.
+7. **Un site généré = 1 logo, 4 liens, 1 titre de 103 px, 1 bouton.** La retouche change une seule variable (le dégradé) en 4 à 5 images.
+8. **Le dézoom se coupe, le reste glisse** : changement d'échelle en 1 image, suivi de 18 images de glissement doux pour l'absorber.
+
 ## Voir aussi
 [[Easing]] · [[Timing et durées]] · [[Chorégraphie et stagger]] · [[Transitions]] · [[Remotion]] · [[Synthèse des références]]

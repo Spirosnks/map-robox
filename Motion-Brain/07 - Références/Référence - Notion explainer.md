@@ -159,5 +159,147 @@ Scènes types pour Builblox :
 
 💎 À retenir : c'est la structure à copier pour une vraie pub Builblox. Les deux autres références montrent le produit ; celle-ci raconte pourquoi on en a besoin, et garde le calme pour la fin.
 
+## UI design — anatomie des composants
+> Méthode : les 607 images extraites en PNG à la résolution native avec ffmpeg (dossier de travail supprimé après mesure ; les recadrages annotés restent dans `notion/ui/`), mesures au pixel sur la source 1024x576 puis converties en **référence 1920x1080 (facteur 1,875)**. Sauf mention contraire, les valeurs sont en px à 1920x1080. Couleurs relevées avec PIL. Numéros d'image = image native à 30 fps.
+>
+> Cette vidéo contient très peu d'« interface » : les seuls composants redessinés sont les 3 cartes pastel. Tout le reste est fait d'objets (icônes, vignettes, téléphone) et de typographie. Deux corrections par rapport au premier passage : les vignettes de sites **arrivent depuis l'extérieur du cadre vers leur place** (elles ne jaillissent pas du centre), et la première carte met **16 images** à se poser (pas 9).
+
+### Inventaire
+| Composant (image de référence) | Taille et place | Forme, fond, bord, ombre | Intérieur | Simplifié par rapport au réel | États montrés |
+|---|---|---|---|---|---|
+| **Titres** (18, 234, 480, 552) | `These days` 83 px ; `So, progress slows` 98 px, bloc de 851 de large (44 % de l'image) ; `Work together` 79 px ; `Work. Organised.` 77 px ; `dnyxstudios` 135 px. Tous centrés | Noir `#111111` à `#000000`, semi-gras, sans-serif. Un seul mot en accent `#323DFF`. Pas d'ombre | 1 ligne, 2 à 3 mots | – | Flou → net, gris → noir ; zoom x1,97 sur le mot clé |
+| **Icône d'app** (24, 90, 116) | Localiser ~392 ; Notes **534 x 534, soit 49 % de la hauteur d'image** ; Rappels 557 ; Pages au centre des vignettes 128 | Squircle iOS, rayon ~22 % du côté (118 pour 534). Ombre portée douce : `0 15px 56px rgba(0,0,0,0.25)` (relevé : gris `#BBBBBB` juste sous le bord, retour au fond en ~56 px) | Vraies icônes d'apps, non modifiées | Aucun libellé sous l'icône, aucun écran d'accueil autour | Naissance, tenue avec dérive, réduction en pastille |
+| **Anneau de zoom** (32–35) | Diamètre 403 à l'image 32, puis 634, 981, hors cadre | Trait bleu ~46 d'épaisseur avec halo, intérieur = fenêtre sur la scène suivante | La carte routière | – | 4 images |
+| **Trait de liaison** (116) | Épaisseur 17 | Bleu `#1583F7`, extrémités rondes, courbe en S | – | – | Se dessine, se rétracte |
+| **Vignettes de sites** (174) | 6 vignettes de ~540 x 384 (rapport 1,4), certaines à moitié hors cadre | Rayon 26. Captures de vrais sites. Ombre douce courte (~19 px, gris `#BDBBBC`) | – | Des pages entières réduites à une image | Arrivée, dérive, sortie |
+| **Téléphone 3D** (354) | 396 x 825, soit **76 % de la hauteur**, centré | Modèle 3D, écran d'accueil réel, reflets sur la tranche | 5 icônes satellites de 190 à 250 de côté autour | – | Monte de profil, pivote, satellites sortis / rentrés |
+| **Carte pastel** (456, 470, 480) | Pendant la construction (gros plan) : **896 x 242, soit 47 % de la largeur**. Au repos avec le titre (image 470) : 617 x 167, pas vertical ~210. Image 480 (la caméra repousse déjà) : 649 x 174, pas 220, espacement 46 | Rayon ~43 pour 174 de haut (25 % de la hauteur, estimé). Aplat : rose `#FFD1D3`, bleu `#D0E2FE`, vert `#D1FDD6`. **Pas de bordure.** Bord légèrement diffus sur ~6 px (halo de la couleur de la carte, pas d'ombre grise) | Marge gauche 54. Titre 47 px semi-gras dans la version foncée de la teinte (rose : `#A03038` environ, minimum relevé `#833030`), haut du titre à 52 du bord. Sous-titre 29 px regular, plus clair (`#A16066`). Icône 128 de large, à droite (retrait 64), **coupée par le bas de la carte** (`overflow: hidden`), couleur pleine (`#A9393A`, `#5876AA`) | Une page Notion réduite à 2 lignes + 1 pictogramme. Pas d'avatar, pas de date, pas de case, pas de menu | Rectangle vide, + titre, + sous-titre, + icône ; au repos |
+| **Tuile du logo** (552) | Tuile 212 x 212, rayon 41 ; glyphe 131 x 137 ; texte à 54 à droite ; groupe 849 de large (44 %), centré | Tuile `#E6E6E6` sur fond `#EDEDED` : à peine visible. Glyphe noir | – | – | Naissance, glissement, tenue |
+| **Carton sombre** (294, 588) | Texte blanc avec halo sur `#050505` | Lignes de balayage horizontales très faibles (compressé, non mesurable) ; centre plus clair `#181818` | – | – | Clignotement, inclinaison, flou |
+
+### Système de mise en page
+- **Un objet, au centre, à la moitié de la hauteur de l'image.** Icône 49 %, téléphone 76 %, pile de cartes ~50 %. Aucune grille : tout est sur l'axe central.
+- **Grossissement** : une icône d'app fait ~60 px sur un téléphone réel ; ici 534 px, soit 9 fois plus. Une ligne de base Notion fait ~32 px de haut avec un texte de 16 px ; ici la carte fait 242 px de haut avec un titre de ~65 px en gros plan (47 px au repos).
+- **Vide** : dans les plans de titre, le texte couvre moins de 5 % de la surface. Dans les plans d'icône, ~14 %.
+- **Zone sûre** : le texte ne dépasse jamais 45 % de la largeur, sauf `Everywhere`, volontairement plein cadre.
+
+### Échelle typographique (px à 1920)
+| Rôle | Taille | Graisse |
+|---|---|---|
+| Titre géant (`Everywhere`) | ~150 de hauteur de capitale (14 % de la hauteur, valeur du premier passage, non remesurée) | gras |
+| Crédit studio | 135 | medium |
+| Titre de phrase | 98 (193 pendant le zoom) | semi-gras |
+| Accroche | 83 | semi-gras |
+| Titre de solution, slogan | 77–79 | semi-gras |
+| Titre de carte | 47 (65 en gros plan) | semi-gras |
+| Sous-titre de carte | 29 (40 en gros plan) | regular |
+Une seule famille, deux graisses.
+
+### Jetons de couleur
+| Jeton | Valeur |
+|---|---|
+| Fond clair | `#F5F5F5`, taches `#EFEFEF` et `#E8E8E8` |
+| Fond sombre | `#050505` à `#0A0A0A` |
+| Texte principal | `#111111` |
+| Accent | `#323DFF` (moyenne compressée `#3841EB`) |
+| Trait, anneau | `#1583F7` |
+| Carte rose / texte / icône | `#FFD1D3` / `#A03038` / `#A9393A` |
+| Carte bleue / icône | `#D0E2FE` / `#5876AA` |
+| Carte verte | `#D1FDD6` ; texte et icône vert moyen (non relevé au pixel) |
+| Tuile | `#E6E6E6` |
+| Ombre | noir à 25 %, très diffuse |
+
+### Profondeur
+Trois niveaux : fond gris à taches floues, objets avec ombre portée diffuse, flou de mouvement. 3D réelle pour le téléphone (rotation Y continue) et pour la carte routière (plan incliné). Les cartes pastel sont plates, sans ombre : c'est le seul élément « UI », et il est traité en aplat.
+
+## UI animation — comment chaque composant bouge
+Positions en px à 1920 (source x 1,875), durées en images à 30 fps.
+
+| Composant | Propriétés animées | Durée | Décalage | Easing reproduisant l'espacement mesuré | Effets secondaires |
+|---|---|---|---|---|---|
+| **Mot de titre** (`These days`) | opacité (noirceur relevée : 0, 0,02, 0,06, 0,14, 0,24, 0,41, 0,63, 0,79, 0,87, 0,94, 1 sur les images 2–12) + flou → 0 + déplacement vertical : le mot **descend** de ~28 px (haut du mot : 486, 489, 495, 501, 506, 512, 514 aux images 7–13) puis remonte de ~9 px sur les 6 images suivantes | 10 | les deux mots partent ensemble ici ; 4 à 8 images entre mots sur les autres titres | opacité : ease-in-out ; position : ease-out avec léger retour | sortie en 2 images (20–21) : flou + fondu, l'icône naît dessus |
+| Phrase `So, progress slows` | chaque mot : opacité + flou + **montée** de 26 px (haut du mot 521 → 495, images 211–219). Pendant ce temps toute la phrase se recentre : bord gauche **842, 791, 752, 720, 694, 671, 653, 636, 623, 609, 600, 591, 583, 578, 570** (211–225) | 8 par mot | `So,` 208, `progress` 215, `slows` 221 | recentrage : décroissance x0,85 par image, `Easing.bezier(0.16, 1, 0.3, 1)` sur ~20 images | le mot accentué est bleu dès sa première image |
+| **Zoom sur le mot clé** | échelle (largeur du mot bleu) : **1, 1,03, 1,06, 1,14, 1,24, 1,36, 1,47, 1,56, 1,64, 1,71, 1,76, 1,81, 1,84, 1,88** (236–249), 1,97 à l'image 254 | 18 | – | 3 images d'élan puis longue pose : `Easing.bezier(0.3, 0, 0.2, 1)` | tenue 4 images, puis dézoom en accélérant : 1,95, 1,91, 1,86, 1,81, 1,73, 1,62, 1,46, 1,06 (toutes les 2 images, 260–274), flou et fondu à la fin |
+| **Icône d'app** (Notes) | échelle : **0,21, 0,54, 0,63, 0,69, 0,74, 0,78, 0,81, 0,83, 0,85, 0,87, 0,89, 0,905, 0,92, 0,93, 0,94, 0,95, 0,955, 0,96, 0,97, 0,975, 0,98, 0,985, 0,99, 1** (71–94) | 24 | – | un saut d'une image jusqu'à 0,54, puis décroissance lente (reste x0,87 par image). Aucun rebond. `Easing.bezier(0.05, 0.7, 0.1, 1)` sur 24 images (estimé) ; plus fidèle : 2 segments (1 image linéaire, puis 23 images en `Easing.out(Easing.cubic)`) | l'icône ne s'arrête jamais vraiment : elle finit de grandir quand la caméra part déjà (image 88) |
+| Icône Localiser → anneau | naît en 3 images (22–24), tenue, réduction à 80 % (28–31), anneau bleu : diamètre 403, 634, 981, hors cadre (32–35) | 3 ; 4 | – | anneau : croissance x1,6 par image (expo-in) | l'intérieur de l'anneau est déjà la scène suivante ; 2 images en négatif (38–39) |
+| Vignettes | arrivent **depuis l'extérieur du cadre** vers leur place, très floues à 159, en place à 164 (équivalent d'un dézoom ~x2 → 1 centré sur l'icône Pages, estimé) | 5 à 6 | simultané | expo-out | puis dérive commune vers la gauche qui accélère |
+| Satellites du téléphone | sortent de derrière le téléphone (336), flous à 339, en place à 345 | 9 | simultané | expo-out | rentrent en 6 images |
+| **Carte 1** | `translateX` depuis la gauche. Distance restante du bord droit : **1140, 814, 634, 503, 401, 323, 259, 203, 161, 122, 94, 68, 49, 34, 23, 15, 8** (411–427) | 16 | – | exponentielle très régulière (reste x0,79 par image) : `Easing.out(Easing.exp)` étiré sur ~28 images et coupé à 17, ou `spring({damping: 200, stiffness: 170})` | flou horizontal sur les 4 premières images ; le texte est déjà dans la carte |
+| **Cartes 2 et 3** | naissent sur place sous la précédente : échelle (largeur / largeur finale) **0,90, 1,01, 1,04, 1,065, 1,07, 1,06, 1,045, 1,02, 1,005, 0,985, 0,975** (425–435 pour la 2e ; même courbe pour la 3e à partir de 438), reste à 0,975 jusqu'au prochain cran de pile, où elle passe à 1 | 10 | **13 images** entre cartes (411, 425, 438) | dépassement de 7 % au bout de 4 images, retour sous la taille finale en 6 : 3 clés (`0.9 → 1.07` ease-out, `1.07 → 0.975` ease-in-out) | rectangle d'abord vide, puis titre mot à mot, sous-titre, icône (+4, +3, +3 images) |
+| Cran de pile | à chaque nouvelle carte, la pile monte d'un pas. Position y de la carte 2 : **418, 403, 384, 358, 319, 259, 206, 176, 154, 143, 137, 135, 131** (438–450) | 12 | – | ease-in-out, pic à l'image 5 sur 12 (60 px/image) : `Easing.bezier(0.6, 0, 0.2, 1)` | flou de mouvement vertical (la hauteur apparente de la carte gonfle de 4 %) |
+| Dézoom vers le titre | échelle relative au repos : **1,43, 1,425, 1,42, 1,41, 1,40, 1,385, 1,365, 1,34, 1,32, 1,28, 1,24, 1,17, 1,12, 1,08, 1,055, 1,03, 1,02, 1,01, 1,006, 1** (451–470) | 20 | – | départ très lent (10 images), fin rapide : `Easing.bezier(0.7, 0, 0.3, 1)` | `Work together` arrive mot à mot pendant la 2e moitié |
+| Poussée de sortie | échelle : 1, 1, 1,02, 1,02, 1,03, 1,05, 1,06, 1,08, 1,10, 1,13, 1,16, 1,21, 1,27, 1,36, 1,52, **2,09** (475–490) | 16 | – | expo-in (l'incrément est multiplié par ~1,5 à chaque image à la fin) : `Easing.bezier(0.7, 0, 0.84, 0)` | flou radial sur les 2 dernières images, puis fond vide |
+| Logo | échelle 0,62, 0,83, 0,88, 0,94, 0,97, 1 (494–501) ; tenue 10 images ; glissement à gauche de 319 px en 29 images (511–539), vitesse max 39 px/image à l'image 526 | 7 ; 29 | – | naissance expo-out ; glissement en ease-in-out prononcé : `Easing.bezier(0.8, 0, 0.2, 1)` | `Work.` apparaît à 518, `Organised.` à 526 (8 images d'écart), pendant le glissement |
+
+**Caméra et UI** : pas de curseur, aucun clic dans toute la vidéo. La caméra est toujours soit en dérive lente, soit en poussée expo-in vers la coupe suivante. Le seul plan réellement immobile est le slogan (images 543–570).
+
+## Reconstruire ces composants (React/Remotion)
+Valeurs pour une composition 1920x1080, 30 fps.
+
+```tsx
+const EXPO = Easing.bezier(0.16, 1, 0.3, 1);
+const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
+
+// --- Carte pastel --------------------------------------------------------
+type PastelCardProps = {
+  title: string; subtitle: string; icon: React.ReactNode;
+  tone: {bg: string; ink: string; inkSoft: string};   // ex. {bg:'#FFD1D3', ink:'#A03038', inkSoft:'#A16066'}
+};
+const pastelCard = (t: PastelCardProps['tone']): React.CSSProperties => ({
+  width: 896, height: 242, borderRadius: 60,          // 617 x 167, rayon 43 au repos (échelle 0.69)
+  background: t.bg, boxShadow: `0 0 12px ${t.bg}`,     // halo de la teinte, pas d'ombre grise
+  padding: '72px 88px 0 75px', overflow: 'hidden', position: 'relative',
+});
+const cardTitle: React.CSSProperties = {fontSize: 65, fontWeight: 600, lineHeight: 1};
+const cardSub: React.CSSProperties = {fontSize: 40, fontWeight: 400, marginTop: 18};
+const cardIcon: React.CSSProperties = {position: 'absolute', right: 88, top: 108, width: 177}; // déborde en bas
+
+// carte 1 : glisse depuis la gauche
+const slide = spring({frame: f, fps: 30, config: {damping: 200, stiffness: 170}});
+// transform: translateX(${(1 - slide) * -1140}px)
+
+// cartes suivantes (départ à 14 et 27) : pop avec dépassement, sur place
+const pop = (g: number) => interpolate(g, [0, 4, 10], [0.9, 1.07, 0.975],
+  {...clamp, easing: Easing.inOut(Easing.quad)});
+const fillIn = (g: number) => interpolate(g, [0, 4], [0, 1], clamp);     // rectangle vide d'abord
+const wordIn = (g: number, k: number) => interpolate(g - 4 - 3 * k, [0, 5], [0, 1], clamp);
+// cran de pile : 287 px en 12 images
+const step = (g: number) => interpolate(g, [0, 12], [0, -287], {...clamp, easing: Easing.bezier(0.6, 0, 0.2, 1)});
+// caméra : dézoom puis poussée de sortie
+const zoomOut = interpolate(f, [40, 60], [1.43, 1], {...clamp, easing: Easing.bezier(0.7, 0, 0.3, 1)});
+const pushOut = interpolate(f, [64, 80], [1, 2.1], {...clamp, easing: Easing.bezier(0.7, 0, 0.84, 0)});
+
+// --- Icône d'app ---------------------------------------------------------
+const appIcon: React.CSSProperties = {
+  width: 534, height: 534, borderRadius: 118, boxShadow: '0 15px 56px rgba(0,0,0,0.25)',
+};
+const iconScale = f < 1
+  ? interpolate(f, [0, 1], [0.21, 0.54], clamp)
+  : interpolate(f, [1, 24], [0.54, 1], {...clamp, easing: Easing.out(Easing.cubic)});
+
+// --- Mot de titre --------------------------------------------------------
+const word = (g: number) => ({
+  opacity: interpolate(g, [0, 9], [0, 1], {...clamp, easing: Easing.inOut(Easing.quad)}),
+  filter: `blur(${interpolate(g, [0, 8], [10, 0], clamp)}px)`,
+  transform: `translateY(${interpolate(g, [0, 8], [26, 0], {...clamp, easing: EXPO})}px)`,
+});
+const keywordZoom = interpolate(f, [0, 18], [1, 1.97], {...clamp, easing: Easing.bezier(0.3, 0, 0.2, 1)});
+
+// --- Logo + slogan -------------------------------------------------------
+const logoIn = interpolate(f, [0, 7], [0.62, 1], {...clamp, easing: EXPO});
+const logoX = interpolate(f, [17, 46], [0, -319], {...clamp, easing: Easing.bezier(0.8, 0, 0.2, 1)});
+// "Work." à f = 24, "Organised." à f = 32, avec word()
+```
+
+### Règles de design UI pour la vidéo
+1. **Aplat pastel + texte dans la version foncée de la même teinte** : fond à ~90 % de luminosité, encre à ~40 %. Trois teintes maximum, aucune bordure, aucune ombre grise.
+2. **Une carte = 2 lignes et 1 pictogramme coupé par le bord.** Titre 47 px, sous-titre 29 px (rapport 1,6), icône de 128 px qui déborde en bas.
+3. **Rayon à 25 % de la hauteur** (43 pour 174) : assez rond pour paraître amical, sans devenir une pilule.
+4. **L'objet principal occupe la moitié de la hauteur d'image** (icône 49 %, pile de cartes 50 %, téléphone 76 %) et le texte reste sous 45 % de la largeur.
+5. **Construire en couches** : rectangle vide, puis titre, puis sous-titre, puis icône, à 3 ou 4 images d'écart ; 13 images entre deux cartes.
+6. **Le premier élément glisse, les suivants naissent sur place** avec 7 % de dépassement, et la pile monte d'un cran (287 px en 12 images) à chaque ajout.
+7. **Les icônes n'ont pas de rebond** : un saut d'une image à 54 % de la taille, puis 23 images pour finir de grandir.
+8. **Un seul mot en couleur par phrase**, puis zoom x1,97 dessus en 18 images.
+
 ## Voir aussi
 [[Easing]] · [[Timing et durées]] · [[Chorégraphie et stagger]] · [[Transitions]] · [[Remotion]] · [[Synthèse des références]]

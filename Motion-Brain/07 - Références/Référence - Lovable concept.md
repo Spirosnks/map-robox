@@ -154,5 +154,190 @@ Scènes types pour Builblox :
 
 💎 À retenir : la vidéo ne coupe presque jamais. Elle zoome dans le champ, suit le bouton, garde la flèche et la transforme. C'est cette continuité qu'il faut reproduire avant tout le reste.
 
+## UI design — anatomie des composants
+> Méthode : les 407 images extraites en PNG à la résolution native avec ffmpeg (dossier de travail supprimé après mesure ; les recadrages annotés restent dans `lovable/ui/`), mesures au pixel sur la source 1024x576 puis converties en **référence 1920x1080 (facteur 1,875)**. Sauf mention contraire, toutes les valeurs ci-dessous sont en px à 1920x1080. Couleurs relevées avec PIL (moyenne d'un carré de 3 à 5 px). Le verre est posé sur un dégradé mouvant : ses opacités sont déduites de l'écart intérieur/extérieur, donc données en fourchette. Numéros d'image = image native à 30 fps (image N = N/30 s).
+>
+> Deux corrections par rapport au premier passage, mesures à l'appui : le punch-in dans le champ est de **x1,6** (pas x2,7), et le verre du champ est à **5–6 % de blanc** (pas 10 %). Les sections du dessus ne sont pas modifiées.
+
+### Inventaire
+| Composant (image de référence) | Taille et place | Forme, fond, bord, ombre | Intérieur | Simplifié par rapport au vrai produit | États montrés |
+|---|---|---|---|---|---|
+| **Logo** (30) | Mot `Lovable` 602 x 128, soit 31 % de la largeur, centré ; cœur à gauche ~110 (estimé) | Blanc pur, gras ; cœur en dégradé orange → rose → bleu. Pas d'ombre | – | Logo seul, aucun habillage | Lettres floues en arrivée, net, bascule en perspective |
+| **Champ de prompt en verre** (60) | 1050 x 163, soit **54,7 % de la largeur** et 15 % de la hauteur ; coin haut-gauche à (437, 456) ; centré horizontalement | Rayon 24. Fond blanc à 5–6 %, liseré intérieur haut plus clair (~9 % sur 7 px). **Aucune bordure, aucune ombre**. Flou d'arrière-plan non mesurable (le fond est déjà flou) | Marge gauche 34 ; texte 43 px (hauteur de capitale 31), regular, blanc ; 1 ligne | Le vrai champ Lovable a une zone multi-lignes, des pièces jointes, un sélecteur. Ici : 1 ligne + 1 bouton | Vide avec curseur, saisie, gros plan, disparition |
+| **Bouton envoyer (verre)** (60) | 90 x 90, collé à droite du champ (retrait droit 47, centré verticalement) | Rayon 19. Blanc ~8 % par-dessus le verre du champ (soit ~14 % cumulé). Pas de bord | Flèche → blanche, 52 de large, trait 7 | Carré de verre au lieu du bouton rond plein du produit | Repos ; pressé (échelle ~0,82) ; flèche tournée de −90° ; seul à l'écran |
+| **Titre du champ** (60) | `What do you want to build ?` ~62 px (capitale 45), aligné à gauche sur le champ, ligne de base 60 au-dessus du champ | Blanc, regular. Légèrement incliné (~1,3°, le bloc titre + champ a un tilt 3D qui respire) | – | – | Balayage lettre à lettre |
+| **Puces de suggestion** (60) | Hauteur 75 ; largeurs 221 / 240 / 257 / 219 ; 30 sous le champ ; espacements 45 à 49 (le dernier 17, la rangée n'est pas encore posée quand le zoom part) | Rayon 19. Blanc 7–8 %. Pas de bord | Texte 36 px regular blanc, centré | 4 libellés courts, pas d'icône | Apparition seulement (jamais cliquées) |
+| **Champ en gros plan** (78) | 1628 x 251, soit **85 % de la largeur** ; texte 62 px (capitale 44) | Idem, x1,6 | Idem | Le titre et les puces sortent du cadre : il ne reste que la phrase et le bouton | Saisie, survol, clic |
+| **Curseur** (88) | Main pointeur 100 x 107 (soit ~1,1 fois le bouton) | Blanche, contour noir ~4, style système | – | Curseur 2 à 3 fois plus gros qu'un vrai curseur à l'écran | Entrée, posé, rétréci + estompé au clic |
+| **Orbe de chargement** (112) | 480 x 516 (**48 % de la hauteur d'image**), centré en x, haut à y 197 | Anneau irrégulier (blob), trait 6 + halo ~22. Dégradé le long du trait : bleu `#123AEF` en haut, rose pâle `#D98FAB` sur les flancs, orange `#FBB41F` en bas. Intérieur vide | `Thinking..` 43 px blanc, 47 sous l'anneau ; sous-ligne grise ~37 px (estimé) | Remplace toute l'interface de génération par un seul objet | Boucle : le contour se déforme en continu |
+| **Liste d'étapes** (162) | 5 barres de 825 x 107 (43 % de la largeur), pas vertical 162 (espacement 55), bloc centré | Rayon 19. Blanc 15–30 % (plus opaque que le champ, variable selon le fond). Pas de bord, pas d'ombre | Marge gauche 56 ; texte 42 px regular blanc | Pas de coche, pas de spinner, pas de pourcentage : uniquement du texte | Barre vide floue → texte ; aucune étape « terminée » |
+| **Fenêtre du site généré** (186) | ≥ 1669 de large (87 %), bord haut à y 178, sort du cadre en bas | Rayon 45. Noir `#000002` sur fond `#040005` : la fenêtre ne se lit que par un halo violet très faible (`#0C010D`) autour | Logo 242 x 49 en haut à gauche | Aucune barre de navigateur, aucun onglet, aucune URL | Petite → pleine → poussée |
+| **Barre latérale squelette** (186) | 446 de large, du y 287 jusqu'en bas | Gris `#4C4C4C`, rayon haut 28 | Pastille d'en-tête 285 x 69 `#969696` (rayon 15) ; 3 barres 199 x 41, pas 86, gris clair `#B6B6B6` à `#DCDCDC` (compressé), arrondies à droite seulement | Navigation réduite à 4 rectangles gris | Statique |
+| **Hero du site** (186 puis 204) | Dans la maquette : titre 65 px (capitale 47), interligne 77 ; sous-titre 41 px gris ; boutons 285 x 68 et 240 x 68, espacés de 75. Après la poussée x1,6 : titre **100 px**, boutons 456 x 109 et 381 x 109, espacés de 120 | Boutons : rayon 9 (15 après poussée), dégradé horizontal `#E245FF` → `#2427FE`, pas d'ombre mesurable | Texte des boutons bleu nuit, ~54 px après poussée ; flèche fine → | 1 titre, 1 sous-titre, 2 boutons. Aucune image, aucun menu | Le sous-titre se ré-écrit en balayage pendant la poussée |
+| **Cartes Features** (246) | 3 cartes de 463 x 347, espacées de 51, rangée alignée à gauche à x 214 ; la 3e est mangée par l'arc noir du fond | Rayon 32. **Verre sombre** : noir à 15–20 % (les cartes assombrissent le fond au lieu de l'éclaircir). Bas de carte fondu dans le fond | Marge 56 ; tuile d'icône 77 x 68 (noir +12 %, rayon ~8) à 79 du haut ; pictogramme noir ~45 ; 2 lignes de 28 px, texte presque noir | 3 cartes de 2 lignes ; pas de description | Montée, tenue |
+| **Titre `Features`** (246) | 75 px (capitale 54), centré sur la rangée, ligne de base 79 au-dessus des cartes | Noir `#020000`, regular | – | – | Fondu 4 images |
+| **Cartons blancs** (282, 312) | Fond `#FDFDFD` ; texte ~45 px (estimé), bloc 426 x 51, centré | Noir pur | – | Rien d'autre à l'écran | Balayage, glissement de sortie |
+| **Champ sombre** (330) | 909 x 141, soit **47 % de la largeur**, centré, haut à y 472 | Rayon 32. Aplat `#333333`. Ni bord ni ombre | Marge gauche 32 ; texte ~31 px blanc ; bouton 86 x 81 `#5B5B5B` (rayon ~15, estimé), retrait droit 34 ; flèche blanche | Même squelette que le champ en verre, version opaque | Saisie, gros plan x2,32, avec réponse |
+| **Réponse de l'IA** (368) | Champ à 1294 x 201 ; texte en dessous : 5 lignes, 37 px, pas de ligne 67 (interligne ~1,8), largeur 713, retrait 79 depuis le bord gauche du champ, 64 sous le champ | Blanc, pas de bulle, pas d'avatar | – | Une réponse = du texte nu | Écriture par blocs |
+| **Carton final** (392) | `From idea to product.` 636 x 60, ~56 px (estimé), centré | Blanc sur noir ; taches `#006AFF` (haut droite), `#FD9B01` (bas droite), `#C800E2` (bas gauche) | – | Pas de logo, pas d'URL | Balayage, fondu |
+
+### Système de mise en page
+- **Un seul objet centré par plan.** Marges latérales au repos : 23 % de chaque côté pour le champ en verre, 26,5 % pour le champ sombre, 28,5 % pour la liste.
+- **Grossissement** : un champ de prompt réel fait ~700 px sur un écran de 1440 (49 %) avec un texte de 16 px (1,1 % de la largeur). Ici le texte du champ fait 43 px au repos (2,2 % de la largeur, soit x2) puis 62 px en gros plan (3,2 %, soit x2,9), et le champ monte à 85 % de la largeur. La liste a des lignes de 107 px de haut, 3 à 4 fois une ligne d'interface réelle.
+- **Vide** : au repos, l'UI (titre + champ + puces) couvre ~55 % x 30 % de l'image, soit environ 16 % de la surface. Le reste est du fond.
+- **Alignement** : titre, champ et puces partagent le même bord gauche (x 437). Les cartes Features sont la seule composition décentrée (elles débordent à droite).
+
+### Échelle typographique (px à 1920)
+| Rôle | Taille | Graisse |
+|---|---|---|
+| Logo | ~157 (capitale ~113, estimé d'après la boîte 602 x 128) | gras |
+| Titre hero après poussée | 100 | regular |
+| Titre `Features` | 75 | regular |
+| Titre du champ, texte en gros plan | 62 | regular |
+| Slogan final | ~56 | regular, lettres espacées (estimé) |
+| Cartons blancs | ~45 | regular |
+| Texte du champ, `Thinking..`, étapes | 42–43 | regular |
+| Puces, réponse de l'IA | 36–37 | regular |
+| Champ sombre au repos | 31 | regular |
+| Libellés des cartes | 28 | regular |
+Une seule famille (sans-serif géométrique), une seule graisse hors logo. Huit tailles, mais jamais plus de deux à la fois à l'écran.
+
+### Jetons de couleur
+| Jeton | Valeur |
+|---|---|
+| Fond acte 1 | dégradé flou (voir Direction artistique) |
+| Fond acte 2 | `#000000` |
+| Carton clair | `#FDFDFD` |
+| Verre clair (champ) | `rgba(255,255,255,0.055)` |
+| Verre clair (puces, bouton) | `rgba(255,255,255,0.08)` |
+| Verre clair fort (étapes) | `rgba(255,255,255,0.15)` à `0.30` |
+| Verre sombre (cartes) | `rgba(0,0,0,0.18)` ; tuile d'icône `rgba(0,0,0,0.12)` en plus |
+| Surface opaque | `#333333` ; surface élevée `#5B5B5B` |
+| Squelette | `#4C4C4C`, `#969696`, `#B6B6B6` |
+| Texte principal | `#FFFFFF` (sur sombre), `#000000` (sur clair et sur verre sombre) |
+| Texte secondaire | gris ~`#9A9A9A` (estimé, compressé) |
+| Accent | dégradé `#E245FF` → `#2427FE` |
+| Orbe | `#123AEF`, `#D98FAB`, `#FBB41F` |
+| Bordures | aucune, nulle part |
+
+### Profondeur
+Trois couches seulement : fond flou animé, UI à plat, curseur. Pas d'ombre portée du tout ; la séparation vient de l'opacité du verre. 3D réelle limitée à deux moments : la bascule du logo (rotation X, image 35–39) et un tilt de ~1 à 2° du bloc champ qui respire (le titre est mesuré incliné de 1,3°, les barres de la liste n'ont pas exactement la même largeur : 825 à 834). Flou de mouvement fort sur tous les déplacements rapides.
+
+## UI animation — comment chaque composant bouge
+Positions en px à 1920 (source x 1,875), durées en images à 30 fps.
+
+| Composant | Propriétés animées | Durée | Décalage | Easing reproduisant l'espacement mesuré | Effets secondaires |
+|---|---|---|---|---|---|
+| Cœur du logo | échelle ~0,3 → 1, flou → 0, opacité | 4 (images 2–6) | – | expo-out | – |
+| Lettres du logo | `translateX` depuis la droite, traînée horizontale (2 copies fantômes), opacité | 3 par lettre | 1,5 à 2 | expo-out | le cœur glisse à gauche pour faire la place |
+| Sortie du logo | rotation X vers l'arrière + descente + flou | 5 (35–39) | – | ease-in | le champ descend en même temps |
+| **Champ : arrivée par le haut** | `translateY` ; mesure (flèche du bouton, y) : **204, 276, 347, 407, 463, 504, 518, 527** sur 8 images (36–43) | 7 | – | quasi linéaire puis frein sur 2 images : `Easing.bezier(0.3, 0.5, 0.4, 1)` | puis flottement : 527 → 506 (image 50) → 523 (image 60), soit ±10 px sur 17 images |
+| Titre du champ | balayage d'opacité gauche → droite ; bord droit du texte : 26 caractères en 16 images (41–57), par paquets de 1 à 3 lettres | 16 | – | linéaire | lettres grises avant d'être blanches |
+| Puces | opacité 0 → 1 + montée de 24 px | 5 | **1 image** entre puces (46, 46, 47, 48) | ease-out | – |
+| **Punch-in vers le gros plan** | Ce n'est pas un zoom : c'est une **poussée latérale**. Image 61, la vue large part à gauche et la vue x1,6 entre par la droite, les deux visibles dans la même image. Bord gauche du texte en gros plan : **1296, 964, 818, 731, 675, 636, 606, 585, 568, 555, 540, 525** (61–72) | 11 | – | expo-out `Easing.bezier(0.16, 1, 0.3, 1)` sur ~10 images, puis vitesse résiduelle de 13 px/image | flou de mouvement horizontal ; la saisie continue pendant le mouvement |
+| Saisie (champ verre) | 26 caractères, images 42 à ~78 | ~36 | – | ~1 caractère/image au début (17 caractères en 18 images), puis 1 caractère toutes les 2 images pendant le gros plan (8 en 18 images) | curseur `|` collé au texte |
+| Travelling vers le bouton | `translateX` de la caméra ; vitesse : 21 → 26 → 39 → 56 → 90 → 137 → **139 px/image** (image 79) → 103 → 75 → 58 → 45 → 36 → 30 → 24 (86) | 14 (73–86) | – | ease-in-out, pic au milieu : `Easing.bezier(0.6, 0, 0.3, 1)` | dérive finale ~10 px/image jusqu'au clic |
+| **Curseur** | Entre par le bas en ligne presque droite, légèrement vers la gauche ; position y du haut de la main : **866, 831, 653, 596, 576** (82–86), x : 1189, 1142, 1103, 1071, 1046 | 4 de trajet, puis 6 posé | – | expo-out (178 px sur la 2e image) | pas d'ombre, pas de traînée |
+| Clic | bouton + main : échelle 1 → ~0,82 (image 92–93) ; main opacité → 0 en 2 images ; le champ disparaît en 1 image | 2 | – | coupe | pas d'onde, pas de halo : le retour visuel est la rotation de la flèche |
+| Flèche survivante | rotation 0 → −90° en 2 images (93–94), puis montée : y du haut : 499, 484, 435, 413, 388 (94–98), fondu à 99 | 6 | – | ease-in sur la montée | le carré de verre reste autour de la flèche |
+| Orbe | apparition floue en 1 image (101), net à 102 ; déformation continue du contour | boucle | – | – | texte `Thinking..` tapé lettre à lettre dès 103 |
+| **Liste : cascade + dézoom** | Lignes : barre vide floue 2 images, texte en 2 à 3 images (naît au centre et s'étend). Caméra : échelle mesurée par le pas entre lignes : 2,15 (137–143, la liste défile vers le haut en accélérant : 388, 356, 317, 264, 195, 98) puis **1,29, 1,20, 1,16, 1,11, 1,09, 1,075, 1,06, 1,05, 1,04** (145–153), 1,02 (155), 1,00 (168) | 5 par ligne ; dézoom 2 images brutales + 23 de queue | **4 images** entre lignes (départs 133, 137, 141, 146, 150) | dézoom : chute x2,15 → x1,29 en 2 images puis décroissance exponentielle (reste x0,8 par image) : `Easing.bezier(0.05, 0.9, 0.1, 1)` sur 25 images | flou de mouvement vertical fort |
+| Maquette | échelle : **0,18, 0,77, 0,905, 0,955, 0,975, 0,99, 1** (172–178) | 6 | – | expo-out très sec (reste x0,4 par image) : `Easing.bezier(0.1, 1, 0.2, 1)` | tenue immobile 178–186 |
+| **Poussée vers le hero** | échelle 1 → 1,59. Largeur du groupe de boutons : 737, 797, 821, 849, 876, 902, 921, 932, 939, 947, 954 (193–203) après 6 images d'élan (bord gauche : −6, −6, −11, −15, −28, −39 px par image, 187–193) | 16 (187–203) | – | ease-in-out centré sur 193 : `Easing.bezier(0.65, 0, 0.35, 1)` | le fond noir de la fenêtre se dissout dans le dégradé |
+| Sortie du hero | anticipation : échelle 1 → 0,885 en 7 images (206–213), puis départ vers le haut ; y des boutons : 686, 683, 679, 675, 675, 675, 671, 668, 660, 649, 623, 574, 319 (206–218) | 12 | – | expo-in (les 3 dernières images font 80 % du trajet) | flou vertical |
+| Cartes Features | arrivent avec le défilement (219–223), nettes à 224 ; carte 3 à 226 ; titre en fondu 226–229 | 5 + 4 | carte 3 : +3 images | expo-out | – |
+| Balayage des cartons | front du balayage : 17 px source par image (~1,5 caractère/image), 11 images pour 20 caractères ; chaque lettre met ~7 images pour passer de gris clair à noir | 11 + 7 | – | linéaire | sortie : glisse à gauche + fondu en 3 images (288–291) ; le 2e carton rétrécit de 4,5 % pendant sa tenue |
+| **Champ sombre** | entrée : échelle **1,087, 1,058, 1,041, 1,029, 1,019, 1,010, 1,006, 1,002, 1** (321–329). Punch-in : **1, 1, 1, 1,03, 1,04, 1,08, 1,15, 1,67, 1,95, 2,09, 2,19, 2,25, 2,29, 2,31, 2,32** (330–344) | 8 ; 14 | – | entrée : décroissance x0,67 par image (expo-out). Punch-in : 6 images d'élan, 2 images de saut, 6 de pose : `Easing.bezier(0.7, 0, 0.15, 1)` | dérive ensuite de 2,32 à 2,17 sur 8 images |
+| Dézoom vers la réponse | échelle relative à l'arrivée : **1,25, 1,20, 1,14, 1,10, 1,08, 1,06, 1,045, 1,03, 1,025, 1,017, 1,01, 1,006, 1** (356–368), précédé de 3 images d'élan | 15 | – | décroissance x0,75 par image : `Easing.bezier(0.16, 1, 0.3, 1)` | la réponse s'écrit pendant le mouvement, par blocs de mots (~184 caractères en ~20 images) |
+| Curseur de saisie | clignote : visible 8 images, absent 7 (346–353 oui, 354–360 non, 361–368 oui, 369+ non), période 15 images | – | – | créneau | invisible pendant la frappe rapide |
+| Filé de sortie | `translateX` : 0, −9, −24, −49, −83, −139, −231, −351 (368–375) | 8 | – | expo-in (x1,6 par image) : `Easing.bezier(0.7, 0, 0.84, 0)` | flou horizontal sur les 3 dernières images |
+
+**Caméra et UI** : tout le « montage » de l'acte 1 est une transformation du conteneur d'UI. Le fond a son propre mouvement lent et ne suit pas les zooms (parallaxe totale : l'UI zoome, le fond non). Pas de dérive pendant les tenues, sauf le flottement de ±10 px du champ.
+
+## Reconstruire ces composants (React/Remotion)
+Valeurs pour une composition 1920x1080, 30 fps.
+
+```tsx
+const EXPO = Easing.bezier(0.16, 1, 0.3, 1);
+const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
+
+// --- Champ de prompt en verre -------------------------------------------
+type GlassPromptProps = {text: string; typedChars: number; caret: boolean; pressed: number /* 0..1 */};
+const glassPrompt: React.CSSProperties = {
+  width: 1050, height: 163, borderRadius: 24, paddingLeft: 34, paddingRight: 47,
+  background: 'rgba(255,255,255,0.055)',
+  boxShadow: 'inset 0 7px 7px -7px rgba(255,255,255,0.35)', // liseré haut, pas d'ombre portée
+  display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+  fontSize: 43, fontWeight: 400, color: '#fff',
+};
+const glassSend: React.CSSProperties = {
+  width: 90, height: 90, borderRadius: 19, background: 'rgba(255,255,255,0.08)',
+};
+const chip: React.CSSProperties = {
+  height: 75, padding: '0 40px', borderRadius: 19, background: 'rgba(255,255,255,0.08)',
+  fontSize: 36, color: '#fff', display: 'flex', alignItems: 'center',
+};
+// arrivée par le haut (image locale f), puis flottement
+const y = interpolate(f, [0, 7], [-323, 0], {...clamp, easing: Easing.bezier(0.3, 0.5, 0.4, 1)})
+        + 10 * Math.sin(((f - 7) / 17) * Math.PI) * (f > 7 ? -1 : 0);
+// puces : décalage 1 image
+const chipIn = (i: number) => interpolate(f - 10 - i, [0, 5], [0, 1], {...clamp, easing: Easing.out(Easing.quad)});
+// style : opacity: chipIn(i), translateY: (1 - chipIn(i)) * 24
+
+// --- Punch-in = poussée latérale, pas un zoom ----------------------------
+const push = interpolate(f, [25, 35], [0, 1], {...clamp, easing: EXPO});
+// vue large : translateX(-push * 1920) ; vue gros plan (scale 1.6) : translateX((1 - push) * 1920)
+
+// --- Curseur + clic ------------------------------------------------------
+const cur = interpolate(f, [46, 50], [0, 1], {...clamp, easing: EXPO});
+// main 100x107 : translate(143 * (1 - cur), 290 * (1 - cur))
+const press = interpolate(f, [56, 58], [1, 0.82], clamp);         // bouton + main
+const arrowRot = interpolate(f, [57, 59], [0, -90], clamp);       // la flèche survit
+const arrowUp = interpolate(f, [59, 63], [0, -111], {...clamp, easing: Easing.in(Easing.quad)});
+
+// --- Liste d'étapes ------------------------------------------------------
+const stepBar: React.CSSProperties = {
+  width: 825, height: 107, borderRadius: 19, paddingLeft: 56, marginBottom: 55,
+  background: 'rgba(255,255,255,0.18)', fontSize: 42, color: '#fff',
+};
+const barIn = (i: number) => interpolate(f - i * 4, [0, 2], [0, 1], clamp);      // barre floue
+const textIn = (i: number) => interpolate(f - i * 4 - 2, [0, 3], [0, 1], clamp); // texte
+const listCam = interpolate(f, [10, 35], [2.15, 1], {...clamp, easing: Easing.bezier(0.05, 0.9, 0.1, 1)});
+
+// --- Maquette du site ----------------------------------------------------
+const mockScale = interpolate(f, [0, 6], [0.18, 1], {...clamp, easing: Easing.bezier(0.1, 1, 0.2, 1)});
+const heroPush = interpolate(f, [15, 31], [1, 1.59], {...clamp, easing: Easing.bezier(0.65, 0, 0.35, 1)});
+const heroBtn: React.CSSProperties = {
+  width: 285, height: 68, borderRadius: 9, background: 'linear-gradient(90deg,#E245FF,#2427FE)',
+};
+
+// --- Cartes en verre sombre ----------------------------------------------
+const featureCard: React.CSSProperties = {
+  width: 463, height: 347, borderRadius: 32, padding: '79px 56px', marginRight: 51,
+  background: 'rgba(0,0,0,0.18)',
+  WebkitMaskImage: 'linear-gradient(#000 60%, transparent)',  // bas fondu dans le fond
+};
+
+// --- Champ sombre --------------------------------------------------------
+const darkPrompt: React.CSSProperties = {
+  width: 909, height: 141, borderRadius: 32, background: '#333', paddingLeft: 32, paddingRight: 34, fontSize: 31,
+};
+const darkIn = interpolate(f, [0, 8], [1.087, 1], {...clamp, easing: EXPO});
+const darkPunch = interpolate(f, [9, 23], [1, 2.32], {...clamp, easing: Easing.bezier(0.7, 0, 0.15, 1)});
+const darkOut = interpolate(f, [32, 47], [2.17, 1.42], {...clamp, easing: EXPO});
+const caretOn = Math.floor(f / 7.5) % 2 === 0;                    // 8 images visibles, 7 absentes
+const whip = interpolate(f, [47, 55], [0, -400], {...clamp, easing: Easing.bezier(0.7, 0, 0.84, 0)});
+```
+
+### Règles de design UI pour la vidéo
+1. **Zéro bordure, zéro ombre.** Le verre se détache uniquement par 5 à 30 % de blanc (ou 18 % de noir). Plus le composant doit être lu vite, plus il est opaque : champ 5 %, puces 8 %, étapes 15–30 %.
+2. **Texte d'interface au double du réel, puis au triple en gros plan** : 43 px au repos, 62 px en gros plan pour un champ qui ferait 16 px dans le produit. Un champ = 55 % de la largeur au repos, 85 % en gros plan.
+3. **Un composant = une ligne de texte + un bouton.** Tout le reste du produit (pièces jointes, sélecteurs, barre de navigateur, avatars) est supprimé ; la navigation devient 4 rectangles gris.
+4. **Rayon proportionnel à la hauteur** : 24 pour 163 de haut, 19 pour 75 à 107, 32 pour 141 à 347, soit 15 à 25 % de la hauteur. Jamais de pilule complète.
+5. **Le zoom dans un champ est une poussée latérale de 10 images** vers une copie x1,6, pas un changement d'échelle, et la saisie ne s'arrête pas pendant le mouvement.
+6. **Le clic ne produit ni onde ni halo** : le bouton et la main rétrécissent à 0,82 en 2 images, et l'icône du bouton survit pour devenir la scène suivante.
+7. **Cascades très serrées** : 1 image entre puces, 4 images entre lignes de liste, 3 entre cartes. Les éléments arrivent presque ensemble, c'est la caméra qui étale le temps.
+8. **Curseur surdimensionné** (100 px de large, plus gros que le bouton visé) et visible moins de 12 images.
+
 ## Voir aussi
 [[Easing]] · [[Timing et durées]] · [[Chorégraphie et stagger]] · [[Transitions]] · [[Remotion]] · [[Synthèse des références]]
