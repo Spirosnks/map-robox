@@ -195,5 +195,143 @@ Valeurs à 30 fps.
 - Les courbes d'easing sont déduites de la forme des séries d'énergie de mouvement et de planches image par image, pas d'une mesure de position au pixel.
 - Les plans de gameplay contiennent des images dupliquées (une frame identique sur 5 environ entre 30 et 41 s) : la source de ces plans est vraisemblablement à 24 fps, convertie en 30 fps.
 
+## UI design — anatomie des composants
+Mesures faites au pixel sur les images pleine résolution (`ref1/ui/all/NNNN.jpg`, image N = N/30 s). Source 1920x1080 : **facteur d'échelle 1** (les px ci-dessous sont des px de cadre 1920x1080). Attention : la caméra change d'échelle à chaque plan, donc chaque composant est mesuré dans le plan où il est le héros (image indiquée). « compressé » = valeur lissée par le codec.
+
+| Composant (image) | Taille, part du cadre, position | Rayon, bord, fond, ombre | Intérieur (marges, texte, icônes) | Simplifié par rapport au vrai produit | États |
+|---|---|---|---|---|---|
+| **Champ de saisie** (f177) | h 537 px (49,7 % de la hauteur) ; bord gauche x 181, haut y 251 ; **plus large que le cadre** : largeur reconstituée ≈ 1790 px (93 %, estimé à partir du gros plan) | rayon 54 ; bord 2 px `#E9E9E9` ; fond `#FFFFFF` ; **aucune ombre**, aucun flou d'arrière-plan | marge gauche 63 ; vignette à 30 du haut ; texte 2 lignes ≈ 47 px regular `#515151`, interligne 63 (1,34) ; `+` 35x36 gris (≈ `#A0A0A0`, estimé) en bas à gauche ; marge droite ≈ 48 | pas de barre latérale, pas d'en-tête, pas de sélecteur d'outils, un seul `+` ; texte ≈ 3x plus gros qu'en réel | vide (placeholder gris, flou de mouvement à l'arrivée) → pièce jointe → texte tapé |
+| **Vignette PDF** dans le champ (f177) | 206x206 (10,7 % de la largeur) | rayon ≈ 22 (estimé) ; bord 2 px ≈ `#B2B2B2` (compressé) ; fond `#F0F0F0` (= fond de scène) | nom de fichier sur 2 lignes ≈ 15 px medium noir, tronqué (`…2026.p`) ; `PDF` ≈ 13 px en bas à gauche ; marge 16 | pas d'aperçu, pas de croix de suppression | icône PDF flottante (f61–84) → vignette carrée dans le champ |
+| **Libellé modèle** `Fable 5 Max` (f177) | 195x26 (hauteur de capitale), à 46 px à gauche du bouton | — | ≈ 36 px regular, gris `#878787` (compressé) | pas de chevron de menu | fixe |
+| **Bouton d'envoi** (f177 ; gros plan f202) | 67x66 dans le plan large ; **228x228 en gros plan = 21 % de la hauteur** (zoom x3,4) | rayon 16 % du côté (36 px en gros plan, ≈ 11 px en large) ; fond `#CE6F58` ; ni bord ni ombre | flèche blanche, trait ≈ 8 % du côté (estimé) | — | repos → pressé (échelle 0,67) → repos (+4 %) |
+| **Bulle utilisateur** (f240, vue la plus large) | 592x133 (30,8 % de la largeur), calée à droite x 1458 ; vignette 217x217 au-dessus, même bord droit | rayon ≈ 18 ; fond `#E5E5E5` ; sans bord ni ombre | 3 lignes ≈ 24 px, pas 33 ; marge ≈ 14 | pas d'avatar, pas d'horodatage | fixe |
+| **Texte de réponse / statut** (f240) | hauteur de ligne 22 px, aligné à gauche x ≈ 450 | — | `Reading PDF document…` gris clair, ligne suivante gris foncé | pas d'avatar d'assistant sur ce plan | tapé |
+| **Liste de progression** (f305) | bloc 650x614 (33,9 % x 56,9 %), x 630, y 230 | aucun conteneur | 10 lignes, pas **64 px**, texte ≈ 40 px regular `#505050` (interligne 1,6) ; puce 27 px corail (≈ `#D97757`, compressé) ; écart puce → texte ≈ 8 | pas de carte « thinking », pas de chevron | puce astérisque → coche + halo corail |
+| **Titre de section** `My suggestion…` (f390) | hauteur de capitale 28 → ≈ 38 px medium, x 112 | — | gris moyen ; front d'écriture teinté corail | — | tapé |
+| **Carte catégorie** (f390) | 394x297 (20,5 % de la largeur) ; 4 par ligne ; gouttière 40 x 41 | rayon ≈ 18 ; fond `#F4F4EA` ; ni bord ni ombre | marge 34 gauche, 45 haut ; icône ≈ 30 px colorée (vert, orange, rouge, violet) ; titre ≈ 34 px semi-bold ; corps 3 lignes ≈ 26 px, pas 39, gris | pas de bouton, pas de numéro | apparition en cascade |
+| **Carte titre du jeu** (f390) | 1271x294 (66 % de la largeur), sur 3 colonnes | idem carte | titre ≈ 120 px bold, gris (≈ `#6A6A6A`, estimé), marge gauche 72 | — | texte tapé |
+| **Interrupteur** (f500 / f520) | piste **292x130** (15,2 % de la largeur) ; groupe libellé + interrupteur 1229 px = **64 % de la largeur** ; écart libellé → piste 73 | piste rayon 65, off `#C8C8C8` ; bouton pilule **177x108** (rayon 54), blanc, retrait 10–11 px ; on : dégradé `#DAFF1F` → `#A9FF18` (moyenne `#CDFF21`) ; halo radial vert ≈ +33 px en largeur, +79 px en hauteur | libellé `Higgsfield MCP` ≈ 130 px regular gris foncé | bouton en pilule large (le vrai est rond), aucun autre réglage autour | off → on (reflet turquoise passager, halo) |
+| **En-tête de manche** (f600) | 2 lignes, x 240, y 74 | — | ≈ 36 px, pas 48 ; mots clés en bold noir ; badge citron 44x50 `#D9FF2E` à glyphe sombre à gauche ; écart texte → grille 33 | pas de bloc « outil appelé » | tapé |
+| **Grille d'images 2x2** (f600) | image **673x379** (16:9, 35 % de la largeur) ; gouttière 76 x 70 ; grille 1422 px = **74 % de la largeur**, x 240 | rayon 24 ; ni bord ni ombre | — | pas de légende, pas de bouton de téléchargement | arrivée → survol (liseré citron sur les 4) → choisie (liseré intérieur citron ≈ 6–8 px, compressé) / non choisies à 50 % de luminosité |
+| **Curseur** | 88x157 dans le gros plan (39 % de la largeur du bouton) ; ≈ 20x30 en plan large (estimé) | flèche noire, liseré blanc, sans ombre | — | — | rétrécit à 0,81 pendant le clic |
+| **Carte de fin** (f1275) | capsule 1185x200 (**61,7 % de la largeur**), x 367, y 487 ; `Now available on` 910 px de large au-dessus | capsule rayon 100, fond gris-lilas (≈ `#E6E6EA`, estimé) ; 2 pastilles blanches 516 x ≈ 162 (estimé), écart 117 avec `×` | texte ≈ 70 px regular gris ; logos noirs | pas d'URL, pas de bouton | fixe |
+| **Lock-up d'ouverture** (f45) | ≈ 1360 px de large (71 %, estimé), centré | — | logos + `MCP` bold, `FABLE 5` corail | — | — |
+
+Non présents dans ce film : fenêtre de navigateur, barre latérale, modale, infobulle, loader, barre de progression, graphique, avatar, compteur, bloc de code.
+
+**Système de mise en page**
+- Une seule colonne, alignée à gauche, jamais centrée sauf interrupteur, liste et carte de fin. Marge gauche 240 px en vue « grille », 112 px en vue « cartes », 181 px en vue « champ ».
+- L'UI est **énorme** : champ = 50 % de la hauteur et plus large que le cadre ; grille = 74 % de la largeur ; interrupteur + libellé = 64 % ; bouton d'envoi en gros plan = 21 % de la hauteur. Dans une vraie fenêtre de chat 1920 px, le champ fait ≈ 750 px de large et le texte 16 px : ici le texte de saisie est à 47 px, soit **x2,9**.
+- Les éléments ont le droit de sortir du cadre (champ, titre géant, carte titre) : on ne montre jamais le composant entier ET lisible, on choisit lisible.
+- Vide : sur la liste 66 % de la largeur est vide ; sur l'interrupteur 88 % de la hauteur est vide.
+
+**Échelle typographique** (px dans le plan où l'élément est le héros)
+
+| Rôle | Taille | Graisse, couleur |
+|---|---|---|
+| Titre du jeu, libellé d'interrupteur, `Fable 5 Max` en gros plan | 120–130 | bold / regular, gris foncé |
+| `Now available on` | ≈ 70 | regular gris |
+| Texte tapé dans le champ | 47 (interligne 63) | regular `#515151` |
+| Liste, titre de section, libellé modèle, en-tête de manche | 36–40 | regular / medium |
+| Titre de carte | 34 | semi-bold |
+| Corps de carte | 26 | regular gris |
+| Bulle en vue large | 24 | regular |
+| Nom de fichier | 15 | medium |
+
+**Jetons de couleur**
+
+| Jeton | Hex | Source |
+|---|---|---|
+| fond | `#F0F0F0` | mesuré |
+| surface (champ, pastilles) | `#FFFFFF` | mesuré |
+| surface carte | `#F4F4EA` | mesuré |
+| bulle utilisateur | `#E5E5E5` | mesuré |
+| bord champ | `#E9E9E9` 2 px | mesuré |
+| bord vignette | `#B2B2B2` | compressé |
+| texte principal | `#505050`–`#515151` | mesuré (minimum du trait) |
+| texte secondaire | `#878787` | compressé |
+| accent Claude (bouton) | `#CE6F58` | mesuré |
+| accent Higgsfield | `#D9FF2E` (badge), `#CDFF21` (piste on) | mesuré |
+| piste off | `#C8C8C8` | mesuré |
+
+**Profondeur** : aucune ombre, aucun flou d'arrière-plan, aucune inclinaison 3D. Trois moyens seulement : écart de luminosité de 15 niveaux entre fond et surface (240 → 255), changement d'échelle par coupe (x3,4 entre plan large et gros plan), flou de mouvement directionnel sur tout ce qui se déplace.
+
+## UI animation — comment chaque composant bouge
+Positions mesurées image par image (30 i/s). f = numéro d'image.
+
+| Composant, changement | Propriétés | Durée | Courbe mesurée |
+|---|---|---|---|
+| **Champ : entrée** (f67–78) | translation Y + X (arrive du bas-gauche), flou de mouvement fort (texte illisible jusqu'à f82) | 12 f | bord haut y : 995, 931, 876, 828, 787, 752, 724, 698, 677, 657, 638, 618 → pas de 64 px à 20 px, vitesse x0,87 par image : sortie exponentielle qui **ne s'arrête pas** |
+| **Champ : avale le PDF** (f78–90) | 2ᵉ translation Y de 287 px, l'icône PDF devient la vignette | 12 f | y : 618, 593, 560, 516, 462, 416, 386, 366, 354, 344, 339, 334, 331 → ease-in-out, pic 54 px/f à f82 ; puis dérive caméra 3–15 px/f |
+| **Curseur → bouton** (f195–205) | translation X 611 px, Y +40 px (trajet quasi horizontal, légèrement descendant), traînée de flou | 10 f | x : 408, 557, 678, 775, 852, 912, 956, 987, 1007, 1017, 1019 → progression 0 ; 0,24 ; 0,44 ; 0,60 ; 0,73 ; 0,83 ; 0,90 ; 0,95 ; 0,98 ; 1 → entre quad-out et cubic-out |
+| **Bouton : clic** (f203–219) | échelle (centre), léger flou, curseur à 0,81 en même temps | 6 f descente, 2 f tenue, 5 f retour, 4 f dépassement | échelle : 1 ; 0,99 ; 0,97 ; 0,90 ; 0,78 ; 0,70 ; **0,67** ; 0,67 ; 0,72 ; 0,82 ; 0,91 ; 0,97 ; 1,00 ; 1,02 ; 1,03 ; 1,035 ; 1,04 (le +4 % final inclut la dérive caméra) |
+| **Recalage caméra après coupe** (f195–202) | échelle du plan +9,6 % (bouton 208 → 228 px) | 7 f | 208, 215, 218, 222, 224, 226, 228, 228 → expo-out : chaque coupe « atterrit » |
+| **Sortie de plan** (f215–224) | panoramique vers le bas avant la coupe | 9 f | pas : 2, 2, 4, 5, 7, 10, 12, 16, 24 px/f → ease-in, coupe en pleine vitesse |
+| **Liste : coches** (f285–312) | puce → coche, halo corail flou | halo ≈ 8 f de montée, ≈ 10 f de tenue, 10 f d'extinction ; cascade ≈ 1–3 f par ligne | aire du halo : montée f285–293, plateau jusqu'à f302, extinction jusqu'à f312 ; caméra : dérive 2 px/f qui ralentit jusqu'à 0 |
+| **Interrupteur** (f503–516) | translation X du bouton 93 px ; couleur de piste gris → citron (reflet turquoise passager) ; halo | bouton 11 f (6 f utiles) ; halo 4 f montée, 2 f tenue, 4 f extinction | x : 0, 3, 6, 10, 18, 35, 63, 78, 85, 89, 91, 93 px → ease-in-out, pic 28 px/f ; sans rebond |
+| **Image de grille : entrée** (f561–578) | échelle depuis le coin haut-gauche, flou de mouvement | 6 f jusqu'au pic, 11 f de retour | échelle : 0,48 ; 0,75 ; 0,92 ; 1,016 ; 1,067 ; 1,088 ; **1,089** ; 1,082 ; 1,067 ; 1,052 ; 1,037 ; 1,025 ; 1,015 ; 1,007 ; 1 → **dépassement de 9 %** (la première note disait « sans dépassement » : c'est faux) ; image 2 : pic 1,06 ; image 3 : pic 1,05 |
+| **Grille : stagger** | — | **5 f** entre images (f561, 566, 571, 576) | ordre haut-gauche, haut-droite, bas-gauche, bas-droite |
+| **Page qui remonte pour faire la place** (f556–578) | translation Y −361 px du texte d'en-tête | 22 f | pas : 15, 17, 23, 28, 39, 52, 53, 39, 25, 17, 12, 9, 8, 5, 5, 4, 3, 2, 2, 1, 1 → ease-in court, longue queue expo (x0,7 par image) |
+| **Sélection** (f608–619) | liseré citron sur les 4 images (survol), puis luminosité des 3 non choisies 73 → 36 (x0,5) | 9 f, linéaire, décalées de ≈ 2 f | luminosité moyenne image 2 : 73, 71, 68, 63, 57, 52, 47, 42, 38, 36 |
+| **Défilement « whip »** (f615–649) | translation Y de la page, flou vertical | 25 f d'accélération, ≈ 12 f de freinage | pas : 1, 0, 2, 1, 3, 3, 4, 4, 6, 6, 8, 9, 10, 12, 14, 16, 19, 22, 27, 32, 40, 50, 66, 85, **100** puis 72, 56, 43, 34, 28, 24, 19, 17 px/f → vitesse x1,2 par image à la montée, x0,78 à la descente |
+
+**Effets secondaires** : flou de mouvement sur tous les déplacements de plus de ≈ 15 px/f ; pas de curseur de texte clignotant ; pas de particules ni de grain ; frappe par paquets (≈ 45 car./s, voir plus haut) ; reflet turquoise d'une image sur la piste de l'interrupteur. Caméra : dérive linéaire 1–3 px/f sur chaque plan, recalage expo-out de ≈ 10 % en 7 f après chaque coupe, sortie en ease-in. Aucun parallaxe entre couches d'UI (tout est sur un seul plan).
+
+## Reconstruire ces composants (React/Remotion)
+```tsx
+const T = {bg:'#F0F0F0', surface:'#FFF', card:'#F4F4EA', bubble:'#E5E5E5', border:'#E9E9E9',
+  text:'#505050', muted:'#878787', coral:'#CE6F58', lime:'#D9FF2E', limeOn:'#CDFF21', trackOff:'#C8C8C8'};
+const OUT = Easing.bezier(0.16, 1, 0.3, 1);
+const cl = {extrapolateLeft:'clamp', extrapolateRight:'clamp'} as const;
+
+// PromptBox  props: {text:string; charsShown:number; attachment?:{name:string}; model:string}
+const promptBox = {width:1790, minHeight:537, borderRadius:54, background:T.surface,
+  border:`2px solid ${T.border}`, padding:'30px 48px 46px 63px', fontSize:47, lineHeight:'63px', color:'#515151'};
+const chip = {width:206, height:206, borderRadius:22, border:'2px solid #B2B2B2', background:T.bg, padding:16, fontSize:15};
+const sendBtn = {width:67, height:67, borderRadius:11, background:T.coral}; // gros plan : scale 3.4
+// entrée (12 f) puis absorption du PDF (12 f)
+const y = interpolate(f, [0,3,6,11,15,18,23], [664,497,393,287,131,35,0], cl); // px sous la position finale
+const blurY = interpolate(f, [0,10,15], [18,6,0], cl); // estimé
+
+// Curseur + clic   props: {from:[x,y]; to:[x,y]; clickAt:number}
+const p = interpolate(f, [0,10], [0,1], {...cl, easing: Easing.out(Easing.poly(2.5))});
+const press = interpolate(f, [c,c+3,c+6,c+8,c+11,c+13,c+17], [1,0.90,0.67,0.67,0.91,1,1.03], cl);
+const cursorScale = interpolate(f, [c,c+6,c+8,c+13], [1,0.81,0.81,1], cl);
+
+// Toggle  props: {on:boolean; label:string}
+const track = {width:292, height:130, borderRadius:65};
+const knob  = {width:177, height:108, borderRadius:54, top:11, left:11, background:'#FFF'};
+const kx   = interpolate(f, [0,3,5,6,7,11], [0,10,35,63,78,93], cl);
+const halo = interpolate(f, [3,7,9,13], [0,1,1,0], cl); // opacité d'un radial-gradient citron 360x290, blur 30
+const trackBg = interpolateColors(f, [3,8], [T.trackOff, T.limeOn]);
+
+// ImageGrid  props: {images:string[]; selected:number; startFrame:number}
+const cell = {width:673, height:379, borderRadius:24, transformOrigin:'0 0'}; // gap 76px 70px
+const s = (i:number) => interpolate(f - i*5, [0,1,2,3,4,5,6,7,10,14,17],
+  [0,0.48,0.75,0.92,1.016,1.067,1.088,1.089,1.052,1.007,1], cl);
+// équivalent ressort : spring({frame:f-i*5, fps:30, config:{mass:1, stiffness:335, damping:22}}) (estimé à partir du pic 9 % à 6,5 f)
+const dim = (i:number) => interpolate(f - sel - i*2, [0,9], [1,0.5], cl); // filter: brightness()
+const ring = 'inset 0 0 0 7px #CDFF21';
+// place faite par la page : translateY 361 → 0 en 22 f, Easing.bezier(0.3, 0, 0.1, 1)
+
+// Whip entre deux blocs : 25 f d'accélération + 12 f de freinage
+const scrollY = interpolate(f, [0,25,37], [0,H*0.62,H], {...cl, easing: Easing.bezier(0.7, 0, 0.3, 1)});
+// plus fidèle : v(f) = 1.2**f px/f jusqu'à 100 px/f, puis v *= 0.78 ; flou vertical = v * 0.5 px
+
+// ProgressList : ligne 64 px, police 40, puce 27 ; coche i à f0 + i*2, halo corail 8 f in / 10 f tenue / 10 f out
+// Card : {width:394, height:297, borderRadius:18, background:T.card, padding:'45px 34px'} titre 34/600, corps 26/39
+// EndCard : capsule {width:1185, height:200, borderRadius:100, background:'#E6E6EA'}, pastilles 516x162 blanches
+```
+
+**Règles de design UI pour la vidéo que ce film enseigne**
+1. Grossir l'UI jusqu'à ce qu'elle déborde : le composant héros occupe 50–75 % du cadre (champ 50 % de la hauteur, grille 74 % de la largeur), le texte de saisie est à 47 px, soit ≈ x3 la taille réelle.
+2. Zéro ombre, zéro bord visible : 15 niveaux de gris entre fond (`#F0F0F0`) et surface (`#FFFFFF`) suffisent ; un seul bord de 2 px à 3 % de contraste.
+3. Un composant = un plan : supprimer tout le chrome (barre latérale, en-tête, avatars, horodatages) et ne garder que 1 à 3 éléments par cadre.
+4. Deux accents seulement, un par marque (corail `#CE6F58`, citron `#D9FF2E`), chacun sur moins de 2 % de la surface du cadre.
+5. Un clic se voit : le bouton descend à **0,67** (pas 0,95) en 6 f, le curseur à 0,81, retour en 5 f.
+6. Les images entrent avec 9 % de dépassement en 6 f depuis leur coin, à 5 f d'intervalle ; les contrôles (interrupteur, curseur) n'ont aucun rebond.
+7. Tout déplacement supérieur à ≈ 15 px/f porte du flou de mouvement ; les défilements accélèrent 25 f (x1,2 par image) et freinent en 12 f.
+8. Après chaque coupe, la caméra « atterrit » : +10 % d'échelle en 7 f en expo-out, puis dérive de 1–3 px/f, puis sortie en ease-in coupée en pleine vitesse.
+
 ## Voir aussi
 [[Easing]] · [[Timing et durées]] · [[Chorégraphie et stagger]] · [[Transitions]] · [[Remotion]] · [[Synthèse des références]]

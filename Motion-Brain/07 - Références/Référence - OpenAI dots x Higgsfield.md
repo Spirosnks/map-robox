@@ -185,5 +185,125 @@ Valeurs en images à 30 i/s.
 - **Preuve** (70 images) : frise horizontale de captures de joueurs qui défile.
 - **CTA** (90 images) : contrairement à la référence, ajouter un bouton et une URL sous le logo.
 
+## UI design — anatomie des composants
+Mesures au pixel sur les images pleine résolution (`ref3/ui/all/NNNN.jpg`, image N = N/30 s). Source 1920x1080 : **facteur d'échelle 1**. Chaque composant est mesuré dans le plan où il est le héros (image indiquée) ; l'échelle de l'UI change d'un plan à l'autre.
+
+| Composant (image) | Taille, part du cadre, position | Rayon, bord, fond, ombre | Intérieur | Simplifié par rapport à un vrai produit | États |
+|---|---|---|---|---|---|
+| **Champ de prompt** sur prise de vue réelle (f200) | **1246x186** (64,9 % x 17,2 %), x 172, y 664 (tiers bas, décalé à gauche) | pilule complète (rayon 93) ; fond `#FFFFFF` opaque ; ni bord ni ombre mesurable sur la vidéo ; pas de flou d'arrière-plan | pastille `+` ronde ≈ 100 px `#F3F3F3`, glyphe `#6A6A6A`, à 35 px du bord ; texte ≈ 47 px regular `#202020`, départ à 164 px du bord gauche ; bouton micro noir rond ≈ 134 px (72 % de la hauteur) à droite | une seule ligne, pas de sélecteur de modèle, pas de pièces jointes ; champ posé directement sur la vidéo | vide → saisie en 2 temps (derniers caractères bleus) → halo bleu sur le bouton → chute |
+| **Bulle utilisateur** (f285) | **858x156** (44,7 % de la largeur), calée à droite (marge 168), y 282 | rayon 48 ; fond gris-bleu très clair (≈ `#F6F8FA`, compressé) ; ni bord ni ombre | texte ≈ 35 px regular noir, marge gauche 46 | pas d'avatar utilisateur | fixe |
+| **Message d'agent** (f285) | avatar 96x104 à x 237 ; colonne de texte à x 372 (écart 40) | pas de bulle : texte nu sur blanc | nom ≈ 34 px semi-bold ; coche + statut vert (`#136E57`–`#2A7D63`) ≈ 28 px ; corps ≈ 35 px, pas 43, gris foncé | pas d'horodatage, pas d'actions (copier, réagir) | statut `• Working` → `✓ … complete` ; mots révélés un par un |
+| **Titre de message** (f1190) | hauteur 47 → ≈ 54 px semi-bold `#0C0B0C` ; sous-titre ≈ 30 px gris `#5E5F64` (estimé) | — | — | — | flou → net |
+| **Avatar « dot »** | 96x104 en gros plan chat ; 141x152 posé sur une carte (f530) ; 186x161 en très gros plan (f660) ; **37 px en vue app entière** | formes organiques pleines : bleu `#0D78F5`, orange `#F27925` (mesurés), violet, vert, noir, gris | yeux noirs en glyphes (`••`, `><`, `**`, `--`, `^^`) | — | change d'expression, tombe, se multiplie |
+| **App entière** (f345) | colonne `Your dots` ≈ 28 % de la largeur, filet vertical 1 px, conversation à droite, champ `Message Research Bot` en bas (estimé sur vignette) | fond blanc, filets gris très clairs | avatar 37 px, texte ≈ 13 px | c'est la seule vue « réaliste » ; elle dure 0,8 s | — |
+| **Ligne de liste** `Your dots` (f440) | ≈ 1270x280 (66 % de la largeur) (estimé, image floue) | rayon ≈ 40 ; fond ≈ `#EEEEEE` (estimé) | avatar ≈ 220 px + nom + sous-titre | pas de badges, pas de compteur | arrivée → surlignée |
+| **Carte de post** (f530) | **1030x844** (53,6 % x 78 %), x 438–1468, y 88–932 | rayon 40 ; fond `#211F1F` ; ombre non mesurable ; légère inclinaison 3D | avatar photo rond ≈ 150 px, nom ≈ 44 px blanc, @ gris, 2 lignes de texte ≈ 34 px, image arrondie, rangée de 4 compteurs | faux réseau social, texte coupé à 2 lignes | nette en 3 f, puis recouverte |
+| **Pastille de statut** (f530 ; f660) | **919 x ≈ 166** (47,9 % de la largeur) ; variante orange ≈ 970x155 | pilule complète ; fond `#EEEEEE` ; ni bord ni ombre | texte ≈ 54 px regular `#272727` (48 px sur la variante), marge gauche 57 ; avatar à 66 px à gauche de la pastille, débordant de la carte | n'existe pas dans un vrai produit : c'est une infobulle géante qui sert de sous-titre | glisse avec l'avatar, tenue 0,9–1,4 s |
+| **Carte pièce jointe** (f1190) | **1464x185** (76,3 % de la largeur), x 312, y 594 | rayon ≈ 20 (estimé) ; fond `#F7F8FA` ; bord 2 px `#EFEFF1` ; pas d'ombre | tuile d'icône ≈ 84 px (estimé) + titre ≈ 38 px `#08090B` + `Document` ≈ 26 px `#666769` ; icône de téléchargement à droite | une seule pièce, pas de taille de fichier | fondu |
+| **Bandeau d'app** (f1190) | pleine largeur du contenu, h ≈ 230, rayon bas ≈ 40 (estimé) | bleu nuit, cartes de programme | — | — | reste d'un zoom précédent |
+| **Vue éclatée + étiquettes** (f1080) | ≈ 12 écrans en perspective, étiquettes pilule blanches ≈ 30 px de haut en vue large (estimé) | halo pastel flou ; traits fins 1 px | avatar miniature + 3 mots | — | étiquettes une à une |
+| **Maquette de téléphone** (f1460) | **643 px de large (33,5 %)**, x 638–1281, haut y 131, dépasse du bas | fond `#0D0914`, rayon ≈ 36 (estimé) | app `plotline.` : titre, recherche, onglets, vignettes | pas de châssis de téléphone, pas de barre d'état | scroll interne |
+| **Lock-up + pastille de promesse** (f55) | logos 1428x131 (74,4 % de la largeur) ; pastille `Always-On-Agents` ≈ 573x94 (estimé) | pastille : contour 2 px noir, fond transparent, pilule | texte ≈ 50 px semi-bold | — | — |
+
+Absents : curseur, fenêtre de navigateur, modale, graphique, barre de progression, bloc de code.
+
+**Système de mise en page**
+- Fond blanc mesuré `#FFFFFF`. Contenu de chat dans une colonne x 237 → 1752 (79 % de la largeur, marges 237 / 168).
+- **Échelle de travail = x2,6 de la vue « app entière »** (avatar 96 px contre 37 px) ; les très gros plans montent à x5 (avatar 186 px).
+- Parts du cadre : champ de prompt 65 % de la largeur, bulle 45 %, pastille de statut 48 %, carte de post 54 % x 78 %, pièce jointe 76 %, téléphone 33,5 %.
+- Jamais plus de 3 blocs à l'écran ; le reste est du blanc (sur un message d'agent, ≈ 70 % de la surface est vide).
+
+**Échelle typographique**
+
+| Rôle | Taille | Graisse, couleur |
+|---|---|---|
+| Titre de message, texte de pastille | 54 | semi-bold `#0C0B0C` / regular `#272727` |
+| Texte du prompt, pastille de promesse | 47–50 | regular `#202020` / semi-bold |
+| Nom sur carte de post | ≈ 44 | regular blanc |
+| Titre de pièce jointe | 38 | regular `#08090B` |
+| Corps de message, bulle, nom d'agent | 34–35 | regular / semi-bold |
+| Statut, sous-titre | 26–30 | regular vert ou gris `#666769` |
+| Vue app entière | ≈ 13 | — |
+
+**Jetons de couleur**
+
+| Jeton | Hex | Source |
+|---|---|---|
+| fond | `#FFFFFF` | mesuré |
+| surface bulle | ≈ `#F6F8FA` | compressé |
+| surface pièce jointe | `#F7F8FA` | mesuré |
+| bord | `#EFEFF1` 2 px | mesuré |
+| pastille | `#EEEEEE` | mesuré |
+| pastille `+` | `#F3F3F3` | mesuré |
+| texte principal | `#0C0B0C` | mesuré |
+| texte de pastille / prompt | `#272727` / `#202020` | mesuré |
+| texte secondaire | `#5E5F64`–`#666769` | mesuré |
+| succès | `#136E57`–`#2A7D63` | mesuré (trait fin, compressé) |
+| carte sombre | `#211F1F` | première note |
+| dot bleu / orange | `#0D78F5` / `#F27925` | mesuré |
+
+**Profondeur** : pas d'ombres portées mesurables sur l'UI claire ; la profondeur vient (1) du contraste carte sombre sur blanc, (2) de l'avatar qui déborde de la carte et de la pastille posée par-dessus (3 couches), (3) de la 3D ponctuelle (pile de cartes, vue éclatée ; angles non mesurables ici), (4) du flou de mise au point lors des changements d'échelle.
+
+## UI animation — comment chaque composant bouge
+Positions mesurées image par image (30 i/s). f = numéro d'image.
+
+| Composant, changement | Propriétés | Durée | Courbe mesurée |
+|---|---|---|---|
+| **Champ de prompt : entrée** (f123–131) | translation Y depuis le bas, flou vertical | 8 f | bord haut y : > 1079, 1013, 902, 781, 708, 675, 664, 647, 644 → écart à la position finale 369, 258, 137, 64, 31, 20, 3, 0 px : reste divisé par ≈ 2 à chaque image, expo-out, sans rebond |
+| **Champ de prompt : sortie** (f224–233) | remontée puis chute | 4 f + 5 f | y : 656, 635, 614, 606, 605 (−51 px : anticipation, ou suivi du plan réel, non tranché) puis 632, 714, 870, 992, 1057, sorti → pas de 27, 82, 156, 122 px/f |
+| **Avatar qui tombe sur la carte** (f511–528) | translation en arc (Y rapide, X lent) | Y 8 f, X 14 f | y : 144, 295, 383, 436, 459, 471, 477, 480, 481, 482 (pas x0,55 par image) ; x : 808, 768, 740, 714, 682, 657, 638, 623, 613, 606, 601, 598, 595, 594, 592 (pas x0,75 par image) |
+| **Pastille de statut** (f514–528) | apparaît en 2–3 f (fondu + flou), puis glisse de 144 px vers la gauche, solidaire de l'avatar ; largeur constante ≈ 933 px dès f516 (elle ne « s'étire » donc pas : c'est un glissement) | 10–12 f | bord gauche x : 943, 894, 864, 844, 831, 820, 812, 807, 804, 802, 801, 800, 799 → pas x0,65 par image, expo-out |
+| **Carte de post : entrée** (f510–520) | échelle 0,947 → 1 + flou → net | 10 f | largeur : 975, (…), 991, 995, 1001, 1011, 1018, 1025, 1028, 1029, 1030 → ease-out ; ensuite dérive −1 px par 2 f (≈ −0,05 % par image) |
+| **Changement d'échelle chat → app entière** (f310–312) | échelle 2,6 → 1 masquée par un flou | **2 f** (avatar 91 px à f310, 37 px à f312) | pratiquement une coupe floutée ; ensuite dérive latérale 2,7 px/f (f320–328) qui accélère à 9 → 45 px/f avant la sortie (f330–336) |
+
+Reprises de la première passe, non remesurées au pixel ici : pop des mascottes (3–4 f), révélation mot par mot (2–3 f par mot, flou en tête), liste à stagger accéléré (36, 14, 16, 8, 4 f), rafale de cartes (1 toutes les 2 f), dézoom du mur (77 f).
+
+**Effets secondaires** : flou de mouvement vertical sur toutes les entrées ; derniers caractères tapés teintés en bleu ; halo bleu au clic ; balayage vert-jaune sur les mots-clés ; clignement des yeux des dots toutes les 12–18 f ; aucun curseur de souris ni curseur de texte visible. Caméra : jamais fixe plus de 20 f ; l'UI incrustée sur la prise de vue réelle suit légèrement le plan (le champ dérive de 4–8 px/f après son arrivée).
+
+## Reconstruire ces composants (React/Remotion)
+```tsx
+const T = {bg:'#FFF', bubble:'#F6F8FA', attach:'#F7F8FA', border:'#EFEFF1', pill:'#EEE', plus:'#F3F3F3',
+  text:'#0C0B0C', pillText:'#272727', muted:'#666769', success:'#1F7A5F', dark:'#211F1F', blue:'#0D78F5', orange:'#F27925'};
+const cl = {extrapolateLeft:'clamp', extrapolateRight:'clamp'} as const;
+const OUT = Easing.bezier(0.16, 1, 0.3, 1);
+
+// PromptPill  props: {text:string; charsShown:number}
+const promptPill = {width:1246, height:186, borderRadius:93, background:'#FFF', left:172, top:664,
+  paddingLeft:164, fontSize:47, color:'#202020'};
+const plus = {width:100, height:100, borderRadius:50, background:T.plus, left:35};
+const mic  = {width:134, height:134, borderRadius:67, background:'#000', right:26};
+const inY  = interpolate(f, [0,1,2,3,4,5,6,7], [369,258,137,64,31,20,3,0], cl); // translateY px
+const outY = interpolate(f, [0,4,5,6,7,8,9], [0,-51,-24,58,214,336,470], cl);
+
+// UserBubble : {width:858, height:156, borderRadius:48, background:T.bubble, paddingLeft:46, fontSize:35}
+// AgentMessage  props: {dot:DotKind; name:string; status:string; done:boolean; title?:string; lines:string[]}
+//   avatar 96, gap 40 ; name 34/600 ; status 28 vert ; title 54/600 ; body 35, lineHeight 43px
+// mot n : opacity et blur(8px → 0) sur 4 f, départ à n*2.5 f
+
+// StatusPill  props: {dot:DotKind; label:string}
+const pill = {height:166, borderRadius:83, background:T.pill, padding:'0 57px', fontSize:54, color:T.pillText};
+const dotY = interpolate(f, [0,1,2,3,4,5,6,7,8], [-338,-187,-99,-46,-23,-11,-5,-2,0], cl);
+const dotX = interpolate(f, [0,3,6,9,14], [216,122,46,14,0], cl);
+const pillX = interpolate(f, [3,4,5,6,7,9,11,15], [144,95,65,45,32,13,5,0], cl); // f = image depuis le départ du dot
+const pillO = interpolate(f, [2,5], [0,1], cl);
+
+// PostCard : {width:1030, height:844, borderRadius:40, background:T.dark}
+const cardS = interpolate(f, [0,10], [0.947,1], {...cl, easing:OUT}) - Math.max(0, f-10)*0.0005;
+
+// AttachmentCard : {width:1464, height:185, borderRadius:20, background:T.attach, border:`2px solid ${T.border}`}
+//   tuile 84, titre 38, sous-titre 26 T.muted
+// Changement d'échelle : scale 2.6 → 1 en 2 f avec blur 0 → 14 → 0 px sur 6 f (estimé)
+```
+
+**Règles de design UI pour la vidéo que ce film enseigne**
+1. Travailler à **x2,6** de l'interface réelle (avatar 96 px, corps 35 px, titre 54 px) et ne montrer la vue « vraie taille » que 0,8 s pour situer.
+2. Le champ de prompt est une pilule de 65 % de la largeur et 17 % de la hauteur, rayon = moitié de la hauteur, sans ombre, posée sur l'image.
+3. Un message d'agent n'a pas de bulle : avatar 96 px + nom + statut vert + titre 54 px semi-bold + 2–3 lignes grises ; seule la bulle utilisateur a un fond.
+4. La « pastille de statut » (pilule `#EEEEEE`, 166 px de haut, texte 54 px) remplace les sous-titres : 4 à 6 mots, tenue 27 à 42 f.
+5. Les entrées divisent la distance restante par 2 à chaque image (8 f pour 369 px) ; aucun rebond sur les panneaux.
+6. Un objet qui se pose arrive en arc : Y réglé en 8 f, X en 14 f.
+7. Contraste de matière plutôt qu'ombre : cartes `#211F1F` de 54 % x 78 % du cadre sur blanc pur, avatar coloré qui déborde de 66 px.
+8. Changer d'échelle en 2 f sous un flou, puis laisser dériver 2–3 px/f : jamais d'image fixe plus de 20 f.
+
 ## Voir aussi
 [[Easing]] · [[Timing et durées]] · [[Chorégraphie et stagger]] · [[Transitions]] · [[Remotion]] · [[Synthèse des références]]
