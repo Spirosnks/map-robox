@@ -2,7 +2,7 @@
 FILM_LANG=en|fr picks audio/<lang>/l1..l3 (wav + alignment json)."""
 import json, os, wave
 LANG = os.environ.get('FILM_LANG', 'en'); FPS = 30
-TRAILER = 23.43  # seconds of the gameplay trailer shown after the click
+TRAILER = 21.93  # seconds of the gameplay trailer shown after the click
 
 def line(n):
     n = n if isinstance(n, str) else f'l{n}'
@@ -26,16 +26,17 @@ def say(n, at):
     W[n] = [[nice(w), round(at + s * FPS)] for w, s in words]
     return round(at + dur * FPS)
 
-T['mic'] = 42
-T['l1'] = 56; T['l1End'] = say(1, T['l1'])
-T['l2'] = T['l1End'] + 12; T['l2End'] = say(2, T['l2'])
-T['send'] = T['l2End'] + 22
-T['r1'] = T['send'] + 30; e = say('a1', T['r1'] + 4)
-T['r2'] = max(T['r1'] + 62, e + 6); e = say('a2', T['r2'] + 4)
-T['r3'] = max(T['r2'] + 60, e + 6); e = say('a3', T['r3'] + 4)
-T['ready'] = max(T['r3'] + 96, e + 10); T['a4End'] = say('a4', T['ready'] + 4)
-W[3] = []; T['l3'] = T['l3End'] = T['a4End']  # her reaction line is not used: the click follows the answer
-T['click'] = T['a4End'] + 10
+T['mic'] = 20
+T['l1'] = 30; T['l1End'] = say(1, T['l1'])
+T['l2'] = T['l1End'] + 10; T['l2End'] = say(2, T['l2'])
+T['send'] = T['l2End'] + 20
+T['r1'] = T['send'] + 26; e = say('a1', T['r1'] + 4)          # Builblox asks what kind of game
+T['l3'] = e + 6; T['l3End'] = say(3, T['l3'])                 # she answers
+T['r2'] = T['l3End'] + 8; e = say('a2', T['r2'] + 3)          # "generating": code, then the build
+T['r3'] = max(T['r2'] + 58, e + 4)
+T['ready'] = T['r3'] + 84; e = say('a4', T['ready'] + 3)      # "you can test it"
+T['l4'] = e + 4; T['l4End'] = say(4, T['l4'])                 # "let's test it"
+T['click'] = T['l4End'] + 3
 T['play'] = T['click'] + 5
 T['end'] = T['play'] + round(TRAILER * FPS) - 120
 DUR = T['play'] + round(TRAILER * FPS) + 4
@@ -45,7 +46,8 @@ open('src/t.ts', 'w').write(
     f"export const W1: [string, number][] = {json.dumps(W[1], ensure_ascii=False)};\n"
     f"export const W2: [string, number][] = {json.dumps(W[2], ensure_ascii=False)};\n"
     f"export const W3: [string, number][] = {json.dumps(W[3], ensure_ascii=False)};\n"
-    f"export const WA: [string, number][][] = {json.dumps([W['a1'], W['a2'], W['a3'], W['a4']], ensure_ascii=False)};\n"
+    f"export const W4: [string, number][] = {json.dumps(W[4], ensure_ascii=False)};\n"
+    f"export const WA: [string, number][][] = {json.dumps([W['a1'], W['a2'], W['a4']], ensure_ascii=False)};\n"
     f"export const DURATION = {DUR};\n")
 json.dump({'lines': lay, 'dur': DUR, 'T': T, 'lang': LANG}, open('audio/layout.json', 'w'))
 print(LANG, T, DUR, round(DUR / FPS, 1), 's')

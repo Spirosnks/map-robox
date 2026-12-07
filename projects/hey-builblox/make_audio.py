@@ -2,7 +2,7 @@
 Reads audio/layout.json (timing.py). Output: public/soundtrack.wav (en) or public/soundtrack-fr.wav (not versioned)."""
 import numpy as np, wave, json
 L=json.load(open('audio/layout.json')); T=L['T']; SR=44100; FPS=30; N=int(SR*L['dur']/FPS); t=np.arange(N)/SR
-TRAILER_FROM=12.0
+TRAILER_FROM=13.5
 db=lambda x:10**(x/20); fr=lambda f:f/FPS
 def load2(path):
     w=wave.open(path); a=np.frombuffer(w.readframes(w.getnframes()),dtype=np.int16).astype(np.float64)/32768

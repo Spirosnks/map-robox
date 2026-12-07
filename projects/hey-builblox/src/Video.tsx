@@ -1,7 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, random, staticFile, useCurrentFrame} from 'remotion';
 import {Beam, C, EXPO, IN, INOUT, Line, Mouse, RobloxMark, SANS, ci, spring, typed, Ico} from './lib';
-import {T, W1, W2, W3, WA, LANG} from './t';
+import {T, W1, W2, W3, W4, WA, LANG} from './t';
 
 /* "Hey Builblox": a voice prompt, five references, the build, then the finished game being tested.
    The film exists in English and in French: X picks the wording. */
@@ -50,9 +50,9 @@ const BW = 1180;
 const BX = (1920 - BW) / 2;
 const SLOT = 92;
 const boxGeo = (att: number) => {
-  const h = 26 + 84 + att * (SLOT + 18) + 14 + 52 + 22;
+  const h = 30 + 128 + att * (SLOT + 18) + 14 + 56 + 26;
   const top = 540 - h / 2 - 20;
-  return {h, top, rowY: top + h - 22 - 26, micX: BX + BW - 26 - 26 - 64, sendX: BX + BW - 26 - 26, thumbsY: top + 26 + 84 + 4};
+  return {h, top, rowY: top + h - 26 - 28, micX: BX + BW - 30 - 26 - 68, sendX: BX + BW - 30 - 26, thumbsY: top + 30 + 128 + 4};
 };
 const Words: React.FC<{items: [string, number][]; f: number; done?: boolean}> = ({items, f, done}) => (
   <>
@@ -72,14 +72,14 @@ const PromptBox: React.FC<{f: number}> = ({f}) => {
   const flash = ci(f, [T.send, T.send + 4, T.send + 14], [0, 1, 0]);
   const gone = ci(f, [T.send + 8, T.send + 20], [0, 1], INOUT);
   if (gone >= 1) return null;
-  const placeholder = typed(X('Describe your game…', 'Décris ton jeu…'), f, 8, 1);
+  const placeholder = typed(X('Describe your game…', 'Décris ton jeu…'), f, 2, 0.7);
   const micOn = ci(f, [T.mic, T.mic + 4], [0, 1]);
   return (
-    <div style={{position: 'absolute', left: BX, top: g.top, width: BW, height: g.h, boxSizing: 'border-box', borderRadius: 22, background: '#0A0A0A', border: `1.5px solid rgba(51,95,255,${0.3 + 0.5 * micOn * (0.6 + 0.4 * pulse)})`,
-      boxShadow: `0 0 0 1px rgba(51,95,255,0.14), 0 30px 80px -26px rgba(51,95,255,${0.6 + 0.3 * micOn}), 0 0 ${60 + 50 * pulse}px rgba(51,95,255,${0.18 * micOn})`, padding: 26, fontFamily: SANS,
+    <div style={{position: 'absolute', left: BX, top: g.top, width: BW, height: g.h, boxSizing: 'border-box', borderRadius: 28, background: '#0A0A0A', border: `2.5px solid rgba(51,95,255,${0.3 + 0.5 * micOn * (0.6 + 0.4 * pulse)})`,
+      boxShadow: `0 0 0 1px rgba(51,95,255,0.14), 0 30px 80px -26px rgba(51,95,255,${0.6 + 0.3 * micOn}), 0 0 ${60 + 50 * pulse}px rgba(51,95,255,${0.18 * micOn})`, padding: 30, fontFamily: SANS,
       transform: `translate(${gone * 330}px, ${(1 - inP) * 60 - gone * (g.top - 40)}px) scale(${(0.92 + 0.08 * inP) * (1 - gone * 0.52)})`, transformOrigin: '100% 0', opacity: Math.min(1, inP * 1.4) * (1 - ci(gone, [0.6, 1], [0, 1])), overflow: 'hidden'}}>
       {flash > 0 ? <div style={{position: 'absolute', inset: 0, background: 'linear-gradient(100deg, #335FFF, #63B8FF 45%, #8A5BFF 80%, #335FFF)', opacity: flash * 0.9}} /> : null}
-      <div style={{position: 'relative', height: 84, fontSize: 33, lineHeight: '42px', letterSpacing: '-0.015em', color: '#F8FAFC', padding: '0 10px'}}>
+      <div style={{position: 'relative', height: 128, fontSize: 38, lineHeight: '50px', letterSpacing: '-0.015em', color: '#F8FAFC', padding: '0 10px'}}>
         {f < T.l1 ? <span style={{color: '#94A3B8'}}>{placeholder}{f >= T.mic || Math.floor(f / 8) % 2 ? <span style={{color: '#335FFF'}}>|</span> : null}</span> : (
           <>
             <Words items={W1} f={f} done={f >= T.l1End} />
@@ -103,12 +103,12 @@ const PromptBox: React.FC<{f: number}> = ({f}) => {
       </div>
       {/* drop zone while the stack hovers */}
       {f > T.l2 + 4 && f < LAND + 8 ? (
-        <div style={{position: 'absolute', inset: 10, borderRadius: 16, border: '2.5px dashed rgba(124,157,255,0.95)', background: 'rgba(51,95,255,0.14)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', paddingBottom: 84, boxSizing: 'border-box', fontSize: 24, fontWeight: 500, color: '#B9CBFF', opacity: ci(f, [T.l2 + 4, T.l2 + 10, LAND + 2, LAND + 8], [0, 1, 1, 0])}}>
+        <div style={{position: 'absolute', inset: 10, borderRadius: 16, border: '2.5px dashed rgba(124,157,255,0.95)', background: 'rgba(51,95,255,0.14)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', paddingBottom: 96, boxSizing: 'border-box', fontSize: 24, fontWeight: 500, color: '#B9CBFF', opacity: ci(f, [T.l2 + 4, T.l2 + 10, LAND + 2, LAND + 8], [0, 1, 1, 0])}}>
           {X('Drop your references', 'Dépose tes références')}
         </div>
       ) : null}
       {/* tool row */}
-      <div style={{position: 'absolute', left: 26, right: 26, bottom: 22, height: 52, display: 'flex', alignItems: 'center', gap: 16}}>
+      <div style={{position: 'absolute', left: 30, right: 30, bottom: 26, height: 56, display: 'flex', alignItems: 'center', gap: 16}}>
         <div style={{width: 44, height: 44, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${1 + 0.25 * ci(f, [T.l2 + 20, T.l2 + 26, T.l2 + 44], [0, 0, 0])})`}}>{Clip(30)}</div>
         <div style={{display: 'flex', alignItems: 'center', gap: 10, fontSize: 24, fontWeight: 500, color: '#F8FAFC'}}><Cube size={30} />Builblox AI</div>
         <div style={{height: 42, padding: '0 16px', borderRadius: 21, background: 'linear-gradient(180deg, rgba(255,255,255,0.2), rgba(255,255,255,0.1))', border: '1px solid rgba(255,255,255,0.14)', display: 'flex', alignItems: 'center', gap: 10, fontSize: 18, color: 'rgba(248,250,252,0.9)'}}>
@@ -153,7 +153,7 @@ const Drops: React.FC<{f: number}> = ({f}) => {
         if (q >= 1) return null;
         const s0 = 190;
         const x0 = dx + (i - 2) * 30 + 40, y0 = dy + (i - 2) * -8 + 60 + (py - dy) * i * 0.5;
-        const x1 = BX + 26 + 10 + i * (SLOT + 12) + SLOT / 2, y1 = g.thumbsY + SLOT / 2;
+        const x1 = BX + 30 + 10 + i * (SLOT + 12) + SLOT / 2, y1 = g.thumbsY + SLOT / 2;
         const x = x0 + (x1 - x0) * q, y = y0 + (y1 - y0) * q;
         const s = s0 + (SLOT - s0) * q;
         return (
@@ -184,7 +184,7 @@ const Bubble: React.FC<{f: number}> = ({f}) => {
     </div>
   );
 };
-const STARTS = [T.r1, T.r2, T.r3, T.ready];
+const STARTS = [T.r1, T.r2, T.ready];
 const Reply: React.FC<{f: number}> = ({f}) => {
   if (f < T.send + 16 || f > T.play + 2) return null;
   const thinking = f < T.r1;
@@ -195,7 +195,7 @@ const Reply: React.FC<{f: number}> = ({f}) => {
   const talking = !thinking && f >= words[0][1] && f < words[words.length - 1][1] + 14;
   const p = thinking ? ci(f, [T.send + 16, T.send + 24], [0, 1]) : ci(f, [at, at + 6], [0, 1], EXPO);
   const out = ci(f, [T.play - 3, T.play + 2], [0, 1]);
-  const done = cur === 3;
+  const done = cur === 2;
   return (
     <div style={{position: 'absolute', left: done ? 0 : 150, right: done ? 0 : undefined, justifyContent: done ? 'center' : undefined, top: done ? 400 : 196, display: 'flex', alignItems: 'center', gap: 20, fontFamily: SANS, fontSize: done ? 60 : 46, fontWeight: 500, letterSpacing: '-0.03em', color: '#F8FAFC', opacity: p * (1 - out), transform: `translateY(${thinking ? 0 : (1 - p) * 24}px)`}}>
       <Cube size={done ? 70 : 58} style={{transform: `rotate(${thinking ? f * 9 : 0}deg) scale(${1 + (talking ? 0.1 : 0.04) * Math.sin(f / 2.5)})`, filter: 'drop-shadow(0 0 16px rgba(51,95,255,0.9))'}} />
@@ -218,7 +218,7 @@ const Refs: React.FC<{f: number}> = ({f}) => {
   if (f < a || f > b + 8) return null;
   const out = ci(f, [b, b + 8], [0, 1], IN);
   return (
-    <div style={{position: 'absolute', left: 0, right: 0, top: 350, display: 'flex', justifyContent: 'center', gap: 34, opacity: 1 - out, transform: `translateY(${-out * 80}px)`}}>
+    <div style={{position: 'absolute', left: 0, right: 0, top: 330, display: 'flex', justifyContent: 'center', gap: 34, opacity: 1 - out, transform: `translateY(${-out * 80}px)`}}>
       {[1, 2, 3, 4, 5].map((n, i) => {
         const at = a + i * 3;
         const p = spring(f, at, 14);
@@ -227,7 +227,7 @@ const Refs: React.FC<{f: number}> = ({f}) => {
         const done = f >= scanAt + 12;
         return (
           <div key={n} style={{width: 276, transform: `translateY(${(1 - p) * 300 + Math.sin(f / 16 + i) * 6}px) rotate(${(i - 2) * 2.2}deg) scale(${0.7 + 0.3 * p})`, opacity: Math.min(1, p * 2)}}>
-            <div style={{position: 'relative', width: 276, height: 360, borderRadius: 24, overflow: 'hidden', border: `2px solid ${done ? 'rgba(124,157,255,0.9)' : 'rgba(255,255,255,0.16)'}`, boxShadow: done ? '0 0 46px rgba(51,95,255,0.75), 0 30px 60px -26px #000' : '0 30px 60px -26px #000', background: '#fff'}}>
+            <div style={{position: 'relative', width: 276, height: 340, borderRadius: 24, overflow: 'hidden', border: `2px solid ${done ? 'rgba(124,157,255,0.9)' : 'rgba(255,255,255,0.16)'}`, boxShadow: done ? '0 0 46px rgba(51,95,255,0.75), 0 30px 60px -26px #000' : '0 30px 60px -26px #000', background: '#fff'}}>
               <Img src={ref(n)} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 18%'}} />
               {scan > 0 && scan < 1 ? <div style={{position: 'absolute', left: 0, right: 0, top: `${scan * 100}%`, height: 5, background: '#8FB0FF', boxShadow: '0 0 26px 8px rgba(51,95,255,0.95)'}} /> : null}
               {scan > 0 && scan < 1 ? <div style={{position: 'absolute', left: 0, right: 0, top: 0, height: `${scan * 100}%`, background: 'linear-gradient(180deg, rgba(51,95,255,0.05), rgba(51,95,255,0.35))'}} /> : null}
@@ -346,6 +346,23 @@ const Build: React.FC<{f: number}> = ({f}) => {
   );
 };
 
+/* her spoken answers while the chat is open: a small listening pill */
+const Pill: React.FC<{f: number; a: number; b: number; items: [string, number][]; top: number}> = ({f, a, b, items, top}) => {
+  if (f < a - 2 || f > b + 14) return null;
+  const out = ci(f, [b + 8, b + 14], [0, 1]);
+  return (
+    <div style={{position: 'absolute', left: 0, right: 0, top, display: 'flex', justifyContent: 'center', opacity: 1 - out}}>
+      <div style={{height: 96, padding: '0 40px 0 28px', borderRadius: 28, background: '#0A0A0A', border: '2.5px solid rgba(255,59,78,0.65)', display: 'flex', alignItems: 'center', gap: 18, fontFamily: SANS, fontSize: 40, fontWeight: 500, letterSpacing: '-0.02em', color: '#fff', transform: `scale(${spring(f, a - 2, 12)})`, boxShadow: '0 0 50px rgba(255,59,78,0.35), 0 30px 60px -30px #000'}}>
+        <div style={{width: 52, height: 52, borderRadius: 26, background: RED, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: `0 0 ${14 + 14 * Math.sin(f / 3)}px ${RED}`}}>{Mic(26, '#fff')}</div>
+        <div style={{display: 'flex', alignItems: 'center', gap: 4, height: 44}}>
+          {Array.from({length: 7}, (_, i) => <div key={i} style={{width: 5, borderRadius: 3, background: RED, height: 8 + 34 * (f < b ? random(`rw${i}-${Math.floor(f / 2)}`) : 0.1)}} />)}
+        </div>
+        <span><Words items={items} f={f} done={f >= b} /></span>
+      </div>
+    </div>
+  );
+};
+
 /* ───────── "Your game is ready": the button, her reaction, the click ───────── */
 const BTN = {x: 960, y: 600, w: 560, h: 124};
 const Ready: React.FC<{f: number}> = ({f}) => {
@@ -358,18 +375,6 @@ const Ready: React.FC<{f: number}> = ({f}) => {
         <Beam f={f} r={40} w={3} speed={9} />
         <Ico name="play" size={46} color="#fff" />{X('Test your game', 'Teste ton jeu')}
       </div>
-      {/* her voice */}
-      {W3.length > 0 && f >= T.l3 ? (
-        <div style={{position: 'absolute', left: 0, right: 0, top: 850, display: 'flex', justifyContent: 'center'}}>
-          <div style={{height: 84, padding: '0 34px 0 26px', borderRadius: 42, background: 'rgba(10,10,10,0.9)', border: '1.5px solid rgba(255,59,78,0.6)', display: 'flex', alignItems: 'center', gap: 16, fontFamily: SANS, fontSize: 38, fontWeight: 500, letterSpacing: '-0.02em', color: '#fff', transform: `scale(${spring(f, T.l3, 12)})`, boxShadow: '0 0 40px rgba(255,59,78,0.35)'}}>
-            <span style={{width: 16, height: 16, borderRadius: '50%', background: RED, boxShadow: `0 0 ${10 + 10 * Math.sin(f / 3)}px ${RED}`}} />
-            <div style={{display: 'flex', alignItems: 'center', gap: 4, height: 44}}>
-              {Array.from({length: 7}, (_, i) => <div key={i} style={{width: 5, borderRadius: 3, background: RED, height: 8 + 34 * (f < T.l3End ? random(`rw${i}-${Math.floor(f / 2)}`) : 0.1)}} />)}
-            </div>
-            <span><Words items={W3} f={f} done={f >= T.l3End} /></span>
-          </div>
-        </div>
-      ) : null}
     </AbsoluteFill>
   );
 };
@@ -426,10 +431,11 @@ export const HeyBuilblox: React.FC = () => {
   // clouds: breathe with the mic, flare on send, glow while building, dim behind the gameplay
   const k = Math.min(1.25, 0.5 + 0.25 * ci(f, [T.mic, T.mic + 8], [0, 1]) + 0.6 * ci(f, [T.send, T.send + 5, T.send + 30], [0, 1, 0]) + 0.3 * ci(f, [T.r3, T.r3 + 20, T.ready], [0, 1, 0.6]) + 0.5 * ci(f, [T.click, T.click + 5, T.play + 30], [0, 1, 0]) - 0.15 * ci(f, [T.play + 20, T.play + 50], [0, 1]) + 0.4 * ci(f, [T.end, T.end + 20], [0, 1]));
   // camera on the prompt: push in on the mic for the click, pull back for the references
-  const KF = [16, T.mic - 6, T.l1 - 2, T.l1 + 12, T.l2 - 10, T.l2 + 2];
-  const sc = ci(f, KF, [1, 2.1, 2.2, 1.5, 1.58, 1], INOUT);
-  const ox = ci(f, KF, [960, g0.micX - 120, g0.micX - 120, 960, 960, 960], INOUT);
-  const oy = ci(f, KF, [540, g0.rowY - 40, g0.rowY - 40, 520, 520, 540], INOUT);
+  const KF = [4, T.mic - 3, T.l1, T.l1 + 14, T.l2 - 10, T.l2 + 2];
+  const sc = ci(f, KF, [1, 1.3, 1.34, 1.42, 1.46, 1], INOUT);
+  const ox = ci(f, KF, [960, g0.micX - 260, g0.micX - 260, 960, 960, 960], INOUT);
+  const oy = ci(f, KF, [540, g0.rowY - 60, g0.rowY - 60, 560, 560, 540], INOUT);
+  const hook = ci(f, [T.l1 + 34, T.l1 + 46], [0, 1], IN);
   const boxOn = f < T.send + 22;
   return (
     <AbsoluteFill style={{background: '#020308'}}>
@@ -438,18 +444,25 @@ export const HeyBuilblox: React.FC = () => {
         <AbsoluteFill style={{transform: `translate(${960 - ox}px, ${540 - oy}px) scale(${sc})`, transformOrigin: `${ox}px ${oy}px`}}>
           <PromptBox f={f} />
           <Drops f={f} />
-          <Mouse f={f} size={56} ring={130} path={[[12, 1500, 900], [T.mic - 6, g0.micX + 6, g0.rowY + 8], [T.mic + 12, g0.micX + 6, g0.rowY + 8]]} clicks={[T.mic]} b={T.l1 + 6} />
+          <Mouse f={f} size={56} ring={130} path={[[1, 1500, 860], [T.mic - 4, g0.micX + 6, g0.rowY + 8], [T.mic + 12, g0.micX + 6, g0.rowY + 8]]} clicks={[T.mic]} b={T.l1 + 6} />
           {f >= DRAG0 && f < LAND + 6 ? <Mouse f={f} size={56} ring={130} path={[[f - 1, dragAt(f)[0], dragAt(f)[1]], [f, dragAt(f)[0], dragAt(f)[1]]]} clicks={[LAND]} a={DRAG0} b={LAND + 10} /> : null}
           <Mouse f={f} size={56} ring={130} path={[[LAND + 6, 960, g1.top + 120], [T.send - 5, g1.sendX + 6, g1.rowY + 8], [T.send + 8, g1.sendX + 6, g1.rowY + 8]]} clicks={[T.send]} />
         </AbsoluteFill>
+      ) : null}
+      {hook < 1 ? (
+        <div style={{position: 'absolute', left: 0, right: 0, top: 96, display: 'flex', justifyContent: 'center', opacity: 1 - hook, transform: `translateY(${-hook * 80}px) scale(${1 + f * 0.0006})`}}>
+          <Line text={X('This AI builds *Tokyo Ghoul* in Roblox.', 'Cette IA crée *Tokyo Ghoul* en entier sur Roblox.')} f={f - 1} size={X(96, 82)} stagger={2} regular={500} accent={RED} />
+        </div>
       ) : null}
       <Bubble f={f} />
       <Reply f={f} />
       <Refs f={f} />
       <Code f={f} />
       <Build f={f} />
+      <Pill f={f} a={T.l3} b={T.l3End} items={W3} top={850} />
       <Ready f={f} />
-      <Mouse f={f} size={64} ring={200} path={[[T.ready + 40, 1400, 980], [T.click - 4, BTN.x + 60, BTN.y + 16], [T.click + 4, BTN.x + 60, BTN.y + 16]]} clicks={[T.click]} b={T.play + 4} />
+      <Pill f={f} a={T.l4} b={T.l4End} items={W4} top={790} />
+      <Mouse f={f} size={64} ring={200} path={[[T.ready + 16, 1400, 980], [T.click - 4, BTN.x + 60, BTN.y + 16], [T.click + 4, BTN.x + 60, BTN.y + 16]]} clicks={[T.click]} b={T.play + 4} />
       <Play f={f} />
       <Audio src={staticFile(X('soundtrack.wav', 'soundtrack-fr.wav'))} />
     </AbsoluteFill>
