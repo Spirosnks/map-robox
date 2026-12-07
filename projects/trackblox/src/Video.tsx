@@ -1,7 +1,12 @@
 import React from 'react';
 import {AbsoluteFill, Audio, Img, random, staticFile, useCurrentFrame} from 'remotion';
 import {BLUE_BTN, Beam, C, EXPO, Fly, GLOW, IN, INOUT, Ico, Line, MBlur, Mouse, RobloxMark, SANS, ci, shake, spring, surf, typed} from './lib';
-import {T} from './t';
+import {T, LANG} from './t';
+
+/* The film exists in English and in French: X picks the wording, FE the folder of interface captures. */
+const FR = (LANG as string) === 'fr';
+function X<V>(en: V, fr: V): V { return FR ? fr : en; }
+const FE = FR ? 'thumbs/fe-fr' : 'thumbs/fe';
 
 /* Every figure and every screen of the product tour is the real TrackBlox front-end, captured in the dark theme. */
 const center: React.CSSProperties = {position: 'absolute', left: 0, right: 0, display: 'flex', justifyContent: 'center'};
@@ -77,7 +82,7 @@ const Head: React.FC<{f: number; items: [number, string][]; top?: number; size?:
 );
 
 /* ───────── 1. Roblox gives you … everything: a word drum rolls on the right ───────── */
-const ROLL = ['players', 'visits', 'likes', 'favourites', 'everything'];
+const ROLL = X(['players', 'visits', 'likes', 'favourites', 'everything'], ['joueurs', 'visites', 'likes', 'favoris', 'tout']);
 const SOFT = '0 0 34px rgba(255,255,255,0.4)';
 const Intro: React.FC<{f: number}> = ({f}) => {
   const b = T.except - 6;
@@ -102,10 +107,10 @@ const Intro: React.FC<{f: number}> = ({f}) => {
         </div>
         <div style={{width: open * 478, height: 144, position: 'relative'}}>
           <div style={{position: 'absolute', left: 30, top: 11, width: 460, textShadow: SOFT}}>
-            <Line text="gives you" f={f - (T.gives - 4)} size={108} stagger={4} regular={500} align="flex-start" />
+            <Line text={X('gives you', 'te donne')} f={f - (T.gives - 4)} size={108} stagger={4} regular={500} align="flex-start" />
           </div>
         </div>
-        <div style={{position: 'relative', width: open * 590, height: 144, marginLeft: open * 30}}>
+        <div style={{position: 'relative', width: open * X(590, 410), height: 144, marginLeft: open * 30}}>
           {ROLL.map((w, i) => {
             const d = i - pos;
             if (f < start - 3 || Math.abs(d) > 1.6) return null;
@@ -124,8 +129,8 @@ const Intro: React.FC<{f: number}> = ({f}) => {
 };
 
 /* ───────── 2. …except the two questions that matter. Ask, click: the whole screen glitches red. ───────── */
-const Q1 = 'Which game is going viral right now?';
-const Q2 = 'How much does it really make?';
+const Q1 = X('Which game is going viral right now?', 'Quel jeu devient viral en ce moment ?');
+const Q2 = X('How much does it really make?', 'Combien rapporte-t-il vraiment ?');
 const Search: React.FC<{f: number}> = ({f}) => {
   const a = T.except - 6;
   if (f < a || f > CUT) return null;
@@ -152,7 +157,7 @@ const Search: React.FC<{f: number}> = ({f}) => {
         <div style={{position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', padding: '0 20px 0 44px', fontFamily: SANS, opacity: ci(grow, [0.7, 1], [0, 1])}}>
           <div style={{position: 'relative', fontSize: 54, fontWeight: 500, letterSpacing: '-0.035em', color: bad ? '#FF8A96' : '#fff', whiteSpace: 'pre', textShadow: SOFT}}>
             {sel > 0 ? <span style={{position: 'absolute', inset: '-6px -10px', borderRadius: 10, background: `rgba(51,95,255,${0.55 * sel})`}} /> : null}
-            <span style={{position: 'relative'}}>{txt || <span style={{color: 'rgba(255,255,255,0.3)', textShadow: 'none'}}>Ask Roblox…</span>}</span>
+            <span style={{position: 'relative'}}>{txt || <span style={{color: 'rgba(255,255,255,0.3)', textShadow: 'none'}}>{X('Ask Roblox…', 'Demande à Roblox…')}</span>}</span>
             {!bad ? <span style={{position: 'relative', display: 'inline-block', width: 4, height: 56, background: C.sky, marginLeft: 6, verticalAlign: 'middle', opacity: Math.floor(f / 6) % 2 ? 1 : 0.2, boxShadow: GLOW(0.4)}} /> : null}
           </div>
           <div style={{flex: 1}} />
@@ -211,7 +216,7 @@ const Search: React.FC<{f: number}> = ({f}) => {
 const Until: React.FC<{f: number}> = ({f}) => (
   <Fly f={f} a={T.until - 3} b={T.meet - 7} from={[0, 700]} to={[0, -900]} din={8} dout={5}>
     <div style={{...center, top: 400, transform: `scale(${1 + (f - T.until) * 0.003})`}}>
-      <Line text="Until *today.*" f={f - T.until} size={236} stagger={4} regular={500} />
+      <Line text={X('Until *today.*', "Jusqu'à *aujourd'hui.*")} f={f - T.until} size={X(236, 168)} stagger={4} regular={500} />
     </div>
   </Fly>
 );
@@ -241,7 +246,7 @@ const Meet: React.FC<{f: number}> = ({f}) => {
     <Fly f={f} a={a} b={b} from={[0, 0]} to={[-2100, 0]} dout={7}>
       <div style={{position: 'absolute', inset: 0, transform: `scale(${1 + (f - a) * 0.0007})`}}>
         <div style={{...center, top: 300}}>
-          <Line text="Meet" f={f - T.meet} size={76} />
+          <Line text={X('Meet', 'Voici')} f={f - T.meet} size={76} />
         </div>
         <div style={{...center, top: 420}}>
           <Lockup f={f} at={T.track - 4} />
@@ -249,7 +254,7 @@ const Meet: React.FC<{f: number}> = ({f}) => {
         <div style={{...center, top: 680, opacity: ci(f, [by - 2, by + 2], [0, 1])}}>
           <div style={{height: 76, padding: '0 34px', borderRadius: 38, ...surf(1), position: 'relative', display: 'flex', alignItems: 'center', gap: 14, fontFamily: SANS, fontSize: 34, fontWeight: 500, color: C.grey, letterSpacing: '-0.02em', transform: `scale(${pill})`}}>
             <Beam f={f} r={38} w={2.5} speed={8} />
-            by <Img src={staticFile('builblox-logo-dark.png')} style={{height: 30}} />
+            {X('by', 'par')} <Img src={staticFile('builblox-logo-dark.png')} style={{height: 30}} />
           </div>
         </div>
       </div>
@@ -264,7 +269,7 @@ const STARS: {id: string; name: string; rev: string; play: string; x: number; y:
   {id: 'g03', name: 'Brookhaven RP', rev: '$579,1 k /mo', play: '269 373', x: -720, y: 330, r: 5},
   {id: 'g01', name: 'Steal An Egg', rev: '$719,5 k /mo', play: '607 030', x: 730, y: 340, r: -6},
 ];
-const MiniCard: React.FC<{id: string; name: string; rev: string; play: string; w?: number; on?: number}> = ({id, name, rev, play, w = 430, on = 0.5}) => (
+const MiniCard: React.FC<{id: string; name: string; rev: string; play: string; w?: number; on?: number}> = ({id, name, rev: rev0, play, w = 430, on = 0.5}) => { const rev = FR ? rev0.replace('/mo', '/mois') : rev0; return (
   <div style={{width: w, borderRadius: 26, padding: 14, boxSizing: 'border-box', ...surf(on), fontFamily: SANS}}>
     <Img src={th(id)} style={{width: '100%', height: (w - 28) * 0.5625, objectFit: 'cover', borderRadius: 16, display: 'block'}} />
     <div style={{display: 'flex', alignItems: 'flex-end', padding: '14px 8px 6px', gap: 10}}>
@@ -272,13 +277,13 @@ const MiniCard: React.FC<{id: string; name: string; rev: string; play: string; w
         <div style={{fontSize: w * 0.066, fontWeight: 600, letterSpacing: '-0.03em', color: C.ink, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>{name}</div>
         <div style={{fontSize: w * 0.048, color: C.grey, marginTop: 2, display: 'flex', alignItems: 'center', gap: 8}}>
           <span style={{width: 10, height: 10, borderRadius: '50%', background: C.green}} />
-          {play} playing
+          {play} {X('playing', 'joueurs')}
         </div>
       </div>
       <div style={{fontSize: w * 0.07, fontWeight: 600, letterSpacing: '-0.03em', color: C.sky, whiteSpace: 'nowrap', textShadow: GLOW(0.5)}}>{rev}</div>
     </div>
   </div>
-);
+); };
 const Catalogue: React.FC<{f: number}> = ({f}) => {
   const a = T.over - 6;
   const b = T.pick - 8;
@@ -328,10 +333,10 @@ const Catalogue: React.FC<{f: number}> = ({f}) => {
           <div style={{fontFamily: SANS, fontSize: 210, fontWeight: 600, color: C.sky, lineHeight: 1.05, textShadow: GLOW(glow), opacity: lit, transform: `scale(${spring(f, LAST, 12)})`, marginLeft: 4}}>+</div>
         </div>
         <div style={{...center, top: 566}}>
-          <Line text="Roblox games," f={f - (T.games - 14)} size={110} />
+          <Line text={X('Roblox games,', 'jeux Roblox,')} f={f - (T.games - 14)} size={110} />
         </div>
         <div style={{...center, top: 704}}>
-          <Line text="*tracked non-stop.*" f={f - T.tracked} size={110} />
+          <Line text={X('*tracked non-stop.*', '*suivis non-stop.*')} f={f - T.tracked} size={110} />
         </div>
       </Fly>
       <AbsoluteFill style={{perspective: 1400}}>
@@ -425,12 +430,16 @@ const GAME_KEYS: Key[] = [
   [T.found - 7, 12, 800, 330, 1.5],
   [T.hit - 5, 9, 502, 440, 2.6],
 ];
-const CAPS: [number, string][] = [
+const CAPS: [number, string][] = FR ? [
+  [T.pick, 'Choisis *les 30 derniers jours.*'], [T.see, 'Chaque *nouveau jeu* qui explose.'], [T.like, 'Comme *celui-là.*'], [T.days, '*22 jours* seulement.'], [T.money, '*240 000 $* par mois.'], [T.wow, '*Wow.*'],
+  [T.players, '*Joueurs.*'], [T.visits, '*Visites.*'], [T.revenue, '*Revenus.*'], [T.live, '*En direct.*'], [T.pass, 'Chaque *game pass.*'], [T.robux, 'Chaque *Robux dépensé.*'],
+  [T.where, 'Où *sont les joueurs.*'], [T.when, 'Et *quand ils jouent.*'], [T.rivals, 'Ses *rivaux les plus proches.*'], [T.copies, 'Même *ses copies.*'], [T.found, 'Tu tiens *un gagnant ?*'], [T.hit, 'Clique sur *copier.*'], [T.ai, "*L'IA Builblox* construit ta version."], [T.identical, 'Un *clone complet.*'],
+] : [
   [T.pick, 'Pick the *last 30 days.*'], [T.see, 'See *every new game* blowing up.'], [T.like, 'Like *this one.*'], [T.days, '*22 days* old.'], [T.money, '*$240k* a month.'], [T.wow, '*Wow.*'],
   [T.players, '*Players.*'], [T.visits, '*Visits.*'], [T.revenue, '*Revenue.*'], [T.live, '*Live.*'], [T.pass, 'Every *game pass.*'], [T.robux, 'Every *Robux spent.*'],
   [T.where, 'Where *the players are.*'], [T.when, 'And *when they play.*'], [T.rivals, 'Its *closest rivals.*'], [T.copies, 'Even *its copies.*'], [T.found, 'Found *a winner?*'], [T.hit, 'Hit *copy.*'], [T.ai, '*Builblox AI* builds your version.'], [T.identical, 'A *complete clone.*'],
 ];
-const AI = ['Studying the game', 'Writing the instruction', 'Building your version'];
+const AI = X(['Studying the game', 'Writing the instruction', 'Building your version'], ['Analyse du jeu', 'Rédaction des instructions', 'Construction de ta version']);
 
 const Tour: React.FC<{f: number}> = ({f}) => {
   const a = T.pick - 7;
@@ -478,13 +487,13 @@ const Tour: React.FC<{f: number}> = ({f}) => {
                   <Layer f={f} keys={GRID_KEYS}>
                     {(z) => (
                       <>
-                        <Img src={staticFile('thumbs/fe/grid.jpg')} style={{position: 'absolute', left: 0, top: 0, width: 1600, height: 1000}} />
-                        {swap > 0 ? <Img src={staticFile('thumbs/fe/g30.jpg')} style={{position: 'absolute', left: 0, top: 0, width: 1600, height: 1000, opacity: swap}} /> : null}
+                        <Img src={staticFile(`${FE}/grid.jpg`)} style={{position: 'absolute', left: 0, top: 0, width: 1600, height: 1000}} />
+                        {swap > 0 ? <Img src={staticFile(`${FE}/g30.jpg`)} style={{position: 'absolute', left: 0, top: 0, width: 1600, height: 1000, opacity: swap}} /> : null}
                         {f >= fx && f < fx + 12 ? <div style={{position: 'absolute', left: 248, width: 1352, top: 150 + ci(f, [fx, fx + 12], [0, 850], EXPO), height: 5, background: 'linear-gradient(90deg, rgba(124,157,255,0), #7C9DFF, rgba(124,157,255,0))', boxShadow: GLOW(1)}} /> : null}
                         {f >= open1 - 1 && f < pick + 3 ? (
                           <>
                             <div style={{position: 'absolute', left: 272, top: 114, width: 99, height: 32, borderRadius: 8, boxShadow: '0 0 0 2px #7C9DFF, 0 0 24px rgba(51,95,255,0.9)'}} />
-                            <Img src={staticFile('thumbs/fe/dd.jpg')} style={{position: 'absolute', left: 270, top: 148, width: 678, height: 366, borderRadius: 10, opacity: ci(f, [open1, open1 + 3], [0, 1]) * ci(f, [pick + 1, pick + 3], [1, 0]), transformOrigin: '10% 0', transform: `scale(${0.94 + 0.06 * ci(f, [open1, open1 + 5], [0, 1], EXPO)})`, boxShadow: '0 30px 60px #000'}} />
+                            <Img src={staticFile(`${FE}/dd.jpg`)} style={{position: 'absolute', left: 270, top: 148, width: 678, height: 366, borderRadius: 10, opacity: ci(f, [open1, open1 + 3], [0, 1]) * ci(f, [pick + 1, pick + 3], [1, 0]), transformOrigin: '10% 0', transform: `scale(${0.94 + 0.06 * ci(f, [open1, open1 + 5], [0, 1], EXPO)})`, boxShadow: '0 30px 60px #000'}} />
                             {f >= T.thirty ? <div style={{position: 'absolute', left: 277, top: 188, width: 126, height: 30, borderRadius: 7, background: `rgba(51,95,255,${f >= pick ? 0.6 : 0.3})`, boxShadow: '0 0 0 1.5px #7C9DFF, 0 0 18px rgba(51,95,255,0.9)', opacity: ci(f, [pick + 1, pick + 3], [1, 0])}} /> : null}
                           </>
                         ) : null}
@@ -508,7 +517,7 @@ const Tour: React.FC<{f: number}> = ({f}) => {
                     {(z, cy) => (
                       <>
                         {GAME_TILES.filter((i) => i * 1400 < cy + VH / z + 500 && (i + 1) * 1400 > cy - VH / z - 500).map((i) => (
-                          <Img key={i} src={staticFile(`thumbs/fe/p${i}.jpg`)} style={{position: 'absolute', left: 0, top: i * 1400, width: 1600, height: 1400}} />
+                          <Img key={i} src={staticFile(`${FE}/p${i}.jpg`)} style={{position: 'absolute', left: 0, top: i * 1400, width: 1600, height: 1400}} />
                         ))}
                         <Box f={f} a={T.money + 10} b={T.money + 32} x={272} y={818} w={1304} h={422} z={z} r={12} pad={0} />
                         <Box f={f} a={T.money + 40} b={T.players - 7} x={1290} y={826} w={278} h={30} z={z} dim />
@@ -575,7 +584,7 @@ const Tour: React.FC<{f: number}> = ({f}) => {
         return (
           <>
             {card(130, 190, 820, 443, -1500, 'ORIGINAL', 'Snipe For Animals', false, <Img src={th('s01')} style={{width: '100%', height: '100%', objectFit: 'cover'}} />)}
-            {card(1290, 44, 436, 718, 1500, 'YOUR VERSION', 'by Builblox AI', true, (
+            {card(1290, 44, 436, 718, 1500, X('YOUR VERSION', 'TA VERSION'), X('by Builblox AI', "par l'IA Builblox"), true, (
               <>
                 {shown ? <Img src={staticFile(`thumbs/play2/${String(Math.max(1, Math.min(124, f - rev + 1))).padStart(3, '0')}.jpg`)} style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${1.2 - 0.2 * ci((f - rev) % 31, [0, 7], [0, 1], EXPO)})`}} /> : (
                   <div style={{position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 26}}>
@@ -585,14 +594,14 @@ const Tour: React.FC<{f: number}> = ({f}) => {
                         return <div key={i} style={{width: 44, height: 44, borderRadius: 10, background: on ? BLUE_BTN : C.wash, boxShadow: on ? '0 0 16px rgba(51,95,255,0.9)' : undefined, transform: `scale(${on ? 1 : 0.7})`}} />;
                       })}
                     </div>
-                    <div style={{fontSize: 30, fontWeight: 500, color: C.grey, letterSpacing: '-0.02em'}}>{`Building… ${Math.round(build * 100)} %`}</div>
+                    <div style={{fontSize: 30, fontWeight: 500, color: C.grey, letterSpacing: '-0.02em'}}>{`${X('Building…', 'Construction…')} ${Math.round(build * 100)} %`}</div>
                   </div>
                 )}
                 {shown ? <AbsoluteFill style={{background: `rgba(160,185,255,${cutFlash})`}} /> : null}
                 {shown ? (
                   <div style={{position: 'absolute', left: 14, top: 14, height: 40, padding: '0 14px', borderRadius: 20, background: 'rgba(5,8,16,0.8)', color: '#fff', fontSize: 19, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8}}>
                     <span style={{width: 9, height: 9, borderRadius: '50%', background: C.green, opacity: 0.4 + 0.6 * Math.abs(Math.sin(f / 3))}} />
-                    {['Aim', 'Catch', 'Hatch', 'Farm'][Math.max(0, Math.min(3, seg))]} · tested
+                    {X(['Aim', 'Catch', 'Hatch', 'Farm'], ['Viser', 'Attraper', 'Éclore', 'Ferme'])[Math.max(0, Math.min(3, seg))]} · {X('tested', 'testé')}
                   </div>
                 ) : null}
               </>
@@ -602,15 +611,15 @@ const Tour: React.FC<{f: number}> = ({f}) => {
               <div style={{position: 'absolute', left: 1120 - 92, top: 300, width: 184, height: 184, borderRadius: '50%', background: '#080A10', boxShadow: `0 0 0 2px #7C9DFF, 0 0 70px rgba(51,95,255,0.95)`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', fontFamily: SANS, transform: `scale(${spring(f, rev, 12) * (1 + 0.12 * Math.sin(slam * Math.PI))})`, zIndex: 5}}>
                 <svg width={184} height={184} viewBox="0 0 184 184" style={{position: 'absolute', inset: 0, transform: 'rotate(-90deg)'}}><circle cx={92} cy={92} r={82} fill="none" stroke={match >= 100 ? C.green : C.sky} strokeWidth={9} strokeLinecap="round" strokeDasharray={`${(match / 100) * 515} 515`} /></svg>
                 <div style={{fontSize: 60, fontWeight: 600, letterSpacing: '-0.05em', color: match >= 100 ? C.green : C.ink, lineHeight: 1, fontVariantNumeric: 'tabular-nums'}}>{match}%</div>
-                <div style={{fontSize: 18, fontWeight: 600, letterSpacing: '0.14em', color: C.grey, marginTop: 4}}>MATCH</div>
+                <div style={{fontSize: 18, fontWeight: 600, letterSpacing: '0.14em', color: C.grey, marginTop: 4}}>{X('MATCH', 'PAREIL')}</div>
               </div>
             ) : null}
             {/* the stamp */}
             {f >= st - 1 ? (
               <div style={{position: 'absolute', left: 60, width: 1200, top: 668, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 22, zIndex: 6}}>
-                <div style={{padding: '8px 44px 12px', borderRadius: 30, border: '6px solid #7C9DFF', background: 'rgba(8,12,30,0.86)', fontFamily: SANS, fontSize: 112, fontWeight: 700, letterSpacing: '-0.03em', color: '#fff', textShadow: GLOW(1.1), boxShadow: `${GLOW(1.2)}, inset 0 0 40px rgba(51,95,255,0.5)`, transform: `rotate(-5deg) scale(${3 - 2 * slam})`, opacity: Math.min(1, slam * 3), lineHeight: 1}}>IDENTICAL</div>
+                <div style={{padding: '8px 44px 12px', borderRadius: 30, border: '6px solid #7C9DFF', background: 'rgba(8,12,30,0.86)', fontFamily: SANS, fontSize: 112, fontWeight: 700, letterSpacing: '-0.03em', color: '#fff', textShadow: GLOW(1.1), boxShadow: `${GLOW(1.2)}, inset 0 0 40px rgba(51,95,255,0.5)`, transform: `rotate(-5deg) scale(${3 - 2 * slam})`, opacity: Math.min(1, slam * 3), lineHeight: 1}}>{X('IDENTICAL', 'IDENTIQUE')}</div>
                 <div style={{display: 'flex', flexDirection: 'column', gap: 12}}>
-                {['Full clone', 'Same gameplay'].map((c, i) => {
+                {X(['Full clone', 'Same gameplay'], ['Clone complet', 'Même gameplay']).map((c, i) => {
                   const at = st + 6 + i * 4;
                   if (f < at) return null;
                   return (
@@ -634,28 +643,29 @@ const Tour: React.FC<{f: number}> = ({f}) => {
 const End: React.FC<{f: number}> = ({f}) => {
   if (f < T.stop - 6) return null;
   const out = T.voEnd + 2;
-  const W: [number, string][] = [[T.spy, 'Spy.'], [T.copy, 'Copy.'], [T.ship, 'Ship.']];
+  const W: [number, string][] = [[T.spy, X('Spy.', 'Espionne.')], [T.copy, X('Copy.', 'Copie.')], [T.ship, X('Ship.', 'Lance.')]];
+  const WS = X(210, 156);
   const lock = T.voEnd + 8;
   const btn = spring(f, lock + 14, 16);
   return (
     <AbsoluteFill>
       <Fly f={f} a={T.stop - 2} b={T.spy - 8} from={[0, 700]} to={[-2100, 0]} din={9}>
         <div style={{...center, top: 420, transform: `scale(${1 + (f - T.stop) * 0.0015})`}}>
-          <Line text="Stop *guessing.*" f={f - T.stop} size={196} stagger={4} />
+          <Line text={X('Stop *guessing.*', 'Arrête de *deviner.*')} f={f - T.stop} size={X(196, 176)} stagger={4} />
         </div>
       </Fly>
       {f >= T.spy - 3 ? (
         <Fly f={f} a={T.spy - 3} b={out} from={[0, 0]} to={[0, -1000]} dout={7}>
           <div style={{...center, top: 330, gap: 70, transform: `scale(${1 + (f - T.spy) * 0.0006})`}}>
             {W.map(([at, w]) => {
-              if (f < at - 1) return <div key={w} style={{fontFamily: SANS, fontSize: 210, fontWeight: 600, letterSpacing: '-0.055em', opacity: 0}}>{w}</div>;
+              if (f < at - 1) return <div key={w} style={{fontFamily: SANS, fontSize: WS, fontWeight: 600, letterSpacing: '-0.055em', opacity: 0}}>{w}</div>;
               const p = spring(f, at - 1, 12);
               const hot = ci(f, [at, at + 3, at + 16, at + 26], [0, 1, 1, 0.35]);
-              return <div key={w} style={{fontFamily: SANS, fontSize: 210, fontWeight: 600, letterSpacing: '-0.055em', lineHeight: 1.1, color: hot > 0.5 ? C.sky : C.ink, textShadow: GLOW(hot), transform: `scale(${0.6 + p * 0.4})`}}>{w}</div>;
+              return <div key={w} style={{fontFamily: SANS, fontSize: WS, fontWeight: 600, letterSpacing: '-0.055em', lineHeight: 1.1, color: hot > 0.5 ? C.sky : C.ink, textShadow: GLOW(hot), transform: `scale(${0.6 + p * 0.4})`}}>{w}</div>;
             })}
           </div>
           <div style={{...center, top: 640}}>
-            <Line text="your next *viral game.*" f={f - T.ship - 12} size={104} />
+            <Line text={X('your next *viral game.*', 'ton prochain *jeu viral.*')} f={f - T.ship - 12} size={104} />
           </div>
         </Fly>
       ) : null}
@@ -675,7 +685,7 @@ const End: React.FC<{f: number}> = ({f}) => {
               <Lockup f={f} at={lock + 4} size={168} />
             </div>
             <div style={{...center, top: 610, alignItems: 'center', gap: 16, fontFamily: SANS, fontSize: 44, fontWeight: 400, color: C.grey, letterSpacing: '-0.03em', opacity: ci(f, [lock + 16, lock + 22], [0, 1])}}>
-              Live now on <Img src={staticFile('builblox-logo-dark.png')} style={{height: 40, marginLeft: 6}} />
+              {X('Live now on', 'Disponible sur')} <Img src={staticFile('builblox-logo-dark.png')} style={{height: 40, marginLeft: 6}} />
             </div>
             <div style={{...center, top: 730, opacity: ci(f, [lock + 14, lock + 17], [0, 1])}}>
               <div style={{height: 96, padding: '0 52px', borderRadius: 48, background: BLUE_BTN, color: '#fff', fontFamily: SANS, fontSize: 40, fontWeight: 600, letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', boxShadow: `0 0 ${60 + 20 * Math.sin(f / 6)}px rgba(51,95,255,0.9), inset 0 2px 0 rgba(255,255,255,0.4)`, transform: `scale(${btn * (1 - 0.08 * ci(f, [lock + 44, lock + 46, lock + 51], [0, 1, 0]))})`}}>builblox.com</div>
