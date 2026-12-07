@@ -62,7 +62,7 @@ const Hours: React.FC<{f: number}> = ({f}) => {
       })}
       <AbsoluteFill style={{background: 'radial-gradient(ellipse 46% 50% at 50% 54%, rgba(2,3,8,0.94) 40%, rgba(2,3,8,0) 100%)'}} />
       <Head f={f} a={2} b={T.v2 - 2} text={X('You play Roblox *every single day.*', 'Tu joues à Roblox *tous les jours.*')} />
-      <Head f={f} a={T.v2} b={FLIP + 2} text={X('What if, with *all that time*…', 'Et si, avec *tout ce temps*…')} />
+      <Head f={f} a={T.v2} b={FLIP + 2} text={X('What if, with *all that time…*', 'Et si, avec *tout ce temps…*')} />
       <Head f={f} a={FLIP + 4} b={b} text={X('…you had built *your own game?*', '…tu avais créé *ton propre jeu ?*')} />
       <div style={{position: 'absolute', left: 0, right: 0, top: 330, height: 520, display: 'flex', justifyContent: 'center', alignItems: 'center', perspective: 1600}}>
         <div style={{position: 'relative', width: 980, height: 440, transform: `rotateX(${p * 180}deg) scale(${(0.8 + 0.2 * inP) * pulse})`, opacity: Math.min(1, inP * 1.5)}}>
