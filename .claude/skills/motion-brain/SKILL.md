@@ -25,4 +25,5 @@ Knowledge lives in `Motion-Brain/` at the repo root (French notes, code in Engli
 
 ## UI component sources
 - Aceternity UI (120 free animated React components): `npx shadcn@latest add @aceternity/<name>`; catalogue in `skills-library/aceternity-ui/CATALOGUE.md`, source in `skills-library/_private/aceternity-ui/src/` when present. See `Motion-Brain/02 - Outils/Aceternity UI.md`.
-- MCP servers declared in `.mcp.json`: `shadcn` (registry search/install) and `21st` (21st.dev components, needs API key).
+- MCP servers declared in `.mcp.json`: `shadcn` (registry search/install) and `21st` (21st.dev components).
+- 21st.dev: 9 skills installed (`21st-registry`, `21st-ui-explore`, `21st-ui-build`, `21st-ui-review`, `21st-video`, ...). CLI: `NODE_USE_ENV_PROXY=1 npx @21st-dev/cli search "..."`. Needs a signed-in account (API key as environment secret for host `21st.dev`); without it search returns "Not signed in". See `Motion-Brain/02 - Outils/21st.dev.md`.
