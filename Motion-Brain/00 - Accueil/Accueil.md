@@ -37,6 +37,9 @@ Comparatif web détaillé : [[GSAP vs Motion vs CSS]].
 8. **Revue sur planches contact** (une vignette par beat) avant de dire « fini », même sur le rendu final. → [[Général - Boucle de revue par planches contact]]
 9. **Juice** pour les impacts : shake = trauma², hit-stop 40–150 ms, squash 1.3×0.7. → [[Game feel et juice]]
 
+## 🧩 Composants et 3D prêts à exécuter
+[[Skills installées (utilisables)]] : Stageshow (kit UI), Anatomy et Anatomy Reveal (figures isométriques + film produit), Hairline (figures au trait).
+
 ## 🗺️ Cartes du cerveau
 
 ### Principes

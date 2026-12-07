@@ -16,3 +16,9 @@ Knowledge lives in `Motion-Brain/` at the repo root (French notes, code in Engli
    - Audio, SFX, captions, asset libraries: `05 - Audio & Assets/`
 3. For exact original wording, check `90 - Raw/<source>/`.
 4. Apply the "💎 À retenir" blocks as hard rules unless the user asks otherwise.
+
+## Installed design/3D skills (real, runnable — in `.claude/skills/`)
+- `stageshow` — faux product UI kit (React): windows, phones, iOS, messages, charts, code, keys, controls (Button, Field, Tabs, Toggle, Badge…), motion pieces (Camera, Fly, Count, Swap, Stream…), cursor walkthroughs. 71 examples.
+- `anatomy` — detailed interactive isometric 3D-looking figures built from many solid parts (iso kit, lathe, tubes, WebGL layers).
+- `anatomy-reveal` — isometric product figure + product-reveal film (MP4, exploded view, macro shots).
+- `hairline-create` / `hairline-adopt` — isometric line figures that react to the pointer, from an idea or from an SVG.
