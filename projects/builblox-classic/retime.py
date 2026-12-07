@@ -20,11 +20,13 @@ while i<len(sil):
         if b-a>0.38 and a>0.2 and j<len(sil): edits.append((a+KEEP/2,b-KEEP/2))
         i=j
     else: i+=1
-LEAD=6; EXTRA={'Chat':8,'Builblox.':10}
+LEAD=6; EXTRA={'Hunter':26,'Chat':8,'Builblox.':10}
 def film(t,ex): return (t-sum(min(t,y)-x for x,y in edits if t>x))*30+LEAD+ex
 ex=0; fw=[]
+seen=set()
 for w,s,e in words:
-    ex+=EXTRA.get(w,0); fw.append((w,round(film(s,ex)),round(film(e,ex))))
+    if w in EXTRA and w not in seen: ex+=EXTRA[w]; seen.add(w)
+    fw.append((w,round(film(s,ex)),round(film(e,ex))))
 keys=[('meet','Meet',0),('lovable','Lovable,',0),('but','but',0),('roblox','Roblox',0),('welcome','Welcome',0),('builblox','Builblox!',0),('type','Type',0),('idea','idea,',0),('hit','hit',0),('get','get',0),
 ('hxh','Hunter',0),('pac','Pac-Man.',0),('box','Boxing',0),('gta','GTA',0),('any','Anything',0),('chat','Chat',0),('right','Your',0),('live','building',0),('models','Pick',0),('build','Build',0),('tablet','tablet,',0),('mobile','mobile.',0),
 ('noinst','No',0),('nocode','No',1),('change','Want',0),('ask','Just',0),('play','Then',0),('publish','publish',0),('end','Builblox.',0),('say','Say',0),('leave','Leave',0)]

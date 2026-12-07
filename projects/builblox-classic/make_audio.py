@@ -68,10 +68,22 @@ def keys(f0,f1,g=-13):
     c=load(SFX+'click.wav'); f=f0
     while f<f1:
         place(sfx,c*db(g+rng.uniform(-3,2))*(0.8+0.4*rng.random()),fr(f)); f+=rng.uniform(1.4,2.6)
+def neon(f,g=-15):
+    FL=[0,1,0.1,0.85,0.25,1,0.55,1,0.8,1]; n=int(0.9*SR); x=np.arange(n)/SR
+    gate=np.array([FL[min(len(FL)-1,int(v*FPS))] for v in x])*np.exp(-np.clip(x-0.33,0,None)/0.16)
+    k=int(0.004*SR); gate=np.convolve(gate,np.ones(k)/k,mode='same')
+    hum=sum(np.sin(2*np.pi*100*h*x+h)/h for h in (1,2,3,5,7,9,12))*0.35
+    hi=rng.standard_normal(n); hi=hi-np.convolve(hi,np.ones(12)/12,mode='same'); buzz=hi*(0.5+0.5*np.sign(np.sin(2*np.pi*100*x)))*0.5
+    y=(hum+buzz)*gate
+    for j,v in enumerate(FL):
+        if v>0.8 and (j==0 or FL[j-1]<0.6):
+            m=int(0.012*SR); c=rng.standard_normal(m)*np.exp(-np.arange(m)/(0.002*SR)); i0=int(j/FPS*SR); y[i0:i0+m]+=c*1.6
+    place(sfx,y*db(g),fr(f))
 W=lambda f,g=-13: (sweep(f,g), ev('whoosh',f-3,g-5))
 ev('pop',T['meet']+1,-12); ev('pop',T['meet']+7,-10)
+for kf,off in [('lovable',4),('roblox',5),('idea',6),('get',14),('any',14),('models',14),('publish',10),('say',10),('leave',14)]: neon(T[kf]+off)
 W(T['but']-2); ev('riser',T['roblox']+1-60,-17)
-boom(T['roblox']+1,-3); ev('fs-177242-cinematic-impact',T['roblox']+1,-7); ev('kenney-interface-glass-001',T['roblox']+2,-8); ev('impact',T['roblox']+1,-8)
+ev('fs-786514-swoosh-v2',T['roblox']-6,-10); boom(T['roblox']+8,-12,70,0.4); ev('pop',T['roblox']+8,-10)
 W(T['welcome']-6); ev('pop',T['welcome']+5,-11); boom(T['builblox'],-8,70,0.5); ev('impact',T['builblox'],-13)
 W(T['type']-8,-15); keys(T['type']+3,T['type']+28)
 c=T['hit']+12; ev('click',c,-5); boom(c,-7,80,0.45); ev('kenney-interface-confirmation-001',c+3,-13)
@@ -83,7 +95,7 @@ W(T['chat']-10,-12); boom(T['chat']-2,-10,60,0.4); ev('pop',T['chat'],-11); ev('
 for i in range(4): ev('tick',T['chat']-4+26+i*13+10,-12)
 W(T['models']-8,-13)
 for i in range(4): ev('pop',T['models']+5+i*3,-15)
-ev('click',T['models']+30,-7); boom(T['models']+30,-12,70,0.35)
+ev('click',T['models']+28,-7); boom(T['models']+28,-12,70,0.35)
 W(T['build']-8,-13); W(T['build']+9,-15); W(T['tablet']-3,-15); W(T['mobile']-3,-15)
 for k in ['build','tablet','mobile']: ev('pop',T[k]+8 if k=='build' else T[k]+5,-13)
 W(T['noinst']-6,-13)

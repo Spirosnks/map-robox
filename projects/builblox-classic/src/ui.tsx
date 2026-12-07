@@ -1,14 +1,14 @@
 import React from 'react';
 import {Img, staticFile} from 'remotion';
-import {C, EXPO, Ico, SANS, ci} from './lib';
+import {BLUE_BTN, C, EXPO, Ico, SANS, TH, ci, shadow, surf} from './lib';
 
-export const SHADOW = '0 50px 100px -40px rgba(20,30,70,0.30), 0 4px 14px rgba(20,30,70,0.06)';
 
 export const MODELS = [
-  {name: 'Builblox AI', by: 'Builblox', logo: 'builblox-cube.png'},
   {name: 'Claude Opus 5.5', by: 'Anthropic', logo: 'logos/claude-ai-icon.svg'},
   {name: 'ChatGPT 6 Astra', by: 'OpenAI', logo: 'logos/openai.svg'},
+  {name: 'Builblox AI', by: 'Builblox', logo: 'builblox-cube.png'},
   {name: 'Gemini', by: 'Google', logo: 'logos/gemini.svg'},
+  {name: 'ChatGPT', by: 'OpenAI', logo: 'logos/openai.svg'},
 ];
 
 /* Prompt box: one line of text, model chip and a large Generate button. `busy` 0..1 = generation progress. */
@@ -17,8 +17,8 @@ export const PromptBox: React.FC<{text: string; placeholder?: string; width?: nu
 }) => (
   <div
     style={{
-      width, borderRadius: 40 * k, background: C.white, border: `${2 * k + (busy > 0 ? 1 : 0)}px solid ${busy > 0 ? C.blue : C.line}`,
-      boxShadow: busy > 0 ? `0 0 0 ${10 * k}px rgba(51,95,255,0.12), ${SHADOW}` : SHADOW,
+      width, borderRadius: 40 * k, ...surf(2 * k),
+      ...(busy > 0 ? {border: `${3 * k}px solid ${TH.glass ? '#fff' : C.blue}`, boxShadow: `0 0 0 ${10 * k}px ${TH.glass ? 'rgba(255,255,255,0.22)' : 'rgba(51,95,255,0.12)'}, ${shadow()}`} : {}),
       padding: `${40 * k}px ${44 * k}px ${32 * k}px`, fontFamily: SANS, boxSizing: 'border-box', position: 'relative', overflow: 'hidden',
     }}
   >
@@ -37,7 +37,7 @@ export const PromptBox: React.FC<{text: string; placeholder?: string; width?: nu
       <div
         style={{
           height: 84 * k, padding: `0 ${40 * k}px 0 ${32 * k}px`, borderRadius: 26 * k, color: '#fff',
-          background: text ? 'linear-gradient(180deg,#4F78FF,#2B55F5)' : '#D5D7DD',
+          background: text ? BLUE_BTN : TH.glass ? 'rgba(255,255,255,0.3)' : '#D5D7DD',
           display: 'flex', alignItems: 'center', gap: 12 * k, fontSize: 32 * k, fontWeight: 600, letterSpacing: '-0.02em', transform: `scale(${1 - press * 0.12})`,
           boxShadow: text ? `0 ${14 * k}px ${30 * k}px -${10 * k}px rgba(51,95,255,0.65), inset 0 1px 0 rgba(255,255,255,0.35)` : undefined,
         }}
@@ -76,13 +76,13 @@ const Viewport: React.FC<{p: number; tag?: boolean; live?: boolean}> = ({p, tag 
         <Img key={s} src={staticFile(s)} style={{position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: i === 0 ? 1 : i === 1 ? s1 : s2, transform: `scale(${1.02 + Math.min(p, 200) * 0.0004})`}} />
       ))}
       {tag ? (
-        <div style={{position: 'absolute', left: 20, top: 18, height: 44, padding: '0 16px 0 12px', borderRadius: 12, background: 'rgba(255,255,255,0.94)', display: 'flex', alignItems: 'center', gap: 10, fontSize: 19, fontWeight: 600, color: C.ink}}>
+        <div style={{position: 'absolute', left: 20, top: 18, height: 44, padding: '0 16px 0 12px', borderRadius: 12, background: 'rgba(255,255,255,0.94)', display: 'flex', alignItems: 'center', gap: 10, fontSize: 19, fontWeight: 600, color: C.dark}}>
           <Img src={staticFile('logos/roblox_light.svg')} style={{height: 17}} />
           Studio
         </div>
       ) : null}
       {live ? (
-        <div style={{position: 'absolute', right: 20, top: 18, height: 44, padding: '0 16px', borderRadius: 12, background: 'rgba(255,255,255,0.94)', display: 'flex', alignItems: 'center', gap: 10, fontSize: 19, fontWeight: 600, color: C.ink, opacity: ci(p, [60, 70], [0, 1])}}>
+        <div style={{position: 'absolute', right: 20, top: 18, height: 44, padding: '0 16px', borderRadius: 12, background: 'rgba(255,255,255,0.94)', display: 'flex', alignItems: 'center', gap: 10, fontSize: 19, fontWeight: 600, color: C.dark, opacity: ci(p, [60, 70], [0, 1])}}>
           <span style={{width: 10, height: 10, borderRadius: '50%', background: C.green, opacity: pulse}} />
           Building live
         </div>
@@ -93,7 +93,7 @@ const Viewport: React.FC<{p: number; tag?: boolean; live?: boolean}> = ({p, tag 
 
 /* Builblox studio, desktop layout: chat on the left, game on the right. Designed at 1560 x 734. `p` = frames since the chat started. */
 export const App: React.FC<{p: number}> = ({p}) => (
-  <div style={{width: 1560, height: 734, display: 'flex', fontFamily: SANS, background: C.white}}>
+  <div style={{width: 1560, height: 734, display: 'flex', fontFamily: SANS, background: TH.glass ? 'rgba(255,255,255,0.06)' : C.white, color: C.ink}}>
     <div style={{width: 440, borderRight: `1.5px solid ${C.line}`, display: 'flex', flexDirection: 'column', padding: '20px 22px 22px', boxSizing: 'border-box'}}>
       <div style={{display: 'flex', alignItems: 'center', gap: 12, fontSize: 22, fontWeight: 700, color: C.ink, paddingBottom: 18, borderBottom: `1.5px solid ${C.line}`}}>
         <Img src={staticFile('builblox-cube.png')} style={{height: 30, borderRadius: 8}} />
@@ -110,7 +110,7 @@ export const App: React.FC<{p: number}> = ({p}) => (
             const done = ci(p, [a + 10, a + 14], [0, 1]);
             return (
               <div key={s} style={{display: 'flex', alignItems: 'center', gap: 12, fontSize: 20, fontWeight: 500, color: done > 0.5 ? C.ink : C.grey, opacity: show, transform: `translateY(${(1 - show) * 10}px)`}}>
-                <div style={{width: 26, height: 26, borderRadius: '50%', background: done > 0.5 ? C.ink : 'transparent', border: `2px solid ${done > 0.5 ? C.ink : C.line}`, display: 'flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box'}}>
+                <div style={{width: 26, height: 26, borderRadius: '50%', background: done > 0.5 ? C.blue : 'transparent', border: `2px solid ${done > 0.5 ? C.blue : C.line}`, display: 'flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box'}}>
                   {done > 0.5 ? <Ico name="check" size={15} color="#fff" stroke={3} /> : null}
                 </div>
                 {s}
@@ -127,7 +127,7 @@ export const App: React.FC<{p: number}> = ({p}) => (
 
 /* Same product, portrait layout for tablet and phone. */
 export const TallApp: React.FC<{w: number; h: number; p: number; k?: number}> = ({w, h, p, k = 1}) => (
-  <div style={{width: w, height: h, display: 'flex', flexDirection: 'column', fontFamily: SANS, background: C.white}}>
+  <div style={{width: w, height: h, display: 'flex', flexDirection: 'column', fontFamily: SANS, background: TH.glass ? 'rgba(20,40,90,0.55)' : C.white, color: C.ink}}>
     <div style={{display: 'flex', alignItems: 'center', gap: 8 * k, fontSize: 17 * k, fontWeight: 700, padding: `${14 * k}px ${16 * k}px`, borderBottom: `1.5px solid ${C.line}`}}>
       <Img src={staticFile('builblox-cube.png')} style={{height: 24 * k, borderRadius: 6 * k}} />
       Neon Shores
@@ -145,10 +145,10 @@ export const TallApp: React.FC<{w: number; h: number; p: number; k?: number}> = 
 );
 
 export const Window: React.FC<{w: number; h: number; children: React.ReactNode; right?: React.ReactNode; bar?: number}> = ({w, h, children, right, bar = 46}) => (
-  <div style={{width: w, height: h, borderRadius: 22, background: C.white, border: `1.5px solid ${C.line}`, boxShadow: SHADOW, overflow: 'hidden', display: 'flex', flexDirection: 'column', fontFamily: SANS}}>
+  <div style={{width: w, height: h, borderRadius: 26, ...surf(1.5), overflow: 'hidden', display: 'flex', flexDirection: 'column', fontFamily: SANS}}>
     <div style={{height: bar, flexShrink: 0, borderBottom: `1.5px solid ${C.line}`, display: 'flex', alignItems: 'center', padding: '0 18px', gap: 8, position: 'relative'}}>
       {[0, 1, 2].map((i) => (
-        <span key={i} style={{width: 12, height: 12, borderRadius: '50%', background: '#DADCE2'}} />
+        <span key={i} style={{width: 12, height: 12, borderRadius: '50%', background: TH.glass ? 'rgba(255,255,255,0.55)' : '#DADCE2'}} />
       ))}
       <div style={{position: 'absolute', left: '50%', transform: 'translateX(-50%)', height: 28, padding: '0 22px', borderRadius: 999, background: C.wash, fontSize: 15, fontWeight: 600, color: C.grey, display: 'flex', alignItems: 'center'}}>
         builblox.com

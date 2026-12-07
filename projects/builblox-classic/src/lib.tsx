@@ -8,16 +8,30 @@ export const INOUT = Easing.bezier(0.65, 0, 0.35, 1);
 export const ci = (f: number, a: number[], b: number[], easing?: (n: number) => number) =>
   interpolate(f, a, b, {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing});
 
-export const C = {
-  white: '#FFFFFF',
-  ink: '#0A0A0B',
-  grey: '#6F7480',
-  soft: '#A3A8B3',
-  line: '#E3E5EA',
-  wash: '#F4F5F8',
-  blue: '#335FFF',
-  green: '#16A34A',
+const LIGHT = {
+  white: '#FFFFFF', ink: '#0A0A0B', grey: '#6F7480', soft: '#A3A8B3', line: '#E3E5EA', wash: '#F4F5F8',
+  blue: '#335FFF', green: '#16A34A', solid: '#0A0A0B', dark: '#0A0A0B',
 };
+const GLASS = {
+  white: 'rgba(255,255,255,0.16)', ink: '#FFFFFF', grey: 'rgba(255,255,255,0.8)', soft: 'rgba(255,255,255,0.62)', line: 'rgba(255,255,255,0.42)', wash: 'rgba(255,255,255,0.2)',
+  blue: '#335FFF', green: '#22C55E', solid: 'rgba(255,255,255,0.26)', dark: '#0A0A0B',
+};
+/* Theme tokens. `setTheme` is called once by the composition before anything renders. */
+export const C = {...LIGHT};
+export const TH = {glass: false};
+export const setTheme = (glass: boolean) => {
+  TH.glass = glass;
+  Object.assign(C, glass ? GLASS : LIGHT);
+};
+const SHADOW_LIGHT = '0 50px 100px -40px rgba(20,30,70,0.30), 0 4px 14px rgba(20,30,70,0.06)';
+const SHADOW_GLASS = '0 30px 70px -24px rgba(0,25,80,0.5), inset 0 1.5px 0 rgba(255,255,255,0.65), inset 0 0 28px -8px rgba(255,255,255,0.55)';
+export const shadow = () => (TH.glass ? SHADOW_GLASS : SHADOW_LIGHT);
+/* Card surface: white card with a soft shadow, or frosted "liquid glass" over the picture. */
+export const surf = (bw = 2): React.CSSProperties =>
+  TH.glass
+    ? {background: 'linear-gradient(180deg, rgba(255,255,255,0.26), rgba(255,255,255,0.12))', border: `${Math.max(1.5, bw - 0.5)}px solid rgba(255,255,255,0.5)`, backdropFilter: 'blur(30px) saturate(1.8)', boxShadow: SHADOW_GLASS}
+    : {background: '#FFFFFF', border: `${bw}px solid #E3E5EA`, boxShadow: SHADOW_LIGHT};
+export const BLUE_BTN = 'linear-gradient(180deg,#4F78FF,#2B55F5)';
 export const SANS = 'Geist';
 (['400', '500', '600', '700'] as const).forEach((w) =>
   loadFont({family: SANS, url: staticFile(`geist-latin-${w}-normal.woff2`), weight: w}),
@@ -70,7 +84,7 @@ export const Fly: React.FC<{
 
 /* Headline: regular black, with *bold* segments. Each word rises out of a mask. */
 export const Line: React.FC<{text: string; f: number; size?: number; stagger?: number; color?: string; bold?: number; regular?: number}> = ({
-  text, f, size = 120, stagger = 2, color = C.ink, bold = 700, regular = 400,
+  text, f, size = 120, stagger = 2, color, bold = 700, regular = 400,
 }) => {
   const words: {w: string; b: boolean}[] = [];
   let b = false;
@@ -85,12 +99,20 @@ export const Line: React.FC<{text: string; f: number; size?: number; stagger?: n
     words.push({w, b});
     if (end) b = false;
   });
+  // Neon ignition: the bold words light up with a blue aura, flickering like a fluorescent tube.
+  const lastBold = words.reduce((m, x, i) => (x.b ? i : m), -1);
+  const t0 = lastBold * stagger + 6;
+  const FL = [0, 1, 0.1, 0.85, 0.25, 1, 0.55, 1, 0.8, 1];
+  const k = Math.floor(f - t0);
+  const glow = lastBold < 0 || k < 0 ? 0 : k < FL.length ? FL[k] : 0.72 + 0.06 * Math.sin(f / 5);
+  const neon = `0 0 ${size * 0.1}px rgba(51,95,255,${0.95 * glow}), 0 0 ${size * 0.3}px rgba(51,95,255,${0.75 * glow}), 0 0 ${size * 0.7}px rgba(80,130,255,${0.5 * glow})`;
+  const base = TH.glass ? '0 4px 30px rgba(0,30,90,0.35)' : undefined;
   return (
-    <div style={{display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: `0 ${size * 0.27}px`, fontFamily: SANS, fontSize: size, letterSpacing: '-0.045em', lineHeight: 1.12, color}}>
+    <div style={{display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: `0 ${size * 0.27}px`, fontFamily: SANS, fontSize: size, letterSpacing: '-0.045em', lineHeight: 1.12, color: color ?? C.ink, textShadow: base}}>
       {words.map((x, i) => {
         const p = ci(f, [i * stagger, i * stagger + 8], [0, 1], EXPO);
         return (
-          <span key={i} style={{display: 'inline-block', overflow: 'hidden', padding: `0 ${size * 0.05}px ${size * 0.14}px`, margin: `0 ${-size * 0.05}px ${-size * 0.14}px`}}>
+          <span key={i} style={{display: 'inline-block', overflow: p >= 1 ? 'visible' : 'hidden', textShadow: x.b && glow > 0 ? neon : undefined, padding: `0 ${size * 0.05}px ${size * 0.14}px`, margin: `0 ${-size * 0.05}px ${-size * 0.14}px`}}>
             <span style={{display: 'inline-block', fontWeight: x.b ? bold : regular, transform: `translateY(${(1 - p) * 112}%)`}}>{x.w}</span>
           </span>
         );
@@ -108,7 +130,8 @@ export const shake = (f: number, at: number, amp = 14, dur = 9) => {
   return [(random(`sx${at}-${f}`) * 2 - 1) * k, (random(`sy${at}-${f}`) * 2 - 1) * k];
 };
 
-export const Ico: React.FC<{name: string; size?: number; color?: string; stroke?: number}> = ({name, size = 24, color = C.ink, stroke = 2}) => {
+export const Ico: React.FC<{name: string; size?: number; color?: string; stroke?: number}> = ({name, size = 24, color: col, stroke = 2}) => {
+  const color = col ?? C.ink;
   const p: Record<string, React.ReactNode> = {
     up: <path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" />,
     check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
@@ -124,10 +147,10 @@ export const Ico: React.FC<{name: string; size?: number; color?: string; stroke?
 };
 
 /* Roblox mark: tilted square with a square hole. */
-export const RobloxMark: React.FC<{size: number; color?: string}> = ({size, color = C.ink}) => (
+export const RobloxMark: React.FC<{size: number; color?: string}> = ({size, color}) => (
   <svg width={size} height={size} viewBox="0 0 100 100">
     <g transform="rotate(15 50 50)">
-      <path fillRule="evenodd" d="M10 10h80v80H10Z M39 39v22h22V39Z" fill={color} />
+      <path fillRule="evenodd" d="M10 10h80v80H10Z M39 39v22h22V39Z" fill={color ?? C.ink} />
     </g>
   </svg>
 );
