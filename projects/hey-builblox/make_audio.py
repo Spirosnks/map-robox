@@ -2,7 +2,7 @@
 Reads audio/layout.json (timing.py). Output: public/soundtrack.wav (en) or public/soundtrack-fr.wav (not versioned)."""
 import numpy as np, wave, json
 L=json.load(open('audio/layout.json')); T=L['T']; SR=44100; FPS=30; N=int(SR*L['dur']/FPS); t=np.arange(N)/SR
-TRAILER_FROM=13.5
+TRAILER_FROM=0.0
 db=lambda x:10**(x/20); fr=lambda f:f/FPS
 def load2(path):
     w=wave.open(path); a=np.frombuffer(w.readframes(w.getnframes()),dtype=np.int16).astype(np.float64)/32768
@@ -16,7 +16,7 @@ for path,at in L['lines']:
     a=load2(path); a=a/np.abs(a).max(); put(voice,a,at); i=int(at*SR); vmask[i:i+len(a)]=1
 play=fr(T['play']); click=fr(T['click'])
 # intro bed, ducked under the voice, handing over at the click
-mus=load2('audio/el/intro.wav'); mus=np.concatenate([mus,mus])[:N]; mus*=0.17/np.sqrt((mus[:int(play*SR)]**2).mean())
+mus=load2('audio/el/intro.wav'); mus=np.concatenate([mus,mus,np.zeros((N,2))])[:N]; mus*=0.17/np.sqrt((mus[:int(play*SR)]**2).mean())
 k=int(0.3*SR); duck=1-0.5*np.convolve(vmask,np.ones(k)/k,mode='same')
 mus=mus*duck[:,None]*np.clip(t/0.4,0,1)[:,None]*np.clip((click+0.25-t)/0.5,0,1)[:,None]
 # the trailer's own music and sounds

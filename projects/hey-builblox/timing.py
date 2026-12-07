@@ -2,7 +2,7 @@
 FILM_LANG=en|fr picks audio/<lang>/l1..l3 (wav + alignment json)."""
 import json, os, wave
 LANG = os.environ.get('FILM_LANG', 'en'); FPS = 30
-TRAILER = 21.93  # seconds of the gameplay trailer shown after the click
+TRAILER = 35.37  # seconds: the whole gameplay trailer plays after the click
 
 def line(n):
     n = n if isinstance(n, str) else f'l{n}'
