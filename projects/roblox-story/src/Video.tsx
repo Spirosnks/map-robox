@@ -1,7 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, random, staticFile, useCurrentFrame} from 'remotion';
 import {Beam, C, EXPO, IN, INOUT, Fly, Line, Mouse, RobloxMark, SANS, ci, shake, spring, typed, Ico} from './lib';
-import {T, W, LANG, CLIP} from './t';
+import {T, W, LANG, CLIP, DURATION} from './t';
 
 /* "What if you stopped playing?": a storytelling film. Hours played → games that earn → one sentence in Builblox →
    four games built with it → every device → the choice. French and English: X picks the wording. */
@@ -619,7 +619,9 @@ const Showcase: React.FC<{f: number; i: number}> = ({f, i}) => {
   const cw = wide ? 1150 : 810, ch = wide ? 647 : 878;
   const cx = left ? 110 : 1920 - 110 - cw, cy = (1080 - ch) / 2 - 10;
   const p = ci(k, [0, 14], [0, 1], EXPO);
-  const punch = 0.05 * ci(k, [72, 76], [0, 1], EXPO);
+  const S3 = Math.round(CLIP / 3), seg = Math.min(2, Math.floor(k / S3)), sk = k - seg * S3;
+  const punch = [0, 0.06, 0.03][seg] + (seg ? ci(sk, [0, 9], [0.09, 0], EXPO) : 0);
+  const yaw = [9, -5, 5][seg], roll = [0, -1.6, 1.2][seg];
   const out = ci(k, [CLIP - 5, CLIP], [0, 1], IN);
   const dir = left ? 1 : -1;
   const tx = left ? cx + cw + 70 : 110;
@@ -630,11 +632,11 @@ const Showcase: React.FC<{f: number; i: number}> = ({f, i}) => {
       <Img src={staticFile(`thumbs/g${i + 1}.jpg`)} style={{position: 'absolute', inset: -120, width: 2160, height: 1320, objectFit: 'cover', filter: 'blur(70px) saturate(1.5) brightness(0.5)', transform: `scale(${1.1 + k * 0.0008})`}} />
       <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(2,3,8,0.5), rgba(2,3,8,0.2) 40%, rgba(2,3,8,0.75))'}} />
       <div style={{position: 'absolute', left: cx, top: cy, width: cw, height: ch, perspective: 1900}}>
-        <div style={{position: 'relative', width: cw, height: ch, borderRadius: 40, overflow: 'hidden', border: '2.5px solid rgba(255,255,255,0.55)', boxShadow: `0 0 ${90 + 20 * Math.sin(f / 6)}px rgba(51,95,255,0.6), 0 70px 140px -50px #000`, transform: `translateX(${dir * -(1 - p) * 900 + dir * out * -1200}px) rotateY(${dir * (42 * (1 - p) + 9 - k * 0.035)}deg) rotateX(${3 - k * 0.02}deg) scale(${0.8 + 0.2 * p + punch + k * 0.0003})`, transformOrigin: left ? '0% 50%' : '100% 50%'}}>
+        <div style={{position: 'relative', width: cw, height: ch, borderRadius: 40, overflow: 'hidden', border: '2.5px solid rgba(255,255,255,0.55)', boxShadow: `0 0 ${90 + 20 * Math.sin(f / 6)}px rgba(51,95,255,0.6), 0 70px 140px -50px #000`, transform: `translateX(${dir * -(1 - p) * 900 + dir * out * -1200}px) rotateY(${dir * (42 * (1 - p) + yaw - sk * 0.05)}deg) rotateX(${3 - sk * 0.03}deg) rotateZ(${roll}deg) scale(${0.8 + 0.2 * p + punch + k * 0.0003})`, transformOrigin: left ? '0% 50%' : '100% 50%'}}>
           <Sequence from={a} layout="none">
             <OffthreadVideo src={staticFile(`clips/g${i + 1}.mp4`)} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
           </Sequence>
-          <AbsoluteFill style={{background: `rgba(200,215,255,${ci(k, [0, 3, 12], [0.9, 0.6, 0])})`}} />
+          <AbsoluteFill style={{background: `rgba(200,215,255,${ci(sk, [0, 3, 12], [seg ? 0.7 : 0.9, 0.5, 0])})`}} />
           <Beam f={f} r={40} w={3} speed={8} />
         </div>
       </div>
@@ -763,10 +765,12 @@ const End: React.FC<{f: number}> = ({f}) => {
 const MIL = at('p3', 12) - 2;
 const CUTS = [WALL0, T.v4 - 2, T.p1 - 4, T.p2 - 2, T.p3 - 4, T.p4 - 3, T.v5 - 4, T.v6 - 3, P0, BUILD0, T.v9 - 4, T.c1, T.c1 + CLIP, T.c1 + 2 * CLIP, T.c1 + 3 * CLIP, T.dev, T.v12 - 3, T.v13 - 2, T.click + 8];
 const HITS = [FLIP + 7, MIL + 22, SEND, at('v12', 2), T.click];
+/* smaller accents on spoken beats: a quick punch, no flash */
+const BEATS = [at('v4', 2), at('v4', 8), at('p1', 3), at('p2', 3), at('p2', 7), at('v5', 3), at('v5', 5), at('v5', 9), at('v8', 0), at('v8', 2), at('v8', 4), at('v8', 6), at('v10', 6), at('v10', 8), at('v10', 11), at('v11', 4), at('v13', 2), at('v13', 6), ...[0, 1, 2, 3].flatMap((i) => [T.c1 + i * CLIP + Math.round(CLIP / 3), T.c1 + i * CLIP + 2 * Math.round(CLIP / 3)])];
 const Sparks: React.FC<{f: number}> = ({f}) => (
   <AbsoluteFill style={{pointerEvents: 'none'}}>
     {Array.from({length: 44}, (_, i) => {
-      const sp = 1.2 + random(`ss${i}`) * 3.2, x = random(`sx${i}`) * 1920 + Math.sin(f / 30 + i) * 30, y = 1080 - ((f * sp + random(`sy${i}`) * 1200) % 1200);
+      const sp = 2.4 + random(`ss${i}`) * 5.5, x = random(`sx${i}`) * 1920 + Math.sin(f / 30 + i) * 30, y = 1080 - ((f * sp + random(`sy${i}`) * 1200) % 1200);
       const z = 2 + random(`sz${i}`) * 5;
       return <div key={i} style={{position: 'absolute', left: x, top: y, width: z, height: z * (1 + sp), borderRadius: z, background: i % 5 ? '#8FB0FF' : '#fff', opacity: 0.18 + 0.5 * random(`so${i}`), boxShadow: '0 0 12px rgba(124,157,255,0.9)'}} />;
     })}
@@ -787,15 +791,20 @@ export const Story: React.FC = () => {
   const f = useCurrentFrame();
   const k = Math.min(1.3, 0.55 + 0.5 * ci(f, [FLIP, FLIP + 8, FLIP + 40], [0, 1, 0.3]) + 0.3 * ci(f, [P0, P0 + 10], [0, 1]) + 0.5 * ci(f, [SEND, SEND + 5, SEND + 30], [0, 1, 0]) - 0.45 * ci(f, [T.v5 - 4, T.v5 + 4, P0 - 6, P0], [0, 1, 1, 0]) - 0.6 * ci(f, [T.v12 - 3, T.v12, T.v13 - 6, T.v13], [0, 1, 1, 0]) + 0.5 * ci(f, [T.click, T.click + 8], [0, 1]));
   const flash = Math.max(0, ...CUTS.map((c) => ci(f, [c - 1, c + 1, c + 7], [0, 0.45, 0])));
-  const punch = Math.max(0, ...CUTS.map((c) => (f >= c ? ci(f, [c, c + 9], [0.07, 0], EXPO) : 0)), ...HITS.map((c) => (f >= c ? ci(f, [c, c + 10], [0.09, 0], EXPO) : 0)));
+  const punch = Math.max(0, ...CUTS.map((c) => (f >= c ? ci(f, [c, c + 9], [0.11, 0], EXPO) : 0)), ...HITS.map((c) => (f >= c ? ci(f, [c, c + 10], [0.12, 0], EXPO) : 0)), ...BEATS.map((c) => (f >= c ? ci(f, [c, c + 7], [0.045, 0], EXPO) : 0)));
   const cut = CUTS.reduce((m, c) => (f >= c ? c : m), -99);
   const streak = ci(f, [cut, cut + 10], [0, 1], INOUT);
+  const nxt = CUTS.reduce((m, c) => (c > f && c < m ? c : m), DURATION);
+  const push = 0.05 * ci(f, [cut, nxt], [0, 1]);
+  const whip = ci(f, [cut, cut + 5], [1, 0], EXPO), side = cut % 2 ? 1 : -1;
+  const hit = Math.max(0, ...HITS.map((c) => (f >= c ? ci(f, [c, c + 12], [1, 0]) : 0)));
+  const shx = hit * 22 * Math.sin(f * 7.3), shy = hit * 16 * Math.cos(f * 9.1);
   const sc = (a: number, b: number, from: [number, number], to: [number, number], node: React.ReactNode) => <Fly f={f} a={a} b={b - 7} from={from} to={to}>{node}</Fly>;
   return (
     <AbsoluteFill style={{background: '#020308'}}>
       <Backdrop f={f} k={k} />
       <Sparks f={f} />
-      <AbsoluteFill style={{transform: `scale(${1 + punch}) rotate(${punch * 3 * Math.sin(cut)}deg)`}}>
+      <AbsoluteFill style={{transform: `translate(${shx + side * whip * 90}px, ${shy}px) scale(${1 + punch + push}) rotate(${punch * 3 * Math.sin(cut) + push * 8 * side}deg)`, filter: whip > 0.05 ? `blur(${whip * 14}px)` : undefined}}>
         {sc(0, WALL0 + 4, [0, 0], [0, -1100], <Hours f={f} />)}
         {sc(WALL0, T.v4 + 4, [0, 1100], [0, 0], <Wall f={f} />)}
         {sc(T.v4 - 2, T.p1 - 2, [0, 0], [-2000, 0], <Snipe f={f} />)}

@@ -37,6 +37,8 @@ def ev(name,f,g=-12,dur=None,pan=0.0):
     if dur:
         n=int(dur*SR); a=a[:n].copy(); q=int(0.06*SR); a[-q:]*=np.linspace(1,0,q)[:,None]
     put(sfx,a*db(g)*np.array([min(1,1-pan),min(1,1+pan)]),fr(f))
+for i in range(4):
+    for j,o in enumerate((CLIP//3,2*(CLIP//3))): ev('whoosh%d'%(1+(i+j)%3),T['c1']+i*CLIP+o-2,-20,0.5)
 flip=W['v2'][6]-4; wall=W['v3'][4]-6; send=W['v7'][8]-3; build=W['v7'][15]-4; p0=W['v6'][3]-5; mil=W['p3'][12]-2
 ev('pop',2,-16); ev('count',6,-19,dur=1.6); ev('spin',flip,-12); ev('shimmer',flip+8,-16); ev('count',flip+12,-21,dur=1.8)
 ev('whoosh2',wall,-14)
