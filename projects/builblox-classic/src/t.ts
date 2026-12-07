@@ -1,8 +1,9 @@
-/* Film frames (30 fps) of each spoken phrase, after the voice take is laid out with its breathing gaps. */
+/* Film frames (30 fps) of each spoken phrase, after the voice take is laid out with its two breathing gaps. */
 export const T = {
-  this: 45, type: 90, get: 123, hxh: 220, pac: 255, op: 294, gta: 322, any: 351,
-  chat: 439, right: 471, live: 503, models: 536, build: 603, tablet: 635, mobile: 649,
-  noinst: 705, nocode: 729, change: 766, ask: 803, play: 836, publish: 864,
-  end: 966, say: 1001, leave: 1044, voEnd: 1077,
+  meet: 6, but: 40, welcome: 83, builblox: 96, type: 146, hit: 175, get: 201,
+  hxh: 274, pac: 305, box: 349, gta: 401, any: 432,
+  chat: 496, right: 528, live: 560, models: 591, build: 644, tablet: 675, mobile: 691,
+  noinst: 715, nocode: 741, change: 765, ask: 790, play: 820, publish: 842,
+  end: 914, say: 943, leave: 973, voEnd: 1004,
 };
-export const DURATION = 1160;
+export const DURATION = 1075;

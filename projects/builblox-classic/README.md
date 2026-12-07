@@ -1,4 +1,4 @@
-# Builblox — film « classique » (38,7 s)
+# Builblox — film « classique » (35,9 s)
 
 Fond blanc, texte noir, logo Builblox, cadre prompt avec frappe clavier, carrousel 3D des jeux filmés, interface (chat à gauche, jeu à droite), modèles IA, appareils, fin.
 

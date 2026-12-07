@@ -5,46 +5,48 @@ import {C, EXPO, Ico, SANS, ci} from './lib';
 export const SHADOW = '0 40px 90px -34px rgba(12,14,24,0.30), 0 2px 8px rgba(12,14,24,0.05)';
 
 export const MODELS = [
-  {name: 'Builblox AI', by: 'Builblox', logo: 'builblox-icon.png'},
+  {name: 'Builblox AI', by: 'Builblox', logo: 'builblox-cube.png'},
   {name: 'Claude Opus 5.5', by: 'Anthropic', logo: 'logos/claude-ai-icon.svg'},
   {name: 'ChatGPT 6 Astra', by: 'OpenAI', logo: 'logos/openai.svg'},
   {name: 'Gemini', by: 'Google', logo: 'logos/gemini.svg'},
 ];
 
-/* Prompt box, light: text + caret, model chip, send button. */
-export const PromptBox: React.FC<{text: string; placeholder?: string; width?: number; caret?: boolean; press?: number; scale?: number}> = ({
-  text, placeholder = 'Describe your game…', width = 1040, caret = true, press = 0, scale = 1,
+/* Prompt box, light: text + caret, model chip, Generate button. `state`: 0 idle, 1 generating. */
+export const PromptBox: React.FC<{text: string; placeholder?: string; width?: number; caret?: boolean; press?: number; scale?: number; busy?: number; f?: number}> = ({
+  text, placeholder = 'Describe your game…', width = 1040, caret = true, press = 0, scale = 1, busy = 0, f = 0,
 }) => (
   <div
     style={{
-      width, borderRadius: 34 * scale, background: C.white, border: `1.5px solid ${C.line}`, boxShadow: SHADOW,
-      padding: `${30 * scale}px ${34 * scale}px ${24 * scale}px`, fontFamily: SANS, boxSizing: 'border-box',
+      width, borderRadius: 34 * scale, background: C.white, border: `${busy > 0 ? 2.5 : 1.5}px solid ${busy > 0 ? C.blue : C.line}`, boxShadow: busy > 0 ? `0 0 0 ${8 * scale}px rgba(51,92,255,0.10), ${SHADOW}` : SHADOW,
+      padding: `${30 * scale}px ${34 * scale}px ${24 * scale}px`, fontFamily: SANS, boxSizing: 'border-box', position: 'relative', overflow: 'hidden',
     }}
   >
-    <div style={{fontSize: 44 * scale, fontWeight: 500, letterSpacing: '-0.02em', color: text ? C.ink : C.soft, minHeight: 60 * scale, display: 'flex', alignItems: 'center', whiteSpace: 'pre'}}>
+    <div style={{fontSize: 40 * scale, fontWeight: 500, letterSpacing: '-0.025em', color: text ? C.ink : C.soft, minHeight: 60 * scale, display: 'flex', alignItems: 'center', whiteSpace: 'pre'}}>
       {text || placeholder}
-      {caret ? <span style={{display: 'inline-block', width: 3 * scale, height: 48 * scale, background: C.blue, marginLeft: text ? 3 : -260 * scale, borderRadius: 2}} /> : null}
+      {caret ? <span style={{display: 'inline-block', width: 3 * scale, height: 46 * scale, background: C.blue, marginLeft: text ? 3 : -260 * scale, borderRadius: 2, opacity: Math.floor(f / 8) % 2 || text ? 1 : 0.2}} /> : null}
     </div>
     <div style={{display: 'flex', alignItems: 'center', gap: 14 * scale, marginTop: 30 * scale}}>
       <div style={{width: 54 * scale, height: 54 * scale, borderRadius: '50%', border: `1.5px solid ${C.line}`, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
         <Ico name="plus" size={26 * scale} color={C.grey} />
       </div>
-      <div style={{height: 54 * scale, padding: `0 ${20 * scale}px 0 ${14 * scale}px`, borderRadius: 999, border: `1.5px solid ${C.line}`, display: 'flex', alignItems: 'center', gap: 10 * scale, fontSize: 24 * scale, fontWeight: 600, color: C.ink}}>
-        <Img src={staticFile('builblox-icon.png')} style={{height: 24 * scale}} />
+      <div style={{height: 54 * scale, padding: `0 ${18 * scale}px 0 ${8 * scale}px`, borderRadius: 999, border: `1.5px solid ${C.line}`, display: 'flex', alignItems: 'center', gap: 10 * scale, fontSize: 22 * scale, fontWeight: 600, color: C.ink}}>
+        <Img src={staticFile('builblox-cube.png')} style={{height: 38 * scale, borderRadius: 10 * scale}} />
         Builblox AI
         <Ico name="chevron" size={20 * scale} color={C.soft} />
       </div>
       <div style={{flex: 1}} />
-      <Ico name="mic" size={28 * scale} color={C.soft} />
       <div
         style={{
-          width: 58 * scale, height: 58 * scale, borderRadius: '50%', background: text ? C.ink : '#D5D7DD', marginLeft: 10 * scale,
-          display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${1 - press * 0.14})`,
+          height: 62 * scale, padding: `0 ${28 * scale}px 0 ${22 * scale}px`, borderRadius: 999, background: text ? C.blue : '#D5D7DD', color: '#fff',
+          display: 'flex', alignItems: 'center', gap: 10 * scale, fontSize: 26 * scale, fontWeight: 600, transform: `scale(${1 - press * 0.1})`,
+          boxShadow: text ? `0 ${10 * scale}px ${24 * scale}px -${8 * scale}px rgba(51,92,255,0.6)` : undefined,
         }}
       >
-        <Ico name="up" size={28 * scale} color="#fff" stroke={2.6} />
+        <span style={{display: 'flex', transform: `rotate(${busy > 0 ? f * 9 : 0}deg)`}}><Ico name="spark" size={26 * scale} color="#fff" /></span>
+        {busy > 0 ? 'Generating' : 'Generate'}
       </div>
     </div>
+    {busy > 0 ? <div style={{position: 'absolute', left: 0, bottom: 0, height: 6 * scale, width: `${busy * 100}%`, background: C.blue}} /> : null}
   </div>
 );
 
@@ -56,7 +58,7 @@ const Bubble: React.FC<{children: React.ReactNode; me?: boolean; p: number; size
     <div
       style={{
         maxWidth: '86%', padding: `${size * 0.6}px ${size * 0.85}px`, borderRadius: size, fontSize: size, lineHeight: 1.3, fontWeight: 500,
-        background: me ? C.ink : C.wash, color: me ? '#fff' : C.ink,
+        background: me ? C.blue : C.wash, color: me ? '#fff' : C.ink,
       }}
     >
       {children}
@@ -94,7 +96,7 @@ export const App: React.FC<{p: number}> = ({p}) => (
   <div style={{width: 1560, height: 734, display: 'flex', fontFamily: SANS, background: C.white}}>
     <div style={{width: 440, borderRight: `1.5px solid ${C.line}`, display: 'flex', flexDirection: 'column', padding: '20px 22px 22px', boxSizing: 'border-box'}}>
       <div style={{display: 'flex', alignItems: 'center', gap: 12, fontSize: 22, fontWeight: 700, color: C.ink, paddingBottom: 18, borderBottom: `1.5px solid ${C.line}`}}>
-        <Img src={staticFile('builblox-icon.png')} style={{height: 26}} />
+        <Img src={staticFile('builblox-cube.png')} style={{height: 30, borderRadius: 8}} />
         Neon Shores
         <Ico name="chevron" size={18} color={C.soft} />
       </div>
@@ -127,7 +129,7 @@ export const App: React.FC<{p: number}> = ({p}) => (
 export const TallApp: React.FC<{w: number; h: number; p: number; k?: number}> = ({w, h, p, k = 1}) => (
   <div style={{width: w, height: h, display: 'flex', flexDirection: 'column', fontFamily: SANS, background: C.white}}>
     <div style={{display: 'flex', alignItems: 'center', gap: 8 * k, fontSize: 17 * k, fontWeight: 700, padding: `${14 * k}px ${16 * k}px`, borderBottom: `1.5px solid ${C.line}`}}>
-      <Img src={staticFile('builblox-icon.png')} style={{height: 20 * k}} />
+      <Img src={staticFile('builblox-cube.png')} style={{height: 24 * k, borderRadius: 6 * k}} />
       Neon Shores
     </div>
     <div style={{height: h * 0.46, display: 'flex'}}>
