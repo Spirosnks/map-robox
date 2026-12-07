@@ -235,5 +235,157 @@ Total indicatif : environ 1 300 f, soit 43 s, comme la référence.
 - Chaque plan sort par un élément qui devient le suivant.
 - Un dégradé, un blanc, un noir, une police.
 
+## UI design — anatomie des composants
+
+Méthode : frames pleine résolution (1024x576) extraites dans `launch/ui/all/`, boîtes englobantes mesurées par seuillage (Python/PIL), couleurs moyennées sur des aplats. **Toutes les tailles ci-dessous sont converties en 1920x1080 (facteur 1,875)** ; 1 px source = 1,9 px, donc précision d'environ ±2 px. La source est très compressée : rayons, petites typos et ombres fines sont « (estimé) », et les écrans de téléphone sont notés « compressé ».
+
+### Inventaire
+| Composant (frame) | Taille 1080p et part du cadre | Forme, fond, bord, ombre | Contenu, typo | Simplifié par rapport au vrai produit | États |
+|---|---|---|---|---|---|
+| **Liste à focus** Ads / Socials / Emails / SEO (f480) | bloc à gauche, marge gauche 218 px ; hauteur de capitale 129 px (12 % de H) ; pas entre lignes 182 px ; 4 lignes = 67 % de H | pas de conteneur, texte posé sur le blanc | sans-serif géométrique semi-bold, interlettrage serré ; inactif `#C9C8CA`, actif `#000000` | ce n'est pas un menu d'app : 4 mots géants, aucune icône, aucun séparateur | inactif (gris, x = 218) ; actif (noir, décalé de +122 px à x = 339 pour laisser la place au point) |
+| **Point indicateur** (f480) | Ø 60 px, à x = 238 ; centré verticalement sur la ligne active | disque rempli du dégradé de marque (orange au centre, rose puis bleu au bord), bord flou, pas d'ombre | aucun | remplace puce, surlignage et curseur de sélection | un seul état, il glisse |
+| **Carte à halo** (f488) | halo 878 x 947 px (46 % de L, 88 % de H), x de 979 à 1856 ; carte blanche 675 px de large à l'intérieur | halo : forme arrondie rayon ~103 px (estimé) remplie du dégradé (rose `#E4499A` en haut, violet `#996EE4` en bas, flancs pâles `#FBEDFC`), bord extérieur net en bas, fondu vers le blanc en haut. Carte : `#FFFFFF`, rayon ~38 px (estimé), sans bordure, lueur blanche qui déborde sur le halo. Épaisseur visible du halo : 98 px sur les côtés, 69 px en bas. **Aucune ombre portée** : le halo joue ce rôle | padding interne 47 px ; image à coins ~22 px (estimé) ; texte de pub ~26 px, noir (estimé) | pub Meta réduite à : pastille « Active », 2 lignes de méta, avatar + nom, 3 lignes de texte, 1 image. Pas de boutons, pas de réactions, pas de chrome | halo bleu pâle à l'arrivée puis saturé ; contenu qui défile |
+| **Lignes de mail** (f580) | 5 lignes de 671 x 126 px, écart 13 px, sur le halo plein | chaque ligne est sa propre carte blanche, rayon ~15 px (estimé), sans bord ; le dégradé se voit dans les écarts | vignette 94 px, titre ~30 px semi-bold, 2 lignes de corps ~20 px (estimé), étoile à droite | boîte mail réduite à 5 lignes, sans barre d'outils ni dates | lue (titre gris, avatar générique, étoile vide) ; non lue (titre noir, logo, étoile jaune) ; survolée (ligne 4 agrandie à ~1,03) |
+| **Carte profil / carte Google** (f530, f625) | même gabarit que la carte à halo ; la carte Google fait ~600 px de large, plus petite, halo violet diffus tout autour | idem | textes réels minuscules (compressé) | on reconnaît la plateforme à 3 signes : compteur de followers, bouton bleu « Follow », logo Google | contenu qui défile |
+| **Toggle géant, éteint** (f655) | 705 x 336 px (36,7 % de L, 31 % de H), centré | gélule `#B9B7BA`, bouton blanc Ø 246 px (73 % de la hauteur), retrait 52 px ; aplat, **aucune ombre, aucun bord** | aucun texte | un toggle iOS agrandi ~14 fois, seul à l'écran | éteint (gris, bouton à gauche) |
+| **Toggle allumé** à côté de « Autopilot » (f695) | 238 x 114 px ; bouton Ø 75 px, retrait ~19 px | gélule vert clair `#A2F59C`, léger halo vert flou autour (estimé 10 px) | à droite du mot, écart ~30 px ; « Autopilot » hauteur de capitale ~120 px (estimé) | idem | allumé |
+| **Pastilles « idée »** (f160) | 141 à 204 x 58 px | gélule `#CCC7D0`, sans bord ni ombre | texte blanc ~26 px, medium, 1 mot ou 2 | étiquettes flottantes sans icône | fixes ; passent derrière ou devant le titre |
+| **Pastilles ville** (f280) | de 144 x 51 px à 253 x 62 px selon la profondeur | gélule `#D1D0D0`, drapeau rond Ø ~38 px à gauche, retrait ~8 px | texte blanc ~26 px | la taille code la profondeur (plus grand = plus proche) ; les plus lointaines sont floues | orbitent |
+| **Champ domaine, gros plan** (f385) | hauteur 529 px (49 % de H), bord gauche à x = 383, déborde du cadre à droite | gélule, voile blanc ~15 % sur le dégradé (estimé), liseré clair de ~4 px en haut, pas d'ombre | texte blanc, hauteur d'ascendante 191 px ; curseur barre blanc 15 x 308 px | champ d'URL sans placeholder, sans icône, sans libellé | frappe |
+| **Champ domaine, plan large** (f430) | 656 x 122 px (34 % de L) | gélule blanche dépolie ; bouton rond Ø 90 px bleu-violet (estimé `#7B8FE0`), flèche ↑ blanche, lueur orange derrière le bouton | « domain.com » blanc | un champ + un bouton, rien d'autre | envoyé (emporté par la mascotte) |
+| **Roue de tâches** (f820) | pas ~169 px ; ligne active : hauteur d'x + descendante 79 px ; point Ø 60 px ; bloc calé à droite, coupé par le bord du cadre | pas de conteneur | active `#000000` ; voisine `#646464` ; lointaines `#CBCBCB` et légèrement floues | journal d'agent réduit à 2 mots par ligne, sans horodatage ni icône de statut | active / voisine / lointaine (3 niveaux de gris) |
+| **Collage + cadres de détection** (f900) | 983 x 776 px, 7 tuiles, écart 13 px | tuiles à angles droits ; cadres de détection : trait orange ~2 px avec petit onglet en haut à gauche (couleur exacte : compressé) | aucun texte | imite une vision par ordinateur avec de simples rectangles | cadres qui bougent |
+| **Vignette inline « Generating »** (f935) | 131 x 131 px, rayon ~8 px (estimé), à 22 px du mot ; capitale du mot ~98 px | image carrée, pas de bord | 1 mot | remplace un loader : c'est le résultat qui clignote | 6 images successives |
+| **Mur de créas** (f1000) | tuiles ~480 px de côté (25 % de L), rayon ~41 px (estimé), en quinconce avec de grands vides blancs | pas d'ombre | visuels complets | galerie sans interface du tout | nettes à l'arrêt, floues en mouvement |
+| **Cadre de plan 3D** (f730, f1100) | 1838 x 996 px (95,7 % x 92 %), marge 43 px, rayon ~47 px (estimé) | image arrondie posée sur blanc, pas d'ombre | écran du moniteur : 2 mots noirs ; téléphone : checklist (compressé) | l'écran ne montre que du texte géant | jour / nuit |
+| **Compteur + histogramme** (f1228) | nombre 1453 x 377 px (hauteur des chiffres = 35 % de H) ; barres à sommet arrondi, dégradé, liseré bleu flou | pas d'axe, pas de grille, pas de légende | grotesque black condensée | un graphique réduit à sa silhouette | compte / final |
+| **Carton URL** (f1300) | 491 x 111 px (25,6 % de L), centré | texte seul | noir, semi-bold | ni bouton ni logo | frappe / tenu |
+
+### Système de mise en page
+- **Un composant par écran, énorme** : toggle = 37 % de la largeur, champ de saisie = 49 % de la hauteur en gros plan, carte = 88 % de la hauteur, chiffres = 35 % de la hauteur. Un toggle réel mesure ~51 x 31 px : ici il est ~14 fois plus grand.
+- **Deux gabarits** : centré (toggle, compteur, URL, « Generating ») et 40/60 (liste à gauche de x = 218 à ~800, carte à droite de x = 979 à 1856, écart ~180 px).
+- **Marges** : 218 px à gauche pour la liste, 64 px à droite de la carte, 43 px autour des cadres 3D. Les éléments secondaires ont le droit de sortir du cadre (roue coupée à droite, champ coupé à droite, mur de créas).
+- **Vide** : 60 à 85 % de blanc sur les écrans d'interface.
+
+### Échelle typographique (1080p)
+| Rôle | Taille |
+|---|---|
+| Chiffre clé | hauteur de chiffre 377 px, black |
+| Champ en gros plan | ascendante 191 px |
+| Items de liste, « Autopilot » | capitale 120 à 129 px |
+| « Generating », ligne active de roue | capitale ~98 px / ~60 px (estimé) |
+| URL finale | hauteur totale 111 px (x ~64 px) |
+| Titre dans une carte | ~30 px (estimé) |
+| Corps dans une carte, pastilles | 20 à 26 px (estimé) |
+Rapport entre texte de marque et texte d'interface : environ 5 pour 1. Le texte des cartes n'est pas fait pour être lu, seulement reconnu.
+
+### Jetons de couleur
+| Jeton | Hex | Usage |
+|---|---|---|
+| fond | `#FFFFFF` | partout |
+| surface | `#FFFFFF` | cartes (séparées du fond par le halo, pas par un gris) |
+| texte primaire | `#000000` | actif |
+| texte voisin | `#646464` | ligne adjacente de la roue |
+| texte inactif | `#C9C8CA` / `#CBCBCB` | items inactifs |
+| neutre composant | `#B9B7BA` | toggle éteint |
+| pastille | `#CCC7D0` / `#D1D0D0` | étiquettes |
+| succès | `#A2F59C` | toggle allumé |
+| accent | dégradé `#F4793E` → `#EA468D` → `#996EE4` → `#7B9DF6` | point, halo, barres |
+| bordure | aucune | jamais de trait de contour |
+
+### Profondeur
+Aucune ombre portée, aucune inclinaison 3D de carte, aucun flou d'arrière-plan. La profondeur vient de trois choses : le halo dégradé derrière les cartes, l'échelle (pastilles de 51 à 62 px de haut selon la distance) et la dérive opposée des deux colonnes (voir ci-dessous).
+
+## UI animation — comment chaque composant bouge
+
+Positions en pixels **source** (multiplier par 1,875 pour du 1080p), frames à 30 fps.
+
+### Carte à halo
+- **Entrée par le bas** (haut du contenu, f460 à f481) : y = 416, 355, 321, 295, 257, 236, 218, 189, 173, 162, 151, 143, 136, 130, 124, 120, 117, 113, 111, 109, 107, 105. Pas : 61, 34, 26, 38, 21, 18, 29, 16, 11, 11, 8, 7, 6, 6, 4, 3… → expo-out : 80 % du trajet en 10 f, puis **la carte ne s'arrête jamais** et continue à ~1 à 1,5 px/f (2 à 3 px/f en 1080p). `Easing.bezier(0.16, 1, 0.3, 1)` sur 14 f + dérive linéaire.
+- **Sortie par le haut** (bas du halo, f494 à f503) : y = 545, 544, 541, 534, 521, 500, 465, 406, 315, 223. Pas : 1, 3, 7, 13, 21, 35, 59, 91, 92 → expo-in, chaque pas ≈ x1,6. `Easing.bezier(0.7, 0, 0.84, 0)` sur 9 f. Vitesse de sortie ~170 px/f en 1080p, flou de mouvement vertical léger.
+- La carte suivante entre 2 f après la disparition (f505). Halo **bleu pâle désaturé** pendant l'entrée, saturé en 8 f (f470 à f478) : interpoler `saturate(0.2)` → `saturate(1)`.
+- Opacité toujours 1, pas de scale, pas de rotation.
+
+### Liste à focus
+- **Point** (haut du point, f494 à f513) : y = 128, 130, 132, 135, 139, 145, 153, 164, 177, 187, 195, 202, 207, 209, 212, 214, 216, 217, 217, 218. Trajet 91 px ; moitié atteinte à la frame 8 sur 18 → ease-in-out à queue longue, `Easing.bezier(0.6, 0, 0.2, 1)` sur 16 f. Deuxième passage (f544 à f559) : 229, 231, 235, 242, 258, 276, 288, 295, 300, 305, 307, 310, 312, 314, 315, 316, plus sec (pic 18 px/f).
+- **Bascule de couleur** : l'ancien item passe au gris et le nouveau au noir en 2 à 3 f, au milieu du trajet du point (f500 à f503).
+- **Retrait de l'item actif** (bord gauche du texte, f503 à f519) : x = 161, 164, 166, 168, 170, 171, 172, 174, 175, 176, 177, 178, 178, 179, 180, 180, 181, puis 184 à f544. Le gros du décalage (+45 px) se fait pendant la bascule, puis l'item continue de glisser à droite pendant toute la tenue (~0,15 px/f).
+- **Apparition** : items à f459, 462, 465, 469 (stagger 3 à 4 f), chacun en fondu depuis le blanc sur ~4 f ; toute la liste descend en même temps (haut du point : 69 à f459, 100 à f469, 116 à f478 : expo-out sur ~18 f).
+- **Dérive** : pendant la tenue la liste descend de ~0,75 px/f (1,4 px/f en 1080p) pendant que la carte monte de 1 à 1,5 px/f : parallaxe par contre-dérive.
+
+### Toggle
+- **Carte → toggle** (largeur de la forme, f642 à f655) : 429, 421, 411, 402, 393, 389, 385, 383, 381, 380, 379, 378, 377, 375. Le morph de forme et de couleur est fini en 3 f (gris `#B9B7BA` atteint à f645), puis la forme continue de rétrécir très lentement (−1 px/f) : pas de vraie tenue.
+- **Bouton** (bord gauche, f655 à f664) : 352, 355, 358, 361, 366, 371, 378, 387, 399, 414 → départ en ease-in très lent (20 % du trajet en 9 f), puis les 80 % restants en 6 f (fin à f670). `Easing.bezier(0.6, 0, 0.4, 1)` sur 15 f.
+- **Couleur** gris → vert en 4 f (f666 à f669), quand le bouton passe le milieu.
+- **Réduction** simultanée (largeur f663 à f675) : 356, 351, 342, 330, 305, 264, 217, 180, 152, 139, 133, 127 (les valeurs de f665 à f673 sont lues sur des recadrages, ±4 px) → scale 1 → 0,34 en ease-in-out sur 12 f, pendant que « Autopilot » entre par la gauche (f668 à f671) et que les créas arrivent teintées en rose.
+
+### Roue de tâches
+Défilement d'un cran (89 px), f795 à f806 : 0, 1, 4, 8, 15, 42, 68, 76, 80, 82, 83, 84 → ease-in-out très sec, pic 27 px/f au milieu, `Easing.bezier(0.7, 0, 0.3, 1)` sur 10 f. La couleur noire saute d'une ligne à l'autre au milieu du cran (1 frame où deux lignes sont noires, f800). Entre deux crans la roue glisse encore de ~1 px/f.
+
+### Frappe
+- Champ domaine : ~3 f par caractère, curseur barre blanc toujours visible (pas de clignotement mesurable sur 20 f).
+- URL finale : 10 caractères en 13 f (f1239 à f1252), la lettre suivante visible en gris 1 frame avant ; le texte est **recentré en continu** (bord gauche 397 → 380), il ne part pas d'un point fixe.
+
+### Autres
+- Pastilles : fondu échelonné, puis orbite lente ; pas de rebond.
+- Collage : pop en 3 f avec léger dépassement ; cadres de détection qui dérivent de quelques pixels (non mesuré, compressé).
+- Compteur et histogramme : voir « Animations et transitions ».
+- **Curseur** : aucun. **Caméra** : jamais de zoom sur l'interface ; seulement les dérives opposées (1 à 3 px/f en 1080p) et, sur le mur de créas, les travellings par à-coups.
+- Flou de mouvement : présent sur les sorties de carte et le travelling du mur ; absent sur les entrées lentes.
+
+## Reconstruire ces composants (React/Remotion)
+
+Valeurs en px pour une composition 1920x1080, 30 fps.
+
+```tsx
+const EXPO_OUT = Easing.bezier(0.16, 1, 0.3, 1);
+const EXPO_IN = Easing.bezier(0.7, 0, 0.84, 0);
+const BRAND = 'radial-gradient(circle at 50% 55%, #F4793E 0%, #EA468D 38%, #996EE4 68%, #7B9DF6 88%, #fff0 100%)';
+
+// 1. Liste à focus
+type FocusListProps = { items: string[]; activeAt: number[] }; // frame de début de chaque item
+const list = { left: 218, lineHeight: 182, fontSize: 178, fontWeight: 600, letterSpacing: '-0.03em' };
+const dot = { size: 60, left: 238, background: BRAND, filter: 'blur(1px)' };
+// point : 16 f ; retrait de l'item actif : +122 px ; couleurs #C9C8CA <-> #000 en 3 f à mi-course
+const dotY = (i: number, t0: number) => interpolate(frame, [t0, t0 + 16], [i - 1, i].map((n) => n * 182), { easing: Easing.bezier(0.6, 0, 0.2, 1), ...clamp });
+const indent = interpolate(frame, [t0 + 4, t0 + 9, t0 + 45], [0, 85, 122], clamp);
+const listDrift = frame * 1.4; // px vers le bas
+
+// 2. Carte à halo
+type HaloCardProps = { enterAt: number; exitAt: number; children: React.ReactNode };
+const halo = { width: 878, height: 947, left: 979, borderRadius: 103, background: BRAND, maskImage: 'linear-gradient(#0000 0%, #000 35%)' };
+const card = { width: 675, margin: '0 auto 69px', borderRadius: 38, background: '#fff', padding: 47, boxShadow: '0 0 60px 30px #fff' }; // lueur blanche, pas d'ombre
+const y = interpolate(frame, [enterAt, enterAt + 14], [1100, 0], { easing: EXPO_OUT, ...clamp })
+        - Math.max(0, frame - enterAt - 14) * 2.5                       // dérive permanente
+        - interpolate(frame, [exitAt - 9, exitAt], [0, 1200], { easing: EXPO_IN, ...clamp });
+const sat = interpolate(frame, [enterAt + 10, enterAt + 18], [0.2, 1], clamp); // filter: saturate()
+
+// 3. Toggle
+type ToggleProps = { onAt: number; scale?: number };
+const track = { width: 705, height: 336, borderRadius: 168 };
+const knob = { size: 246, inset: 52 };                                   // course = 705 - 246 - 104 = 355
+const p = interpolate(frame, [onAt, onAt + 15], [0, 1], { easing: Easing.bezier(0.6, 0, 0.4, 1), ...clamp });
+const bg = interpolateColors(frame, [onAt + 11, onAt + 14], ['#B9B7BA', '#A2F59C']);
+const shrink = interpolate(frame, [onAt + 8, onAt + 20], [1, 0.34], { easing: Easing.bezier(0.65, 0, 0.35, 1), ...clamp });
+
+// 4. Roue de tâches
+const step = 169; // px ; durée d'un cran 10 f, tenues 13, 12, 9, 8, 7, 6, 4, 5 f
+const s = interpolate(frame, [t, t + 10], [0, step], { easing: Easing.bezier(0.7, 0, 0.3, 1), ...clamp });
+const tone = (d: number) => (d === 0 ? '#000' : Math.abs(d) === 1 ? '#646464' : '#CBCBCB'); // d = distance à la ligne active
+
+// 5. Pastille
+const chip = { height: 58, padding: '0 26px', borderRadius: 29, background: '#CCC7D0', color: '#fff', fontSize: 26, fontWeight: 500 };
+```
+
+### Règles de design UI pour la vidéo
+1. **Un seul composant par écran, à 30–50 % du cadre** : toggle à 37 % de la largeur, champ à 49 % de la hauteur. Agrandir 10 à 15 fois par rapport à l'écran réel.
+2. **Zéro bordure, zéro ombre portée** : la séparation carte/fond se fait par un halo dégradé de 70 à 100 px qui dépasse derrière la carte.
+3. **Trois niveaux de gris de texte, pas plus** : `#000`, `#646464`, `#C9C8CA`. L'état actif se lit à 5 m : noir + point de 60 px + retrait de 122 px.
+4. **Réduire chaque interface tierce à 3 signes reconnaissables** (compteur de followers, bouton bleu, logo) et supprimer tout le chrome.
+5. **Rien ne s'arrête** : après l'expo-out (10 à 14 f), garder 2 à 3 px/f de dérive, et faire dériver deux colonnes en sens opposés.
+6. **Entrée expo-out, sortie expo-in, jamais de fondu** : opacité à 1 du début à la fin, sauf le stagger des items (4 f).
+7. **Le changement d'état se fait au milieu du mouvement** : couleur du toggle au passage du milieu, bascule noir/gris à mi-course du point.
+8. **Le texte d'interface est 5 fois plus petit que le texte de marque** (20–30 px contre 120–190 px) : il sert de texture, pas de lecture.
+
 ## Voir aussi
 [[Easing]] · [[Timing et durées]] · [[Chorégraphie et stagger]] · [[Transitions]] · [[Remotion]] · [[Synthèse des références]]
