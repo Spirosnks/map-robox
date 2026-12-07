@@ -24,6 +24,14 @@ npx create-video@latest --yes --blank --no-tailwind explainer && cd explainer
 npx remotion add @remotion/media @remotion/transitions @remotion/google-fonts @remotion/effects mediabunny
 npx remotion studio
 ```
+Testé : `create-video` avec `--yes --blank --no-tailwind` s'exécute **sans aucune question** (Remotion 4.0.548, React 19, entrée `src/index.ts`, `remotion.config.ts` avec `Config.setVideoImageFormat("jpeg")`) ; `npx remotion add …` installe les paquets à la même version exacte. Sans ces drapeaux, `create-video` pose des questions (choix du template, Tailwind… — comportement non testé ici) → en CI/agent, soit garder les drapeaux, soit installer à la main (testé) :
+```bash
+mkdir explainer && cd explainer && npm init -y
+npm i remotion @remotion/cli @remotion/media @remotion/transitions @remotion/fonts react react-dom
+# src/index.ts : registerRoot(Root) ; src/Root.tsx : les <Composition> ; puis
+npx remotion render src/index.ts Explainer out/explainer.mp4
+```
+(Sans `remotion.config.ts`, passer le point d'entrée `src/index.ts` à la CLI. Machine sans Chrome téléchargeable : ajouter `--browser-executable=/chemin/vers/chrome-headless-shell`.)
 ### 2. Assets
 `public/voiceover.mp3`, `public/music.mp3`, logos/captures. Voix off d'abord : le montage suit la voix.
 ### 3. Scène réutilisable éditable
@@ -56,6 +64,14 @@ export const Scene = Interactive.create({
     subtitle: {type: 'string', default: '', description: 'Subtitle'}},
 });
 ```
+`@remotion/google-fonts` télécharge la police depuis `fonts.gstatic.com` **au rendu** : hors ligne ou derrière un proxy filtrant, le rendu échoue après 30 s (`Timeout … delayRender() "Fetching Inter font"`). Variante locale (testée) : copier les fichiers dans `public/` puis
+```tsx
+import {loadFont} from '@remotion/fonts';
+import {staticFile} from 'remotion';
+const fontFamily = 'Inter';
+loadFont({family: fontFamily, url: staticFile('Inter-Medium.otf'), weight: '500'});
+loadFont({family: fontFamily, url: staticFile('Inter-ExtraBold.otf'), weight: '800'});
+```
 ### 4. Montage
 ```tsx
 // src/Explainer.tsx
@@ -73,13 +89,16 @@ const Music = () => {
     [0, fps, durationInFrames - fps, durationInFrames], [0, 0.25, 0.25, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})} />;
 };
 
+// flexDirection + textAlign indispensables : sans eux titre et sous-titre se placent côte à côte, alignés à gauche
+const sceneStyle = {backgroundColor: '#0b0b0f', flexDirection: 'column', justifyContent: 'center',
+  alignItems: 'center', textAlign: 'center', padding: 100} as const;
+
 export const Explainer = () => {
-  const {fps} = useVideoConfig();
   return (
     <>
       <TransitionSeries name="Scenes">
         <TransitionSeries.Sequence name="Hook" durationInFrames={105}>
-          <Scene title="Vos vidéos prennent des jours ?" subtitle="" style={{backgroundColor: '#0b0b0f', justifyContent: 'center', alignItems: 'center'}} />
+          <Scene title="Vos vidéos prennent des jours ?" subtitle="" style={sceneStyle} />
         </TransitionSeries.Sequence>
         <TransitionSeries.Transition presentation={fade()} timing={linearTiming({durationInFrames: 15})} />
         {/* Problème 195 · Solution 285 · Preuve 225 · CTA 150 (+15 par transition déjà inclus) */}
@@ -92,6 +111,7 @@ export const Explainer = () => {
   );
 };
 ```
+Le SFX distant demande un accès réseau à `remotion.media` au rendu ; pour un rendu reproductible, le télécharger dans `public/` et utiliser `staticFile('whoosh.wav')` (variante testée).
 Durées des `TransitionSeries.Sequence` (frames) : 105 + 195 + 285 + 225 + 150 = 960 → 960 − 60 = **900**.
 ### 5. Enregistrement
 ```tsx
@@ -106,11 +126,14 @@ Variante voix off variable : `calculateMetadata` + `getAudioDuration(staticFile(
 ```bash
 npx remotion render Explainer out/explainer.mp4 --crf=16
 ```
+Brouillon rapide : `--scale=0.25` (480×270, ~30 s de rendu pour les 900 frames sur 4 cœurs) ou `--frames=0-120` ; image de contrôle : `npx remotion still Explainer out/f400.png --frame=400`. Sortie par défaut : H.264 `yuvj420p` + AAC.
 
 ## Pièges à éviter
 - Oublier les 60 frames de chevauchement → vidéo de 28 s ou fin noire.
 - Musique au même niveau que la voix : garder ~0,2–0,3 sous la voix (complément).
 - Polices chargées dans le parent seulement → la scène connectée ouverte seule s'affiche en police par défaut.
+- `Interactive.create({layout: 'absolute-fill'})` ne centre ni n'empile rien tout seul : le `style` passé à `<Scene>` doit porter `flexDirection: 'column'`, `textAlign: 'center'` et un `padding` (constaté au rendu : sinon « Titre » et « sous-titre » sur la même ligne, titre long collé au bord gauche).
+- Variable inutilisée (`const {fps} = useVideoConfig()` sans usage) → `tsc`/`npm run lint` échoue (`TS6133`) dans le template ; le rendu, lui, passe.
 - Rendre sans `--license-key` en contexte entreprise.
 
 ## Liens
@@ -120,3 +143,5 @@ npx remotion render Explainer out/explainer.mp4 --crf=16
 - Voix off d'abord, montage ensuite ; somme des scènes = durée + transitions.
 - Une scène `Interactive.create` réutilisée 5 fois = cohérence + édition Studio.
 - `fade` 15 frames par défaut, `slide` pour les changements de sujet, overlay light leak pour un moment fort.
+
+> ⚠️ Testé le 2026-12-07 : Remotion 4.0.548 (`create-video@latest`), React 19.3.1, Node 22, `chrome-headless-shell` fourni via `--browser-executable` — scaffold + `remotion add` OK sans interaction ; projet complet (5 scènes 105+195+285+225+150, 4 transitions de 15) rendu en MP4 : **900 frames, 30,0 s** ; piste audio AAC présente (voix + musique + SFX locaux, mix non écouté) ; `remotion studio` démarre (HTTP 200). Corrigé : mise en page de la scène (`flexDirection`/`textAlign`/`padding`), variable `fps` inutilisée, ajout de l'installation manuelle et de la variante police locale. **Non testé** : chargement réel de `@remotion/google-fonts` et du SFX `remotion.media` (hôtes non joignables ici — remplacés par des fichiers locaux), `getAudioDuration`/`calculateMetadata`, `remotion whisper transcribe`, light leak (voir [[Remotion - Transitions et overlays]]), édition dans le Studio.

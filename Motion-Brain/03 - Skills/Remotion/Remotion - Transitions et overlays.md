@@ -71,7 +71,7 @@ Présentation custom : composant recevant `presentationDirection` (`'entering' |
 ## Pièges à éviter
 - Oublier de soustraire les transitions dans `durationInFrames` de la composition → fin vide/noire.
 - Transition plus longue qu'une des scènes adjacentes → erreur.
-- Effets WebGL (light leak, présentations shader) sans `Config.setChromiumOpenGlRenderer('angle')` / `--gl=angle` → rendu noir ou erreur (en v5 WebGL/WebGPU activés par défaut).
+- Effets WebGL (light leak, présentations shader) sans `Config.setChromiumOpenGlRenderer('angle')` / `--gl=angle` → rendu noir ou erreur (en v5 WebGL/WebGPU activés par défaut). Testé sur une machine **sans GPU** (`chrome-headless-shell`) : sans option, le light leak est simplement absent, sans erreur ; avec `--gl=angle`, `swangle` ou `swiftshader`, il se réduit à des images entièrement blanches. Toujours contrôler une image au milieu de l'overlay (`npx remotion still … --frame=N`) et rendre ces effets sur une machine avec GPU.
 - Styles `enterStyle/exitStyle` + `motionBlur` → exception.
 
 ## Liens
@@ -81,3 +81,5 @@ Présentation custom : composant recevant `presentationDirection` (`'entering' |
 - Transition = chevauchement (durée totale diminue) ; Overlay = par-dessus le cut (durée inchangée).
 - Durées typiques : 15–20 frames linéaire, 25–30 frames en spring `damping: 200` à 30 fps.
 - Light leak en overlay de 20–30 frames + `hueShift` pour coller à la charte : l'habillage « premium » le moins cher.
+
+> ⚠️ Testé le 2026-12-07 : Remotion 4.0.548 (`@remotion/transitions`, `@remotion/effects`), React 19.3.1, Node 22 — l'exemple `TransitionSeries` (fade 15 + overlay 30) se rend en **165 frames** comme calculé ; le découpage 5 scènes / 4 transitions de [[Remotion - Explainer 30s de A à Z]] donne 900 frames ; `fade()`, `slide()`, `linearTiming`, `springTiming` (23 frames par défaut avec `damping: 200`, 25 si `durationInFrames: 25`) et `motionBlur={{shutterAngle: 180, samples: 16}}` rendus et vérifiés à l'image. **Non validé** : le light leak compile et ne plante pas, mais son rendu est faux ici (pas de GPU : absent ou blanc selon `--gl`) ; non testés : présentations shader (`crossZoom`, `filmBurn`…), `wipe`/`flip`/`cube`, présentation custom.

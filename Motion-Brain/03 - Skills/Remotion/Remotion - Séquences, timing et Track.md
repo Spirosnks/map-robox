@@ -35,7 +35,7 @@ Autres props de `<Sequence>` : `freeze` (fige les enfants à une frame), `width`
 | Plans consécutifs qui restent collés quand une durée change | `<TransitionSeries>` (ou `<Series>`), durée sur chaque `.Sequence` |
 | Plusieurs calques qui bougent/coupent/accélèrent ensemble | Un composant temporisé (`Interactive.create`) ou un `<Sequence>` commun |
 
-- `<Track>` (4.0.534) : regroupe des clips sur **une ligne** du Studio, ne crée pas d'élément DOM, **lève une erreur si deux items se chevauchent**. `hidden` masque au rendu, `showInTimeline={false}` masque du Studio. `<Series>` et `<TransitionSeries>` héritent de Track.
+- `<Track>` (4.0.534) : regroupe des clips sur **une ligne** du Studio, ne crée pas d'élément DOM, et la doc annonce une **erreur si deux items se chevauchent** — ⚠️ non reproduit au rendu CLI en 4.0.548 : deux clips qui se chevauchent sur un même `<Track>` sont rendus superposés, sans erreur ni avertissement. Ne pas compter sur ce garde-fou, vérifier soi-même. `hidden` masque au rendu, `showInTimeline={false}` masque du Studio. `<Series>` et `<TransitionSeries>` héritent de Track.
 - `<Series>` : `Series.Sequence durationInFrames` obligatoire (seul le dernier peut être `Infinity`), `offset` positif = trou, négatif = chevauchement (décale aussi les suivants). Depuis 4.0.443, `<Series>` est un `<Sequence>` (layout défaut `"none"`).
 - Ne pas envelopper **un seul** enfant qui accepte déjà les timing props dans un `<Sequence>` juste pour le nommer. Garder `<Sequence>` pour du timing partagé, des dimensions, ou un composant qui n'accepte pas les props.
 - Premount : défaut Studio = 2 s (4.0.535), défaut Player = 0 s en v4 et 2 s en v5.
@@ -73,7 +73,7 @@ Fallback historique (versions plus anciennes, toujours valide) :
 ```
 
 ## Pièges à éviter
-- Chevauchement sur un même `<Track>` → erreur. Deux éléments visibles en même temps = deux tracks.
+- Chevauchement sur un même `<Track>` → erreur d'après la doc (au rendu CLI 4.0.548 : superposition silencieuse). Deux éléments visibles en même temps = deux tracks.
 - Déplacer du contenu sous une nouvelle frontière de timing change la frame renvoyée par `useCurrentFrame()` : vérifier les offsets locaux après un refactor.
 - Sons : vérifier la durée **naturelle** des fichiers ; ne pas raccourcir une queue de son pour la faire tenir sur un track, utiliser un autre track.
 - Overlay qui doit survivre à plusieurs coupes (sticker) : le placer dans la scène englobante, pas dans le premier plan (sinon démonté à la fin du plan).
@@ -86,3 +86,5 @@ Fallback historique (versions plus anciennes, toujours valide) :
 - Pense « timeline de NLE » : `from` / `trimBefore` / `durationInFrames` / `playbackRate` / `loop`, posés directement sur l'élément.
 - Track = clips indépendants sans chevauchement ; TransitionSeries = plans collés ; Sequence = groupe synchronisé.
 - Formule à connaître : `trimBefore + (frame - from) * playbackRate`.
+
+> ✅ Testé le 2026-12-07 : Remotion 4.0.548, React 19.3.1, Node 22 — extrait `<Track>` + composant `Interactive.create` avec `from`/`durationInFrames`, `<Audio>` de `@remotion/media` avec `from`/`trimBefore`/`durationInFrames` : compile et se rend (210 frames, audio présent) ; fallback `<Sequence from durationInFrames layout="none">` OK. Corrigé : l'erreur de chevauchement sur un `<Track>` n'apparaît pas au rendu CLI. Non testé : `playbackRate`, `loop`, `freeze`, `<Series>` avec `offset`, `<Video>` avec `trimBefore`, affichage dans le Studio.
