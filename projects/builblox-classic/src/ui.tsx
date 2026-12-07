@@ -2,7 +2,7 @@ import React from 'react';
 import {Img, staticFile} from 'remotion';
 import {C, EXPO, Ico, SANS, ci} from './lib';
 
-export const SHADOW = '0 40px 90px -34px rgba(12,14,24,0.30), 0 2px 8px rgba(12,14,24,0.05)';
+export const SHADOW = '0 50px 100px -40px rgba(20,30,70,0.30), 0 4px 14px rgba(20,30,70,0.06)';
 
 export const MODELS = [
   {name: 'Builblox AI', by: 'Builblox', logo: 'builblox-cube.png'},
@@ -11,42 +11,42 @@ export const MODELS = [
   {name: 'Gemini', by: 'Google', logo: 'logos/gemini.svg'},
 ];
 
-/* Prompt box, light: text + caret, model chip, Generate button. `state`: 0 idle, 1 generating. */
+/* Prompt box: one line of text, model chip and a large Generate button. `busy` 0..1 = generation progress. */
 export const PromptBox: React.FC<{text: string; placeholder?: string; width?: number; caret?: boolean; press?: number; scale?: number; busy?: number; f?: number}> = ({
-  text, placeholder = 'Describe your game…', width = 1040, caret = true, press = 0, scale = 1, busy = 0, f = 0,
+  text, placeholder = 'Describe your game…', width = 1240, caret = true, press = 0, scale: k = 1, busy = 0, f = 0,
 }) => (
   <div
     style={{
-      width, borderRadius: 34 * scale, background: C.white, border: `${busy > 0 ? 2.5 : 1.5}px solid ${busy > 0 ? C.blue : C.line}`, boxShadow: busy > 0 ? `0 0 0 ${8 * scale}px rgba(51,92,255,0.10), ${SHADOW}` : SHADOW,
-      padding: `${30 * scale}px ${34 * scale}px ${24 * scale}px`, fontFamily: SANS, boxSizing: 'border-box', position: 'relative', overflow: 'hidden',
+      width, borderRadius: 40 * k, background: C.white, border: `${2 * k + (busy > 0 ? 1 : 0)}px solid ${busy > 0 ? C.blue : C.line}`,
+      boxShadow: busy > 0 ? `0 0 0 ${10 * k}px rgba(51,95,255,0.12), ${SHADOW}` : SHADOW,
+      padding: `${40 * k}px ${44 * k}px ${32 * k}px`, fontFamily: SANS, boxSizing: 'border-box', position: 'relative', overflow: 'hidden',
     }}
   >
-    <div style={{fontSize: 40 * scale, fontWeight: 500, letterSpacing: '-0.025em', color: text ? C.ink : C.soft, minHeight: 60 * scale, display: 'flex', alignItems: 'center', whiteSpace: 'pre'}}>
+    <div style={{fontSize: 52 * k, fontWeight: 400, letterSpacing: '-0.03em', color: text ? C.ink : C.soft, height: 72 * k, display: 'flex', alignItems: 'center', whiteSpace: 'pre'}}>
+      {caret && !text ? <span style={{display: 'inline-block', width: 4 * k, height: 56 * k, background: C.blue, marginRight: 6 * k, borderRadius: 2, opacity: Math.floor(f / 8) % 2 ? 1 : 0.15}} /> : null}
       {text || placeholder}
-      {caret ? <span style={{display: 'inline-block', width: 3 * scale, height: 46 * scale, background: C.blue, marginLeft: text ? 3 : -260 * scale, borderRadius: 2, opacity: Math.floor(f / 8) % 2 || text ? 1 : 0.2}} /> : null}
+      {caret && text ? <span style={{display: 'inline-block', width: 4 * k, height: 56 * k, background: C.blue, marginLeft: 4 * k, borderRadius: 2}} /> : null}
     </div>
-    <div style={{display: 'flex', alignItems: 'center', gap: 14 * scale, marginTop: 30 * scale}}>
-      <div style={{width: 54 * scale, height: 54 * scale, borderRadius: '50%', border: `1.5px solid ${C.line}`, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
-        <Ico name="plus" size={26 * scale} color={C.grey} />
-      </div>
-      <div style={{height: 54 * scale, padding: `0 ${18 * scale}px 0 ${8 * scale}px`, borderRadius: 999, border: `1.5px solid ${C.line}`, display: 'flex', alignItems: 'center', gap: 10 * scale, fontSize: 22 * scale, fontWeight: 600, color: C.ink}}>
-        <Img src={staticFile('builblox-cube.png')} style={{height: 38 * scale, borderRadius: 10 * scale}} />
+    <div style={{display: 'flex', alignItems: 'center', marginTop: 44 * k}}>
+      <div style={{height: 64 * k, padding: `0 ${22 * k}px 0 ${10 * k}px`, borderRadius: 20 * k, background: C.wash, display: 'flex', alignItems: 'center', gap: 12 * k, fontSize: 26 * k, fontWeight: 500, color: C.ink, letterSpacing: '-0.02em'}}>
+        <Img src={staticFile('builblox-cube.png')} style={{height: 44 * k, borderRadius: 12 * k}} />
         Builblox AI
-        <Ico name="chevron" size={20 * scale} color={C.soft} />
+        <Ico name="chevron" size={22 * k} color={C.grey} />
       </div>
       <div style={{flex: 1}} />
       <div
         style={{
-          height: 62 * scale, padding: `0 ${28 * scale}px 0 ${22 * scale}px`, borderRadius: 999, background: text ? C.blue : '#D5D7DD', color: '#fff',
-          display: 'flex', alignItems: 'center', gap: 10 * scale, fontSize: 26 * scale, fontWeight: 600, transform: `scale(${1 - press * 0.1})`,
-          boxShadow: text ? `0 ${10 * scale}px ${24 * scale}px -${8 * scale}px rgba(51,92,255,0.6)` : undefined,
+          height: 84 * k, padding: `0 ${40 * k}px 0 ${32 * k}px`, borderRadius: 26 * k, color: '#fff',
+          background: text ? 'linear-gradient(180deg,#4F78FF,#2B55F5)' : '#D5D7DD',
+          display: 'flex', alignItems: 'center', gap: 12 * k, fontSize: 32 * k, fontWeight: 600, letterSpacing: '-0.02em', transform: `scale(${1 - press * 0.12})`,
+          boxShadow: text ? `0 ${14 * k}px ${30 * k}px -${10 * k}px rgba(51,95,255,0.65), inset 0 1px 0 rgba(255,255,255,0.35)` : undefined,
         }}
       >
-        <span style={{display: 'flex', transform: `rotate(${busy > 0 ? f * 9 : 0}deg)`}}><Ico name="spark" size={26 * scale} color="#fff" /></span>
+        <span style={{display: 'flex', transform: `rotate(${busy > 0 ? f * 10 : 0}deg)`}}><Ico name="spark" size={32 * k} color="#fff" /></span>
         {busy > 0 ? 'Generating' : 'Generate'}
       </div>
     </div>
-    {busy > 0 ? <div style={{position: 'absolute', left: 0, bottom: 0, height: 6 * scale, width: `${busy * 100}%`, background: C.blue}} /> : null}
+    {busy > 0 ? <div style={{position: 'absolute', left: 0, bottom: 0, height: 8 * k, width: `${busy * 100}%`, background: C.blue}} /> : null}
   </div>
 );
 
@@ -119,7 +119,7 @@ export const App: React.FC<{p: number}> = ({p}) => (
           })}
         </div>
       </div>
-      <PromptBox text="" placeholder="Ask for a change…" width={396} caret={false} scale={0.42} />
+      <PromptBox text="" placeholder="Ask for a change…" width={396} caret={false} scale={0.32} />
     </div>
     <Viewport p={p} />
   </div>
@@ -139,14 +139,14 @@ export const TallApp: React.FC<{w: number; h: number; p: number; k?: number}> = 
       <Bubble me p={1} size={15 * k}>Create a GTA 6 game in Roblox</Bubble>
       <Bubble p={1} size={15 * k}>Your city is ready to play.</Bubble>
       <div style={{flex: 1}} />
-      <PromptBox text="" placeholder="Ask for a change…" width={w - 28 * k} caret={false} scale={0.3 * k} />
+      <PromptBox text="" placeholder="Ask for a change…" width={w - 28 * k} caret={false} scale={0.24 * k} />
     </div>
   </div>
 );
 
-export const Window: React.FC<{w: number; h: number; children: React.ReactNode; right?: React.ReactNode}> = ({w, h, children, right}) => (
+export const Window: React.FC<{w: number; h: number; children: React.ReactNode; right?: React.ReactNode; bar?: number}> = ({w, h, children, right, bar = 46}) => (
   <div style={{width: w, height: h, borderRadius: 22, background: C.white, border: `1.5px solid ${C.line}`, boxShadow: SHADOW, overflow: 'hidden', display: 'flex', flexDirection: 'column', fontFamily: SANS}}>
-    <div style={{height: 46, flexShrink: 0, borderBottom: `1.5px solid ${C.line}`, display: 'flex', alignItems: 'center', padding: '0 18px', gap: 8, position: 'relative'}}>
+    <div style={{height: bar, flexShrink: 0, borderBottom: `1.5px solid ${C.line}`, display: 'flex', alignItems: 'center', padding: '0 18px', gap: 8, position: 'relative'}}>
       {[0, 1, 2].map((i) => (
         <span key={i} style={{width: 12, height: 12, borderRadius: '50%', background: '#DADCE2'}} />
       ))}
