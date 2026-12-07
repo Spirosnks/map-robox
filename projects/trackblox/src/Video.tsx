@@ -82,23 +82,30 @@ const SOFT = '0 0 34px rgba(255,255,255,0.4)';
 const Intro: React.FC<{f: number}> = ({f}) => {
   const b = T.except - 6;
   if (f > b + 8) return null;
+  const open = ci(f, [T.gives - 8, T.gives + 4], [0, 1], INOUT);
   const start = T.every - (ROLL.length - 1) * 4;
   const raw = Math.max(0, Math.min(ROLL.length - 1, (f - start) / 4));
   const pos = Math.floor(raw) + EXPO(raw - Math.floor(raw));
   const land = ci(f, [T.every, T.every + 3, T.every + 14], [0, 1, 0]);
   const lit = f >= T.every ? (f - T.every < FL.length ? FL[f - T.every] : 0.9 + 0.08 * Math.sin(f / 4)) : 0.55;
-  const pop = spring(f, 3, 14);
+  const pop = spring(f, 2, 13);
   const out = ci(f, [b, b + 7], [0, 1], IN);
+  const k = (1.55 - 0.55 * open) * (1 + f * 0.0012 + land * 0.04);
   return (
-    <MBlur y={out * (1 - out) * 80} style={{position: 'absolute', inset: 0, opacity: 1 - ci(out, [0.5, 1], [0, 1]), transform: `scale(${1 + f * 0.0012 + land * 0.04}, ${(1 + f * 0.0012 + land * 0.04) * (1 - out * 0.92)})`, transformOrigin: '50% 470px'}}>
-      <div style={{...center, top: 398, alignItems: 'center', gap: 30}}>
-        <div style={{transform: `scale(${pop}) rotate(${(1 - Math.min(1, pop)) * -220 + f * 0.6}deg)`, filter: 'drop-shadow(0 0 22px rgba(255,255,255,0.45))'}}>
+    <MBlur x={open * (1 - open) * 70} y={out * (1 - out) * 80} style={{position: 'absolute', inset: 0, opacity: 1 - ci(out, [0.5, 1], [0, 1]), transform: `scale(${k}, ${k * (1 - out * 0.92)})`, transformOrigin: '50% 470px'}}>
+      <div style={{...center, top: 398, alignItems: 'center'}}>
+        <div style={{transform: `scale(${pop}) rotate(${(1 - Math.min(1, pop)) * -220 + f * 0.6}deg)`, filter: 'drop-shadow(0 0 22px rgba(255,255,255,0.45))', marginRight: 30}}>
           <RobloxMark size={92} color="#fff" />
         </div>
-        <div style={{textShadow: SOFT}}>
-          <Line text="Roblox gives you" f={f - (T.roblox - 3)} size={108} stagger={5} regular={500} />
+        <div style={{textShadow: SOFT, transform: `scale(${0.7 + 0.3 * ci(f, [3, 11], [0, 1], EXPO)})`, opacity: ci(f, [3, 7], [0, 1]), filter: f < 10 ? `blur(${ci(f, [3, 10], [14, 0])}px)` : undefined}}>
+          <Line text="Roblox" f={99} size={108} regular={500} />
         </div>
-        <div style={{position: 'relative', width: 590, height: 144}}>
+        <div style={{width: open * 478, height: 144, position: 'relative'}}>
+          <div style={{position: 'absolute', left: 30, top: 11, width: 460, textShadow: SOFT}}>
+            <Line text="gives you" f={f - (T.gives - 4)} size={108} stagger={4} regular={500} align="flex-start" />
+          </div>
+        </div>
+        <div style={{position: 'relative', width: open * 590, height: 144, marginLeft: open * 30}}>
           {ROLL.map((w, i) => {
             const d = i - pos;
             if (f < start - 3 || Math.abs(d) > 1.6) return null;
@@ -280,11 +287,10 @@ const Catalogue: React.FC<{f: number}> = ({f}) => {
   const e = ci(f, [b - 2, b + 10], [0, 1], IN);
   const scroll = (f - a) * 6 + inP * 500;
   const ROW = 196;
-  const cnt = ci(f, [T.over, T.over + 46], [0, 1], EXPO);
-  const n = Math.round(400000 * cnt);
-  const lit = ci(f, [T.over + 40, T.over + 46], [0, 1]);
-  const k = f - (T.over + 40);
-  const glow = k < 0 ? 0.25 : k < FL.length ? FL[k] : 0.85 + 0.08 * Math.sin(f / 5);
+  const LAST = T.over + 14 + 5 * 5; // the last digit settles
+  const lit = ci(f, [LAST, LAST + 5], [0, 1]);
+  const k = f - LAST;
+  const glow = k < 0 ? 0.2 : k < FL.length ? FL[k] : 0.85 + 0.08 * Math.sin(f / 5);
   return (
     <AbsoluteFill style={{opacity: 1 - ci(e, [0.6, 1], [0, 1])}}>
       <AbsoluteFill style={{perspective: 1500, opacity: 0.25 + inP * 0.5}}>
@@ -296,11 +302,30 @@ const Catalogue: React.FC<{f: number}> = ({f}) => {
       </AbsoluteFill>
       <AbsoluteFill style={{background: 'radial-gradient(ellipse at center, rgba(5,6,8,0.9) 0%, rgba(5,6,8,0.6) 45%, rgba(5,6,8,0.9) 100%)'}} />
       <Fly f={f} a={T.over - 2} b={b - 1} from={[0, 800]} to={[0, -1000]} din={10} dout={6}>
-        <div style={{...center, top: 214, transform: `scale(${1 + 0.05 * Math.sin(lit * Math.PI) + (f - a) * 0.0004})`}}>
-          <div style={{fontFamily: SANS, fontSize: 290, fontWeight: 600, letterSpacing: '-0.06em', lineHeight: 1.1, color: lit > 0.5 ? C.sky : C.ink, textShadow: GLOW(glow * 1.3), fontVariantNumeric: 'tabular-nums', whiteSpace: 'pre'}}>
-            {n.toLocaleString('en-US')}
-            <span style={{opacity: lit, display: 'inline-block', transform: `scale(${spring(f, T.over + 40, 12)})`}}>+</span>
-          </div>
+        <div style={{...center, top: 196, alignItems: 'flex-end', gap: 14, transform: `scale(${1 + 0.06 * Math.sin(lit * Math.PI) + (f - a) * 0.0004})`}}>
+          {'400,000'.split('').map((ch, n) => {
+            if (ch === ',') return <div key={n} style={{fontFamily: SANS, fontSize: 200, fontWeight: 600, color: lit > 0.5 ? C.sky : C.grey, lineHeight: 0.6, margin: '0 -6px', textShadow: GLOW(glow)}}>,</div>;
+            const di = n > 3 ? n - 1 : n;
+            const settle = T.over + 14 + di * 5;
+            const t = ci(f, [T.over - 2, settle], [0, 1], EXPO);
+            const val = Number(ch) + (1 - t) * (14 + di * 6);
+            const d0 = Math.floor(val) % 10;
+            const fr = val - Math.floor(val);
+            const hit = ci(f, [settle, settle + 2, settle + 9], [0, 1, 0]);
+            const H = 236;
+            const cell = (d: number, y: number) => <div style={{position: 'absolute', left: 0, right: 0, top: y, height: H, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>{d}</div>;
+            return (
+              <div key={n} style={{position: 'relative', width: 172, height: H, borderRadius: 26, overflow: 'hidden', background: 'linear-gradient(180deg, #171B27 0%, #0E1119 49.6%, #06070B 50.4%, #0B0D14 100%)', boxShadow: `inset 0 0 0 2px rgba(124,157,255,${0.3 + 0.7 * Math.max(hit, lit * glow)}), 0 0 ${50 * Math.max(hit, lit * glow)}px rgba(51,95,255,0.9), 0 30px 50px -20px #000`, transform: `translateY(${-hit * 14}px) scale(${1 + hit * 0.07})`, fontFamily: SANS, fontSize: 212, fontWeight: 600, letterSpacing: '-0.04em', color: f >= settle ? (lit > 0.5 ? C.sky : C.ink) : C.grey, fontVariantNumeric: 'tabular-nums', textShadow: f >= settle ? GLOW(0.4 + glow * lit) : undefined}}>
+                <div style={{position: 'absolute', inset: 0, filter: t < 0.93 ? `blur(${(1 - t) * 9}px)` : undefined, transform: 'scaleY(1.02)'}}>
+                  {cell(d0, fr * H)}
+                  {cell((d0 + 1) % 10, (fr - 1) * H)}
+                </div>
+                <div style={{position: 'absolute', left: 0, right: 0, top: H / 2 - 2, height: 4, background: '#020305', boxShadow: '0 1px 0 rgba(255,255,255,0.08)'}} />
+                <div style={{position: 'absolute', left: 0, right: 0, top: 0, height: H / 2, background: 'linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0))'}} />
+              </div>
+            );
+          })}
+          <div style={{fontFamily: SANS, fontSize: 210, fontWeight: 600, color: C.sky, lineHeight: 1.05, textShadow: GLOW(glow), opacity: lit, transform: `scale(${spring(f, LAST, 12)})`, marginLeft: 4}}>+</div>
         </div>
         <div style={{...center, top: 566}}>
           <Line text="Roblox games," f={f - (T.games - 14)} size={110} />
@@ -396,7 +421,7 @@ const GAME_KEYS: Key[] = [
   [T.when - 6, 10, 924, 2540, 1.4],
   [T.rivals - 6, 10, 924, 2850, 1.38],
   [T.copies - 6, 10, 760, 3200, 1.65],
-  [T.copies + 8, 44, 760, 3470, 1.65],
+  [T.copies + 6, 20, 760, 3400, 1.65],
   [T.found - 7, 12, 800, 330, 1.5],
   [T.hit - 5, 9, 502, 440, 2.6],
 ];
@@ -433,7 +458,7 @@ const Tour: React.FC<{f: number}> = ({f}) => {
   const [wx, wy] = shake(f, T.wow, 8, 6);
   const gridOut = ci(f, [SW, SW + 6], [0, 1], IN);
   const gameIn = ci(f, [SW + 1, SW + 11], [1, 0], EXPO);
-  const step = Math.max(0, Math.min(11, Math.floor((f - (T.copies + 5)) / 4)));
+  const step = Math.max(0, Math.min(11, Math.floor((f - (T.copies + 5)) / 2)));
   const flash = Math.max(ci(f, [fx, fx + 2, fx + 10], [0, 0.5, 0]), ci(f, [T.wow, T.wow + 2, T.wow + 12], [0, 0.35, 0]), ci(f, [copyClick, copyClick + 2, copyClick + 12], [0, 0.5, 0]));
   return (
     <AbsoluteFill style={{transform: `translate(${sx + wx}px, ${sy + wy}px)`}}>
@@ -527,47 +552,54 @@ const Tour: React.FC<{f: number}> = ({f}) => {
       </div>
       {/* Builblox AI builds the copy: original on the left, your version (real gameplay) on the right */}
       {f >= morph ? (() => {
-        const rev = T.ai + 32;
+        const rev = T.ai + 18;
         const build = ci(f, [morph + 6, rev], [0, 1]);
         const shown = f >= rev;
         const match = Math.round(100 * ci(f, [rev, T.identical], [0, 1], EXPO));
         const st = T.identical;
         const slam = ci(f, [st - 1, st + 5], [0, 1], EXPO);
-        const cardW = 800;
-        const card = (x: number, from: number, tag: string, sub: string, hot: boolean, body: React.ReactNode) => (
+        const seg = Math.floor((f - rev) / 31);
+        const cutFlash = shown ? ci((f - rev) % 31, [0, 1, 6], [0.7, 0.5, 0]) : 0;
+        const card = (x: number, top: number, w: number, bh: number, from: number, tag: string, sub: string, hot: boolean, body: React.ReactNode) => (
           <Fly f={f} a={morph + (hot ? 4 : 1)} b={b + 1} from={[from, 0]} to={[from, 0]} din={10} dout={6}>
-            <div style={{position: 'absolute', left: x, top: 140, width: cardW, borderRadius: 34, ...surf(hot ? 0.9 : 0.25), boxSizing: 'border-box', padding: 16, fontFamily: SANS, transform: `rotate(${hot ? 1.2 : -1.2}deg) translateY(${Math.sin(f / 13 + (hot ? 2 : 0)) * 5}px)`}}>
+            <div style={{position: 'absolute', left: x, top, width: w, borderRadius: 34, ...surf(hot ? 0.9 : 0.25), boxSizing: 'border-box', padding: 16, fontFamily: SANS, transform: `rotate(${hot ? 1.5 : -1.2}deg) translateY(${Math.sin(f / 13 + (hot ? 2 : 0)) * 5}px)`}}>
               {hot ? <Beam f={f} r={34} w={3} speed={9} /> : null}
-              <div style={{position: 'relative', width: cardW - 32, height: (cardW - 32) * 0.5625, borderRadius: 22, overflow: 'hidden', background: '#07090E'}}>{body}</div>
-              <div style={{display: 'flex', alignItems: 'center', gap: 16, padding: '16px 8px 6px'}}>
-                <div style={{height: 46, padding: '0 18px', borderRadius: 23, background: hot ? BLUE_BTN : C.wash, color: '#fff', fontSize: 22, fontWeight: 700, letterSpacing: '0.1em', display: 'flex', alignItems: 'center', boxShadow: hot ? '0 0 30px rgba(51,95,255,0.8)' : undefined}}>{tag}</div>
-                <div style={{fontSize: 30, fontWeight: 500, letterSpacing: '-0.03em', color: C.ink}}>{sub}</div>
+              <div style={{position: 'relative', width: w - 32, height: bh, borderRadius: 22, overflow: 'hidden', background: '#07090E'}}>{body}</div>
+              <div style={{display: 'flex', alignItems: 'center', gap: 14, padding: '16px 6px 6px', whiteSpace: 'nowrap'}}>
+                <div style={{height: 44, padding: '0 16px', borderRadius: 22, background: hot ? BLUE_BTN : C.wash, color: '#fff', fontSize: 20, fontWeight: 700, letterSpacing: '0.1em', display: 'flex', alignItems: 'center', boxShadow: hot ? '0 0 30px rgba(51,95,255,0.8)' : undefined}}>{tag}</div>
+                <div style={{fontSize: hot ? 24 : 30, fontWeight: 500, letterSpacing: '-0.03em', color: C.ink}}>{sub}</div>
               </div>
             </div>
           </Fly>
         );
         return (
           <>
-            {card(110, -1500, 'ORIGINAL', 'Snipe For Animals', false, <Img src={th('s01')} style={{width: '100%', height: '100%', objectFit: 'cover'}} />)}
-            {card(1010, 1500, 'YOUR VERSION', 'Built by Builblox AI', true, (
+            {card(130, 190, 820, 443, -1500, 'ORIGINAL', 'Snipe For Animals', false, <Img src={th('s01')} style={{width: '100%', height: '100%', objectFit: 'cover'}} />)}
+            {card(1290, 44, 436, 718, 1500, 'YOUR VERSION', 'by Builblox AI', true, (
               <>
-                {shown ? <Img src={staticFile(`thumbs/play/${String(Math.max(1, Math.min(186, f - rev + 62))).padStart(3, '0')}.jpg`)} style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${1.25 - 0.25 * ci(f, [rev, rev + 8], [0, 1], EXPO)})`}} /> : (
-                  <div style={{position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 22}}>
-                    <div style={{display: 'grid', gridTemplateColumns: 'repeat(12, 34px)', gap: 7}}>
+                {shown ? <Img src={staticFile(`thumbs/play2/${String(Math.max(1, Math.min(124, f - rev + 1))).padStart(3, '0')}.jpg`)} style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${1.2 - 0.2 * ci((f - rev) % 31, [0, 7], [0, 1], EXPO)})`}} /> : (
+                  <div style={{position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 26}}>
+                    <div style={{display: 'grid', gridTemplateColumns: 'repeat(6, 44px)', gap: 9}}>
                       {Array.from({length: 48}, (_, i) => {
                         const on = build * 48 > ((i * 29) % 48);
-                        return <div key={i} style={{width: 34, height: 34, borderRadius: 8, background: on ? BLUE_BTN : C.wash, boxShadow: on ? '0 0 16px rgba(51,95,255,0.9)' : undefined, transform: `scale(${on ? 1 : 0.7})`}} />;
+                        return <div key={i} style={{width: 44, height: 44, borderRadius: 10, background: on ? BLUE_BTN : C.wash, boxShadow: on ? '0 0 16px rgba(51,95,255,0.9)' : undefined, transform: `scale(${on ? 1 : 0.7})`}} />;
                       })}
                     </div>
-                    <div style={{fontSize: 34, fontWeight: 500, color: C.grey, letterSpacing: '-0.02em'}}>{`Building your version… ${Math.round(build * 100)} %`}</div>
+                    <div style={{fontSize: 30, fontWeight: 500, color: C.grey, letterSpacing: '-0.02em'}}>{`Building… ${Math.round(build * 100)} %`}</div>
                   </div>
                 )}
-                {shown ? <AbsoluteFill style={{background: `rgba(160,185,255,${ci(f, [rev, rev + 2, rev + 10], [0, 0.8, 0])})`}} /> : null}
+                {shown ? <AbsoluteFill style={{background: `rgba(160,185,255,${cutFlash})`}} /> : null}
+                {shown ? (
+                  <div style={{position: 'absolute', left: 14, top: 14, height: 40, padding: '0 14px', borderRadius: 20, background: 'rgba(5,8,16,0.8)', color: '#fff', fontSize: 19, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8}}>
+                    <span style={{width: 9, height: 9, borderRadius: '50%', background: C.green, opacity: 0.4 + 0.6 * Math.abs(Math.sin(f / 3))}} />
+                    {['Aim', 'Catch', 'Hatch', 'Farm'][Math.max(0, Math.min(3, seg))]} · tested
+                  </div>
+                ) : null}
               </>
             ))}
             {/* match meter between the two */}
             {shown ? (
-              <div style={{position: 'absolute', left: 960 - 92, top: 300, width: 184, height: 184, borderRadius: '50%', background: '#080A10', boxShadow: `0 0 0 2px #7C9DFF, 0 0 70px rgba(51,95,255,0.95)`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', fontFamily: SANS, transform: `scale(${spring(f, rev, 12) * (1 + 0.12 * Math.sin(slam * Math.PI))})`, zIndex: 5}}>
+              <div style={{position: 'absolute', left: 1120 - 92, top: 300, width: 184, height: 184, borderRadius: '50%', background: '#080A10', boxShadow: `0 0 0 2px #7C9DFF, 0 0 70px rgba(51,95,255,0.95)`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', fontFamily: SANS, transform: `scale(${spring(f, rev, 12) * (1 + 0.12 * Math.sin(slam * Math.PI))})`, zIndex: 5}}>
                 <svg width={184} height={184} viewBox="0 0 184 184" style={{position: 'absolute', inset: 0, transform: 'rotate(-90deg)'}}><circle cx={92} cy={92} r={82} fill="none" stroke={match >= 100 ? C.green : C.sky} strokeWidth={9} strokeLinecap="round" strokeDasharray={`${(match / 100) * 515} 515`} /></svg>
                 <div style={{fontSize: 60, fontWeight: 600, letterSpacing: '-0.05em', color: match >= 100 ? C.green : C.ink, lineHeight: 1, fontVariantNumeric: 'tabular-nums'}}>{match}%</div>
                 <div style={{fontSize: 18, fontWeight: 600, letterSpacing: '0.14em', color: C.grey, marginTop: 4}}>MATCH</div>
@@ -575,17 +607,19 @@ const Tour: React.FC<{f: number}> = ({f}) => {
             ) : null}
             {/* the stamp */}
             {f >= st - 1 ? (
-              <div style={{...center, top: 630, alignItems: 'center', gap: 22, zIndex: 6}}>
-                <div style={{padding: '8px 44px 12px', borderRadius: 30, border: '6px solid #7C9DFF', background: 'rgba(8,12,30,0.86)', fontFamily: SANS, fontSize: 132, fontWeight: 700, letterSpacing: '-0.03em', color: '#fff', textShadow: GLOW(1.1), boxShadow: `${GLOW(1.2)}, inset 0 0 40px rgba(51,95,255,0.5)`, transform: `rotate(-5deg) scale(${3 - 2 * slam})`, opacity: Math.min(1, slam * 3), lineHeight: 1}}>IDENTICAL</div>
+              <div style={{position: 'absolute', left: 60, width: 1200, top: 668, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 22, zIndex: 6}}>
+                <div style={{padding: '8px 44px 12px', borderRadius: 30, border: '6px solid #7C9DFF', background: 'rgba(8,12,30,0.86)', fontFamily: SANS, fontSize: 112, fontWeight: 700, letterSpacing: '-0.03em', color: '#fff', textShadow: GLOW(1.1), boxShadow: `${GLOW(1.2)}, inset 0 0 40px rgba(51,95,255,0.5)`, transform: `rotate(-5deg) scale(${3 - 2 * slam})`, opacity: Math.min(1, slam * 3), lineHeight: 1}}>IDENTICAL</div>
+                <div style={{display: 'flex', flexDirection: 'column', gap: 12}}>
                 {['Full clone', 'Same gameplay'].map((c, i) => {
                   const at = st + 6 + i * 4;
                   if (f < at) return null;
                   return (
-                    <div key={c} style={{height: 76, padding: '0 28px 0 20px', borderRadius: 38, background: 'rgba(43,213,118,0.16)', border: '2px solid rgba(43,213,118,0.8)', color: C.green, fontFamily: SANS, fontSize: 36, fontWeight: 600, letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: 12, transform: `scale(${spring(f, at, 12)}) rotate(${i ? 3 : -2}deg)`, boxShadow: '0 0 40px rgba(43,213,118,0.5)'}}>
+                    <div key={c} style={{height: 64, padding: '0 26px 0 18px', borderRadius: 32, background: 'rgba(43,213,118,0.16)', border: '2px solid rgba(43,213,118,0.8)', color: C.green, fontFamily: SANS, fontSize: 36, fontWeight: 600, letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: 12, transform: `scale(${spring(f, at, 12)}) rotate(${i ? 3 : -2}deg)`, boxShadow: '0 0 40px rgba(43,213,118,0.5)'}}>
                       <Ico name="check" size={36} color={C.green} stroke={3.4} />{c}
                     </div>
                   );
                 })}
+                </div>
               </div>
             ) : null}
           </>
@@ -627,18 +661,27 @@ const End: React.FC<{f: number}> = ({f}) => {
       ) : null}
       {f >= lock - 12 ? (
         <AbsoluteFill style={{transform: `scale(${1 + (f - lock) * 0.0004})`}}>
+          <div style={{position: 'absolute', left: 0, right: 0, top: 64, height: 200, opacity: ci(f, [lock - 2, lock + 8], [0, 1]), WebkitMaskImage: 'linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent)', maskImage: 'linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent)', perspective: 1200}}>
+            <div style={{display: 'flex', gap: 22, width: 'max-content', transform: `translateX(${1900 * (1 - ci(f, [lock - 2, lock + 16], [0, 1], EXPO)) - (((f - lock) * 9) % (36 * 362))}px) rotateX(8deg)`}}>
+              {Array.from({length: 72}, (_, i) => (
+                <div key={i} style={{position: 'relative', width: 340, height: 191, borderRadius: 18, overflow: 'hidden', flexShrink: 0, boxShadow: `0 0 0 1.5px rgba(124,157,255,${0.35 + 0.4 * Math.max(0, Math.sin(f / 7 + i * 1.7))}), 0 0 ${30 * Math.max(0, Math.sin(f / 7 + i * 1.7))}px rgba(51,95,255,0.8)`, transform: `translateY(${Math.sin(f / 11 + i) * 6}px)`}}>
+                  <Img src={th(WALL[i % 36])} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+                </div>
+              ))}
+            </div>
+          </div>
           <Fly f={f} a={lock - 2} from={[0, 700]} din={11}>
-            <div style={{...center, top: 330}}>
+            <div style={{...center, top: 360}}>
               <Lockup f={f} at={lock + 4} size={168} />
             </div>
-            <div style={{...center, top: 580, alignItems: 'center', gap: 16, fontFamily: SANS, fontSize: 44, fontWeight: 400, color: C.grey, letterSpacing: '-0.03em', opacity: ci(f, [lock + 16, lock + 22], [0, 1])}}>
+            <div style={{...center, top: 610, alignItems: 'center', gap: 16, fontFamily: SANS, fontSize: 44, fontWeight: 400, color: C.grey, letterSpacing: '-0.03em', opacity: ci(f, [lock + 16, lock + 22], [0, 1])}}>
               Live now on <Img src={staticFile('builblox-logo-dark.png')} style={{height: 40, marginLeft: 6}} />
             </div>
-            <div style={{...center, top: 700, opacity: ci(f, [lock + 14, lock + 17], [0, 1])}}>
+            <div style={{...center, top: 730, opacity: ci(f, [lock + 14, lock + 17], [0, 1])}}>
               <div style={{height: 96, padding: '0 52px', borderRadius: 48, background: BLUE_BTN, color: '#fff', fontFamily: SANS, fontSize: 40, fontWeight: 600, letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', boxShadow: `0 0 ${60 + 20 * Math.sin(f / 6)}px rgba(51,95,255,0.9), inset 0 2px 0 rgba(255,255,255,0.4)`, transform: `scale(${btn * (1 - 0.08 * ci(f, [lock + 44, lock + 46, lock + 51], [0, 1, 0]))})`}}>builblox.com</div>
             </div>
           </Fly>
-          <Mouse f={f} a={lock + 24} b={lock + 200} path={[[lock + 24, 1500, 1040], [lock + 43, 1010, 760], [lock + 200, 1016, 766]]} clicks={[lock + 46]} />
+          <Mouse f={f} a={lock + 24} b={lock + 200} path={[[lock + 24, 1500, 1040], [lock + 43, 1010, 790], [lock + 200, 1016, 796]]} clicks={[lock + 46]} />
         </AbsoluteFill>
       ) : null}
     </AbsoluteFill>

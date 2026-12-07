@@ -11,16 +11,16 @@ while j<n:
 import numpy as np, wave
 w=wave.open('audio/vo.wav'); x=np.frombuffer(w.readframes(w.getnframes()),dtype=np.int16).astype(float)/32768; SR=w.getframerate()
 h=int(SR*0.01); rms=np.sqrt(np.convolve(x**2,np.ones(h)/h,mode='same'))[::h]; sil=rms<0.02*rms.max()
-KEEP=0.13; edits=[]; i=0
+KEEP=0.1; edits=[]; i=0
 while i<len(sil):
     if sil[i]:
         j=i
         while j<len(sil) and sil[j]: j+=1
         a,b=i*0.01,j*0.01
-        if b-a>0.24 and a>0.2 and j<len(sil): edits.append((a+KEEP/2,b-KEEP/2))
+        if b-a>0.2 and a>0.2 and j<len(sil): edits.append((a+KEEP/2,b-KEEP/2))
         i=j
     else: i+=1
-LEAD=6; EXTRA={'Until':26,'Meet':6,'Over':6,'Pick':10,'Like':6,'Two':12,'Players,':6,'Every':6,'Where':6,'Its':4,'Found':6,'Identical!':8,'Stop':30,'Spy.':2}
+LEAD=6; EXTRA={'Until':22,'Meet':4,'Over':4,'Pick':8,'Like':4,'Two':10,'Players,':4,'Every':4,'Where':4,'Its':2,'Found':4,'Identical!':6,'Stop':72,'Spy.':2}
 def film(t,ex): return (t-sum(min(t,y)-x for x,y in edits if t>x))*30+LEAD+ex
 ex=0; fw=[]
 seen=set()

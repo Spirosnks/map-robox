@@ -65,13 +65,15 @@ for i in range(4): ev('tick',T['every']-16+i*4,-10)
 ev('impact',T['every'],-8); boom(T['every'],-7,85,0.5); ev('shimmer',T['every']+2,-15)
 # 2 search, click, glitch
 W(T['except']-6,-10,'whoosh1'); ev('keys',T['which']-2,-12,dur=(T['now']+7-T['which'])/FPS); ev('pop',T['and']-2,-13); ev('keys',T['how']-1,-12,dur=(T['make']+7-T['how'])/FPS)
-c=T['make']+15; ev('click',c,-3); e=c+2; ev('buzzer',e,-2); ev('glitch',e,-4); ev('glitch',e+7,-6); ev('deny',e+2,-9); boom(e,-5,60,0.6); W(e+12,-9,'whoosh2')
+c=T['make']+15; ev('click',c,-3); e=c+2; ev('buzzer',e,-12); ev('glitch',e,-13); ev('glitch',e+7,-15); ev('deny',e+2,-17); boom(e,-11,60,0.6); W(e+12,-9,'whoosh2')
 # 3 until today
 ev('impact',T['today'],-6); boom(T['today'],-5,95,0.7); ev('shimmer',T['today']+2,-16)
 # 4 meet
 W(T['meet']-3,-13,'whoosh3'); ev('pop',T['track']-14,-12); ev('keys',T['track']-4,-14,dur=0.6); ev('pop',T['track']+15,-13)
 # 5 catalogue
-W(T['over']-5,-9,'whoosh2'); boom(T['over']-5,-9,70,0.5); ev('count',T['over'],-9,dur=1.4); ev('impact',T['over']+40,-7); boom(T['over']+40,-6,95,0.6)
+W(T['over']-5,-9,'whoosh2'); boom(T['over']-5,-9,70,0.5); ev('count',T['over']-2,-10,dur=1.3)
+for i in range(6): ev('tick',T['over']+14+i*5,-5); ev('click',T['over']+14+i*5,-11)
+L=T['over']+39; ev('impact',L,-6); boom(L,-5,95,0.6); ev('success',L+1,-11)
 for i in range(4): W(T['games']-8+i*4,-14,'whoosh3',(-1)**i*0.6); ev('pop',T['games']+i*4,-15,pan=(-1)**i*0.5)
 ev('pop',T['tracked'],-12)
 # 6 grid, 30 days
@@ -92,12 +94,13 @@ W(T['when']-6,-11,'whoosh1'); ev('pop',T['when'],-9); ev('count',T['when']+2,-16
 W(T['rivals']-6,-10,'whoosh2')
 for i in range(5): ev('pop',T['rivals']+1+i*4,-11,pan=(i-2)*0.3)
 W(T['copies']-6,-10,'whoosh1'); boom(T['copies'],-10,70,0.4)
-for i in range(12): ev('tick',T['copies']+5+i*4,-11)
+for i in range(12): ev('tick',T['copies']+5+i*2,-12)
 # 8 copy
 W(T['found']-7,-8,'whoosh2'); boom(T['found']-2,-9,80,0.4); W(T['hit']-5,-12,'whoosh3'); ev('riser',T['hit']+9-40,-17,dur=1.3)
 c=T['hit']+9; ev('click',c,-2); ev('impact',c,-6); boom(c,-4,95,0.6)
-m=T['ai']-2; rev=T['ai']+32
+m=T['ai']-2; rev=T['ai']+18
 W(m+1,-10,'whoosh1'); W(m+4,-12,'whoosh3',0.5); ev('process',m+6,-13,dur=(rev-m-6)/FPS); ev('success',rev,-8); ev('impact',rev,-9); ev('count',rev,-13,dur=(T['identical']-rev)/FPS)
+for i in range(1,4): W(rev+i*31,-13,'whoosh3')
 st=T['identical']; W(st-4,-11,'whoosh2'); ev('impact',st+4,-4); boom(st+4,-3,100,0.8); ev('pop',st+6,-10); ev('pop',st+10,-10); ev('success',st+6,-8)
 # 9 end
 W(T['stop']-4,-9,'whoosh2'); ev('impact',T['stop'],-8); boom(T['stop'],-7,90,0.6); W(T['spy']-8,-13,'whoosh3')
