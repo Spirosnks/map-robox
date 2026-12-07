@@ -6,7 +6,7 @@ import {App, MODELS, PromptBox, TallApp, Window} from './ui';
 
 const center: React.CSSProperties = {position: 'absolute', left: 0, right: 0, display: 'flex', justifyContent: 'center'};
 const BTN: [number, number] = [1399, 668]; // centre of Generate when the prompt box sits at top 470
-const PLAY = {dir: 'play2', count: 246};
+const PLAY = {dir: 'play3', count: 177};
 
 /* Camera punch-in on a point: fast in, hold, eased back. */
 const punch = (f: number, at: number, amount = 0.3, hold = 12) =>
@@ -549,14 +549,19 @@ const Strike: React.FC<{no: string; word: string; f: number; at: number; top: nu
 };
 const NoNo: React.FC<{f: number}> = ({f}) => {
   const b = T.change - 9;
-  const up = ci(f, [T.nocode - 5, T.nocode + 5], [0, 1], EXPO);
+  const up = ci(f, [T.nocode - 5, T.nocode + 6], [0, 1], EXPO);
   if (f < T.noinst - 3 || f > b + 8) return null;
   return (
     <AbsoluteFill style={{transform: `scale(${1 + (f - T.noinst) * 0.0005})`}}>
-      <div style={{position: 'absolute', inset: 0, transform: `translateY(${-up * 135}px)`}}>
+      {/* the first line sinks underneath while the next one lands on top of it */}
+      <MBlur y={up * (1 - up) * 50} style={{position: 'absolute', inset: 0, transformOrigin: '960px 540px', transform: `translateY(${up * 190}px) scale(${1 - up * 0.34})`, opacity: 1 - up * 0.8, zIndex: 1}}>
         <Strike no="No" word="install." f={f} at={T.noinst} top={410} b={b} />
-      </div>
-      {f >= T.nocode - 3 ? <Strike no="No" word="code." f={f} at={T.nocode} top={545} b={b + 1} /> : null}
+      </MBlur>
+      {f >= T.nocode - 5 ? (
+        <MBlur y={up * (1 - up) * 70} style={{position: 'absolute', inset: 0, transformOrigin: '960px 540px', transform: `translateY(${(1 - up) * -420}px) scale(${1 + (1 - up) * 0.3})`, zIndex: 2}}>
+          <Strike no="No" word="code." f={f} at={T.nocode} top={410} b={b + 1} />
+        </MBlur>
+      ) : null}
     </AbsoluteFill>
   );
 };
