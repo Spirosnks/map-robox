@@ -1,6 +1,6 @@
 ---
 type: synthese
-source: 9 vidéos de référence fournies par l'utilisateur (2026-12-07)
+source: 11 vidéos de référence fournies par l'utilisateur (2026-12-07)
 tags: [reference, motion-design, saas, style]
 ---
 # Synthèse des références
@@ -71,6 +71,29 @@ Easings (estimés à l'œil) : expo-out sur les entrées, accélération sur les
 - **Une seule couleur d'accent** par film (ou un seul dégradé), réutilisée partout.
 - Sans-serif géométrique serrée pour les titres ; mono pour les chiffres.
 - Profondeur par flou d'arrière-plan et halos, peu d'ombres ; 3D rare et réservée à un ou deux moments.
+
+## Compléments : les deux films Trendtrack (voix off)
+[[Référence - Trendtrack MCP]] et [[Référence - Trendtrack Q4]] sont les seuls films avec une voix. Ce qu'ils ajoutent :
+- **Voix** : anglais, homme, 135 à 142 mots par minute, phrases de 2 à 7 mots, silences de 0,4 à 0,6 s entre les phrases. Chaque phrase correspond à un seul plan.
+- **Thème sombre** et 12 coupes franches, chacune doublée d'un flash de couleur d'accent (1 à 2 images).
+- **Arrivée plein cadre** : l'élément clé entre déjà grand, puis la caméra recule.
+- **Onde de choc** (anneau qui s'élargit) sous les clics et les validations.
+- Pour Builblox : même voix (ElevenLabs, voix britannique), mais thème clair, donc flash bleu puis retour au blanc.
+
+## Kit d'interface commun (pour Remotion)
+Ce qui revient dans les 11 films et qu'on réutilise tel quel dans `projects/builblox-launch/src/` :
+| Brique | Référence | Source du style | Fichier |
+|---|---|---|---|
+| Fond aurora flou qui dérive | Lovable, Claude | Aceternity `aurora-background` | `fx.tsx` → `Aurora` |
+| Bordure lumineuse tournante | Higgsfield, Holo | Aceternity `moving-border`, `glowing-effect` | `fx.tsx` → `GlowBorder` |
+| Texte qui scintille pendant l'attente | Lovable (« Thinking.. ») | 21st.dev `Text Shimmer` | `fx.tsx` → `Shimmer` |
+| Balayage de lettres gris → plein | Lovable, Notion | mesuré sur la référence | `fx.tsx` → `Sweep` |
+| Cadre prompt agrandi (55 à 85 % de la largeur) | toutes | 21st.dev `AI Prompt Box` + cadre du site | `ui.tsx` → `PromptBox` |
+| Carte de plan à étapes (en cours / à venir / fait) | Lovable, Claude | 21st.dev `Agent Plan` + carte réelle du studio | `Video.tsx` → `PlanRow` |
+| Tableau bento parcouru par une seule caméra | Higgsfield Apps, Notion | Aceternity `bento-grid` | `Video.tsx` → `Everything` |
+| Verre clair (blanc 70 à 90 %, liseré blanc, ombre bleutée) | Lovable | — | `fx.tsx` → `glass` |
+
+Règle : ces composants web s'animent en temps réel ; dans [[Remotion]] on garde le style et on pilote tout par `useCurrentFrame()` ([[Général - Rendu déterministe image par image]]). Voir [[Aceternity UI]] et [[21st.dev]].
 
 ## Règles pour Builblox
 1. Écrire le script en écrans de 1 à 5 mots ; viser 20 à 30 changements pour 30 s.
