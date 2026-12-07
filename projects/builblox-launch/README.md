@@ -8,4 +8,4 @@ Film de lancement Builblox en Remotion (1920×1080, 30 fps). Script : `SCRIPT.md
 - `make_audio.py` : musique, bruitages et ducking sous la voix (`public/soundtrack.wav`).
 - `public/cap/` (captures du compte) n'est pas versionné : à refaire depuis le studio en ligne.
 
-Rendu : `npx remotion render src/index.ts BuilbloxLaunch out/builblox-launch.mp4`
+Rendu : `npx remotion render src/index.ts BuilbloxLaunch out/builblox-launch.mp4 --frames=0-1099` (le film est recalé sur la voix par `src/warp.json`, durée utile 1100 images)

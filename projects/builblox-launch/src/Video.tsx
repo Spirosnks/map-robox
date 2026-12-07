@@ -615,7 +615,7 @@ const Cta: React.FC = () => {
 };
 
 /* ---------- Timeline ---------- */
-export const DURATION = warp.dur;
+export const DURATION = 1410; // source timeline; render frames 0..warp.dur-1 (Freeze cannot go past the composition length)
 const XS = warp.map.map((p) => p[0]);
 const YS = warp.map.map((p) => p[1]);
 /* The picture is time-warped onto the voice: each phrase start pulls its scene. */
