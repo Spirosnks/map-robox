@@ -206,6 +206,7 @@ type Script = {
   vid?: {src: string; x: number; y: number; w: number; h: number; from: number; frames: number};
   ring?: {u: number; x: number; y: number; w: number; h: number};
   pills?: {u: number; x: number; y: number; w: number; h: number; label: string}[];
+  veil?: {from: number; until: number; x: number; y: number; w: number; h: number};
   cycle?: {names: string[]; x: number; y: number; w: number; h: number; from: number};
 };
 const GAMES: [string, number][] = [['moto', 3], ['school', 5], ['neon', 4], ['jungle', 5], ['tower', 3]];
@@ -213,6 +214,10 @@ const GP = 'x/gp_full';
 const seq = (g: string, n: number) => Array.from({length: n}, (_, i) => `x/seq_${g}_${i}`);
 const GAMECAM: Key[] = [[0, 800, 400, 1.2], [0.3, 984, 410, 1.9], [1, 984, 430, 2.05]];
 export const SCRIPTS: Record<string, Script> = {
+  filter: {tag: ['🗓', '30 derniers jours'], tagAt: 0.27, shots: [['x/f0', 0], ['x/f1h', 0.13], ['x/f2_load', 0.27], ['x/f_full', 0.38]], clicks: [0.12, 0.26],
+    veil: {from: 0.27, until: 0.38, x: 248, y: 250, w: 1032, h: 560},
+    cam: [[0, 640, 400, 1], [0.11, 430, 190, 1.9], [0.26, 440, 240, 2.1], [0.36, 520, 300, 1.7], [0.42, 764, 420, 1.5], [0.5, 764, 470, 1.5], [1, 764, 3380, 1.5]],
+    mouse: [[0, 900, 560], [0.11, 343, 166], [0.17, 343, 190], [0.25, 340, 239], [0.4, 560, 420], [1, 700, 3500]]},
   players: {tag: ['👥', 'joueurs en direct'], tagAt: 0.5, shots: [['x/tl', 0], [GP, 0.26]], clicks: [0.24, 0.72],
     cam: [[0, 640, 400, 1], [0.22, 700, 330, 1.7], [0.27, 764, 330, 1.25], [0.45, 840, 280, 2.3], [0.62, 520, 640, 2.1], [1, 540, 650, 2.3]],
     mouse: [[0, 980, 620], [0.22, 722, 310], [0.3, 900, 420], [0.7, 640, 560], [1, 600, 650]],
@@ -255,7 +260,7 @@ export const SCRIPTS: Record<string, Script> = {
     cycle: {names: seq('moto', 3), x: 689, y: 48, w: 591, h: 752, from: 0}},
 };
 GAMES.forEach(([g, n]) => { SCRIPTS[`result_${g}`] = {tag: ['✅', 'ton jeu est prêt'], tagAt: 0.3, green: true, shots: [[`x/st_${g}`, 0]], cam: GAMECAM, cycle: {names: seq(g, n), x: 689, y: 48, w: 591, h: 752, from: 0}}; });
-export const CLIP_SECONDS: Record<string, number> = {players: 7, gamepage: 9, revenue: 5, gamepasses: 7, geo: 6, forecast: 5, thumbnail: 9, model3d: 10, creategame: 12, ideas: 4, analysis: 4, results: 9, download: 4, result_moto: 4, result_school: 4, result_neon: 4, result_jungle: 4, result_tower: 4};
+export const CLIP_SECONDS: Record<string, number> = {filter: 11, players: 7, gamepage: 9, revenue: 5, gamepasses: 7, geo: 6, forecast: 5, thumbnail: 9, model3d: 10, creategame: 12, ideas: 4, analysis: 4, results: 9, download: 4, result_moto: 4, result_school: 4, result_neon: 4, result_jungle: 4, result_tower: 4};
 const Scripted: React.FC<{f: number; a: number; b: number; sc: Script}> = ({f, a, b, sc}) => {
   const d = Math.max(1, b - a), u = (f - a) / d, F = (x: number) => Math.round(a + d * x);
   const shot = [...sc.shots].reverse().find(([, from]) => u >= from) ?? sc.shots[0];
@@ -269,6 +274,7 @@ const Scripted: React.FC<{f: number; a: number; b: number; sc: Script}> = ({f, a
       {sc.vid && u >= sc.vid.from ? <div style={{position: 'absolute', left: sc.vid.x, top: sc.vid.y, width: sc.vid.w, height: sc.vid.h, overflow: 'hidden'}}><Sequence from={F(sc.vid.from)} layout="none"><Loop durationInFrames={sc.vid.frames}><OffthreadVideo src={staticFile(sc.vid.src)} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} /></Loop></Sequence></div> : null}
       {cy && u >= cy.from ? <div style={{position: 'absolute', left: cy.x, top: cy.y, width: cy.w, height: cy.h, overflow: 'hidden', background: '#000'}}>{cy.names.map((n, i) => { const t = (f - F(cy.from)) / 24, k = Math.min(cy.names.length - 1, Math.floor(t)); return i <= k && i >= k - 1 ? <Img key={n} src={staticFile(`cap/${n}.jpg`)} style={{position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: i === k && k > 0 ? ci(t - k, [0, 0.3], [0, 1]) : 1, transform: `scale(${1.02 + 0.05 * (t - i)})`}} /> : null; })}</div> : null}
       {sc.pills ? sc.pills.map((x, i) => u >= sc.pills![0].u ? <div key={i} style={{position: 'absolute', left: x.x, top: x.y, width: x.w, height: x.h, borderRadius: 14, background: pill === x ? '#335FFF' : '#3B4252', color: '#fff', fontFamily: SANS, fontSize: 13, fontWeight: 500, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${pill === x ? 1 + 0.12 * (1 - ci(f, [F(x.u), F(x.u) + 8], [0, 1])) : 1})`}}>{x.label}</div> : null) : null}
+      {sc.veil && u >= sc.veil.from && u < sc.veil.until ? <div style={{position: 'absolute', left: sc.veil.x, top: sc.veil.y, width: sc.veil.w, height: sc.veil.h, background: 'rgba(255,255,255,0.78)', display: 'flex', alignItems: 'center', justifyContent: 'center'}}><div style={{width: 44, height: 44, borderRadius: 22, border: '5px solid #DCE3FF', borderTopColor: '#335FFF', transform: `rotate(${f * 18}deg)`}} /></div> : null}
       {sc.ring && u >= sc.ring.u ? <div style={{position: 'absolute', left: sc.ring.x, top: sc.ring.y, width: sc.ring.w, height: sc.ring.h, borderRadius: 10, border: `3px solid ${BLUE}`, opacity: sp(f, F(sc.ring.u), 12, 200), transform: `scale(${1.25 - 0.25 * sp(f, F(sc.ring.u), 12, 200)})`}} /> : null}
       {m ? <Mouse x={m.x} y={m.y} f={f} click={click} /> : null}
     </View>
