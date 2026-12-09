@@ -1,10 +1,19 @@
 import React from 'react';
 import {AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
-import {Aurora, BLUE, CREAM, FONT, Fonts, Foot, Frame, Glass, H, Icon, INK, Logo, Mark, P, Pill, Prompt, Rise, SERIF, SKY, Sfx, Tag, VFrame, clamp, ease, pop} from './kit';
+import {Aurora, BLUE, CREAM, FONT, Fonts, Foot, Frame, Glass, H, Icon, INK, Logo, Mark, P, Pill, Prompt, Rise, SERIF, SKY, Sfx, Tag, Typing, Bed, VFrame, clamp, ease, pop} from './kit';
 
 const Pad: React.FC<{children: React.ReactNode; style?: React.CSSProperties}> = ({children, style}) => <AbsoluteFill style={{padding: '150px 72px 150px', ...style}}>{children}</AbsoluteFill>;
 const float = (f: number, a = 10, s = 40, o = 0) => Math.sin(f / s + o) * a;
 
+/* one word after another, each rising out of a blur */
+const Words2: React.FC<{text: string; at: number; size?: number; align?: 'left' | 'center'; gap?: number}> = ({text, at, size = 104, align = 'center', gap = 3}) => {
+  const f = useCurrentFrame(); let n = 0;
+  return (
+    <H size={size} align={align}>{text.split('\n').map((line, li) => (
+      <div key={li}>{line.split(' ').map((w) => { const k = n++; const p = interpolate(f, [at + k * gap, at + k * gap + 16], [0, 1], {...clamp, easing: ease}); return <span key={k} style={{display: 'inline-block', marginRight: '0.24em', opacity: p, transform: `translateY(${(1 - p) * 46}px)`, filter: `blur(${(1 - p) * 12}px)`}}>{w}</span>; })}</div>
+    ))}</H>
+  );
+};
 /* 1 · brand card: the wordmark over the glow, a dark prompt peeking from the bottom */
 const Brand: React.FC = () => {
   const f = useCurrentFrame();
@@ -60,6 +69,33 @@ const GlassPost: React.FC<{icon?: string; title?: string; shape?: string}> = ({i
   );
 };
 
+/* 3 · "Your idea. Your game." — on "game", two rows of games made with Builblox slide in and keep scrolling */
+const SHELF = ['img/game_moto.jpg', 'img/still_city.jpg', 'img/game_school.jpg', 'img/still_run.jpg', 'img/game_tower.jpg', 'img/still_arena.jpg', 'img/game_neon.jpg', 'img/game_jungle.jpg'];
+const Idea: React.FC = () => {
+  const f = useCurrentFrame(); const {fps} = useVideoConfig();
+  const AT = 30, W = 300, GAP = 24, STEP = W + GAP, LOOP = SHELF.length * STEP;
+  const row = (r: number) => {
+    const dir = r ? 1 : -1, shift = ((f * 3.2 * dir + r * 150) % LOOP + LOOP) % LOOP;
+    return (
+      <div style={{position: 'absolute', top: 540 + r * 336, left: -shift - LOOP * 0.5, display: 'flex', gap: GAP}}>
+        {[...SHELF, ...SHELF, ...SHELF].map((_, i) => {
+          const k = (i + r * 3) % SHELF.length, s = pop(f, fps, AT + 4 + ((i + r * 2) % 6) * 3, {damping: 14, stiffness: 170, mass: 0.7});
+          return <div key={i} style={{transform: `scale(${0.6 + 0.4 * s}) translateY(${(1 - s) * 90}px)`, opacity: Math.min(1, s * 1.6), flex: 'none'}}><Frame src={SHELF[k]} w={W} h={312} r={36} pos="center 35%" style={{padding: 7}} /></div>;
+        })}
+      </div>
+    );
+  };
+  return (
+    <AbsoluteFill>
+      <Aurora shape="rise" />
+      {row(0)}{row(1)}
+      <AbsoluteFill style={{background: 'linear-gradient(180deg, #07080C 0%, #07080C 30%, rgba(7,8,12,0) 42%)'}} />
+      <Pad><Words2 at={2} size={132} align="left" text="Your idea." /><Words2 at={AT - 4} size={132} align="left" text="Your game." /></Pad>
+      <Foot />
+    </AbsoluteFill>
+  );
+};
+
 /* 4 · interface, zoomed: a filter pill and the top of a list, cropped by the frame */
 const Zoom: React.FC = () => {
   const f = useCurrentFrame();
@@ -108,7 +144,7 @@ const Game: React.FC<{src?: string}> = ({src = 'img/game_moto.jpg'}) => {
       <Aurora shape="rise" />
       <Pad><Rise at={0}><H size={100}>{'Describe a game.\nWe build\nthe rest.'}</H></Rise></Pad>
       <div style={{position: 'absolute', left: 150, top: 600 + (1 - s) * 200, opacity: Math.min(1, s * 1.5), transform: `rotate(${-3 + float(f, 0.6, 60)}deg)`}}>
-        <Frame src={src} w={780} h={900} r={48} pos="center 30%" />
+        <div style={{position: 'relative', width: 780, height: 900}}>{['clips/g_city.mp4', 'clips/g_run.mp4', 'clips/g_arena.mp4'].map((v, i) => <Sequence key={v} from={i * 70} durationInFrames={70} layout="none"><div style={{position: 'absolute', inset: 0}}><VFrame src={v} w={780} h={900} r={48} /></div></Sequence>)}</div>
       </div>
       <Rise at={26} style={{position: 'absolute', left: 96, top: 1090}}><Tag style={{background: 'rgba(12,14,22,.8)'}}><span style={{width: 12, height: 12, borderRadius: 6, background: '#4ADE80'}} />Made with Builblox</Tag></Rise>
       <Foot top />
@@ -207,22 +243,28 @@ const Slide: React.FC<{i: number}> = ({i}) => {
 };
 
 export const POSTS: Record<string, React.FC> = {
-  'post-1-brand': Brand, 'post-2-prompt': Ask, 'post-3-glass': () => <GlassPost />, 'post-4-trackblox': Zoom, 'post-5-no-code': Serif,
+  'post-1-brand': Brand, 'post-2-prompt': Ask, 'post-3-your-game': Idea, 'post-4-trackblox': Zoom, 'post-5-no-code': Serif,
   'post-6-game': () => <Game />, 'post-7-thumbnails': Thumbs, 'post-8-3d-model': Model, 'post-9-words': Words,
   'post-10-publish': () => <GlassPost icon="down" title={'Download.\nPublish to Roblox.'} shape="dome" />,
   ...Object.fromEntries([0, 1, 2, 3, 4, 5].map((i) => [`carousel-${i + 1}`, () => <Slide i={i} />])),
 };
-export const Post: React.FC<{id: string}> = ({id}) => { const C = POSTS[id]; return <AbsoluteFill style={{background: INK}}><Fonts /><C /></AbsoluteFill>; };
-
-/* one word after another, each rising out of a blur */
-const Words2: React.FC<{text: string; at: number; size?: number; align?: 'left' | 'center'; gap?: number}> = ({text, at, size = 104, align = 'center', gap = 3}) => {
-  const f = useCurrentFrame(); let n = 0;
+const TYPED: Record<string, [number, number]> = {'post-1-brand': [34, 70], 'post-2-prompt': [26, 96], 'carousel-3': [24, 90], 'carousel-6': [16, 50]};
+const HITS: Record<string, [number, string, number][]> = {
+  'post-3-your-game': [[2, 's_swish1', 0.35], [28, 's_thump', 0.4], [36, 's_pop', 0.35], [44, 's_pop', 0.3], [52, 's_pop', 0.25]],
+  'post-6-game': [[2, 's_swish1', 0.35], [14, 's_thump', 0.4], [70, 's_pop', 0.35], [140, 's_pop', 0.35]],
+  'post-8-3d-model': [[2, 's_swish1', 0.35], [12, 's_thump', 0.4], [36, 's_pop', 0.35], [78, 's_pop', 0.35], [120, 's_pop', 0.35], [168, 's_chime', 0.4]],
+};
+export const Post: React.FC<{id: string}> = ({id}) => {
+  const C = POSTS[id]; const {durationInFrames} = useVideoConfig(); const t = TYPED[id];
   return (
-    <H size={size} align={align}>{text.split('\n').map((line, li) => (
-      <div key={li}>{line.split(' ').map((w) => { const k = n++; const p = interpolate(f, [at + k * gap, at + k * gap + 16], [0, 1], {...clamp, easing: ease}); return <span key={k} style={{display: 'inline-block', marginRight: '0.24em', opacity: p, transform: `translateY(${(1 - p) * 46}px)`, filter: `blur(${(1 - p) * 12}px)`}}>{w}</span>; })}</div>
-    ))}</H>
+    <AbsoluteFill style={{background: INK}}><Fonts /><Bed len={durationInFrames} />
+      {(HITS[id] ?? [[2, 's_swish1', 0.35], [14, 's_pop', 0.35]]).map(([at, n, v], i) => <Sfx key={i} at={at} name={n} vol={v} />)}
+      {t ? <><Typing from={t[0]} to={t[1]} /><Sfx at={t[1] + 6} name="s_chime" vol={0.35} /></> : null}
+      <C />
+    </AbsoluteFill>
   );
 };
+
 const Outro: React.FC<{p: number; line: string}> = ({p, line}) => (
   <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', opacity: p, transform: `scale(${0.92 + 0.08 * p})`}}>
     <Logo h={150} />
@@ -247,7 +289,7 @@ export const Reel: React.FC = () => {
   return (
     <AbsoluteFill style={{background: INK}}><Fonts />
       <Audio src={staticFile('sfx/music.wav')} volume={(fr) => 0.16 * interpolate(fr, [0, 12, 352, 372], [0, 1, 1, 0], clamp)} />
-      <Sfx at={10} name="s_swish1" vol={0.35} /><Sfx at={30} name="s_pop" vol={0.4} /><Sfx at={SEND - 2} name="s_tap" vol={0.55} /><Sfx at={SEND + 4} name="s_swish2" vol={0.5} />
+      <Sfx at={10} name="s_swish1" vol={0.35} /><Sfx at={30} name="s_pop" vol={0.4} /><Typing from={44} to={108} /><Sfx at={SEND - 2} name="s_tap" vol={0.55} /><Sfx at={SEND + 4} name="s_swish2" vol={0.5} />
       {[0, 1, 2].map((i) => <Sfx key={i} at={SHOW + i * CUT} name="s_thump" vol={0.42} />)}{[0, 1, 2].map((i) => <Sfx key={'p' + i} at={SHOW + i * CUT + 8} name="s_pop" vol={0.3} />)}
       <Sfx at={END - 2} name="s_swish3" vol={0.45} /><Sfx at={END + 8} name="s_chime" vol={0.5} />
       <Aurora shape="rise" power={1 + surge * 0.5 + kick * 0.2} lift={12 + surge * 26 + kick * 4} />
@@ -294,7 +336,7 @@ export const Reel3D: React.FC = () => {
   return (
     <AbsoluteFill style={{background: INK}}><Fonts />
       <Audio src={staticFile('sfx/music.wav')} volume={(fr) => 0.16 * interpolate(fr, [0, 12, 362, 384], [0, 1, 1, 0], clamp)} />
-      <Sfx at={8} name="s_swish1" vol={0.35} /><Sfx at={26} name="s_pop" vol={0.4} /><Sfx at={SEND - 2} name="s_tap" vol={0.55} /><Sfx at={SEND + 4} name="s_swish2" vol={0.5} /><Sfx at={SHOW + 2} name="s_thump" vol={0.45} />
+      <Sfx at={8} name="s_swish1" vol={0.35} /><Sfx at={26} name="s_pop" vol={0.4} /><Typing from={38} to={96} /><Sfx at={SEND - 2} name="s_tap" vol={0.55} /><Sfx at={SEND + 4} name="s_swish2" vol={0.5} /><Sfx at={SHOW + 2} name="s_thump" vol={0.45} />
       {ANIMS.slice(1).map(([n, a]) => <Sfx key={n} at={SHOW + a} name="s_pop" vol={0.38} />)}
       <Sfx at={END - 2} name="s_swish3" vol={0.45} /><Sfx at={END + 8} name="s_chime" vol={0.5} />
       <Aurora shape="dome" power={1 + surge * 0.5 + kick * 0.25} lift={-8 + surge * 22 + kick * 3} />
