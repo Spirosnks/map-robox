@@ -106,7 +106,6 @@
   <div class="brand">BUIL<span>BLOX</span><small style="font-weight:600;color:var(--mute);font-size:14px"> · Studio créateurs</small></div>
   <nav aria-label="Sections">
     <a href="#studio" data-v="studio">Monter</a>
-    <a href="#brolls" data-v="brolls">B-rolls</a>
     <a href="#mine" data-v="mine">Mes montages</a>
   </nav>
 </div></header>
@@ -177,18 +176,8 @@
     <li><b>2</b><span><strong>L'IA écoute ce que tu dis</strong>Elle choisit les illustrations, les chiffres et les écrans Builblox qui correspondent.</span></li>
     <li><b>3</b><span><strong>Tu récupères le montage</strong>Sous-titres, b-rolls et sons en place. Une dizaine de minutes par minute de vidéo.</span></li>
   </ol>
-  <h2>Les écrans que le montage peut placer</h2>
-  <div class="peek" id="peek"></div>
-  <a href="#brolls">Voir toute la bibliothèque</a>
 </aside>
 </div></div>
-
-<div class="view" id="v-brolls" hidden>
-  <h1>Bibliothèque de b-rolls</h1>
-  <p class="lead">Tous les écrans Builblox et les trailers de jeux que le montage place tout seul. Tu peux aussi les télécharger pour tes propres montages. Sous chaque b-roll : ce qu'il faut dire dans ta vidéo pour qu'il apparaisse.</p>
-  <div class="chips" id="chips" role="group" aria-label="Filtrer par catégorie"></div>
-  <div class="grid" id="grid"></div>
-</div>
 
 <div class="view" id="v-mine" hidden>
   <h1>Mes montages</h1>
@@ -278,37 +267,16 @@ $('again').addEventListener('click', reset); $('again2').addEventListener('click
 const open = new URLSearchParams(location.search).get('v');
 if (open) watch(open);
 /* views */
-const VIEWS = ['studio', 'brolls', 'mine'];
+const VIEWS = ['studio', 'mine'];
 function route() {
   const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'studio';
   VIEWS.forEach((n) => ($('v-' + n).hidden = n !== v));
   document.querySelectorAll('.top nav a').forEach((a) => a.dataset.v === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (v === 'mine') mine();
-  if (v !== 'brolls') document.querySelectorAll('#grid video').forEach((x) => x.pause());
 }
 addEventListener('hashchange', route);
 
-/* library */
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
-let LIB = [], group = 'Tout';
-function card(b) {
-  const shot = el('div', {className: 'shot'}, el('img', {src: b.poster, alt: '', loading: 'lazy'}));
-  const play = el('button', {type: 'button'}); play.setAttribute('aria-label', 'Lire : ' + b.title);
-  play.addEventListener('click', () => { const v = el('video', {src: b.video, controls: true, autoplay: true, loop: true, muted: true, playsInline: true}); shot.replaceChildren(v); });
-  shot.append(play);
-  const say = el('div', {className: 'say'}, el('em', {textContent: 'À dire : '}), b.say);
-  const dl = el('a', {href: b.video, textContent: 'Télécharger', download: 'builblox-' + b.id + '.mp4'});
-  return el('article', {className: 'card' + (b.tall ? ' tall' : '')}, shot, el('div', {className: 'body'}, el('h3', {textContent: b.title}), el('p', {textContent: b.text}), say, dl));
-}
-function drawLib() {
-  const groups = ['Tout', ...new Set(LIB.map((b) => b.group))];
-  $('chips').replaceChildren(...groups.map((g) => { const c = el('button', {type: 'button', textContent: g}); c.setAttribute('aria-pressed', g === group); c.addEventListener('click', () => { group = g; drawLib(); }); return c; }));
-  $('grid').replaceChildren(...LIB.filter((b) => group === 'Tout' || b.group === group).map(card));
-}
-fetch('/api/library').then((r) => r.json()).then((l) => {
-  LIB = l; drawLib();
-  $('peek').replaceChildren(...['filter', 'revenue', 'thumbnail', 'model3d'].map((id) => l.find((b) => b.id === id)).filter(Boolean).map((b) => { const v = el('video', {src: b.video, poster: b.poster, muted: true, loop: true, autoplay: true, playsInline: true, preload: 'none'}); v.setAttribute('aria-label', b.title); return v; }));
-}).catch(() => { $('grid').replaceChildren(el('p', {className: 'empty', textContent: 'La bibliothèque ne répond pas. Recharge la page.'})); });
 
 /* my edits, remembered in this browser */
 const KEY = 'bbx_jobs';

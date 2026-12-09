@@ -7,7 +7,6 @@ import express from 'express';
 import multer from 'multer';
 import {MAX_SECONDS, getBundle, runJob} from './pipeline.mjs';
 import {backend} from './plan.mjs';
-import {LIBRARY} from './library.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.resolve(process.env.DATA_DIR || path.join(ROOT, 'data'));
@@ -66,9 +65,6 @@ const upload = multer({
 const app = express();
 app.disable('x-powered-by');
 app.get('/', (_q, res) => res.sendFile(path.join(ROOT, 'server/page.html')));
-app.use('/lib/trailers', express.static(path.join(ROOT, 'public/clips/trailers'), {maxAge: '7d'}));
-app.use('/lib', express.static(path.join(ROOT, 'public/lib'), {maxAge: '7d'}));
-app.get('/api/library', (_q, res) => res.json(LIBRARY));
 app.get('/api/config', (_q, res) => res.json({code: Boolean(CODE), maxSeconds: MAX_SECONDS, ai: backend() !== 'keywords'}));
 
 app.post('/api/jobs', upload.fields([{name: 'video', maxCount: 1}, {name: 'music', maxCount: 1}, {name: 'reference', maxCount: 1}]), (req, res) => {
