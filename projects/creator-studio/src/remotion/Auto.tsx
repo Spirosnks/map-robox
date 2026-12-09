@@ -356,6 +356,16 @@ const Broll: React.FC<{f: number; s: Scene; first: boolean}> = ({f, s, first}) =
     );
     if (clip === 'ready') { tag = <>✓ ton jeu est prêt</>; tagAt = F(0.3); }
   }
+  if (clip === 'custom' && s.src) {
+    const n = Math.max(15, s.frames ?? 150);
+    body = (
+      <Sequence from={a} layout="none"><Loop durationInFrames={n}>
+        {s.tall ? <OffthreadVideo src={s.src} muted style={{position: 'absolute', left: 0, top: 0, width: WW, height: WH, objectFit: 'cover', filter: 'blur(26px) brightness(0.6)', transform: 'scale(1.15)'}} /> : null}
+        <OffthreadVideo src={s.src} muted style={s.tall ? {position: 'absolute', left: (WW - WH * 0.5625) / 2, top: 0, width: WH * 0.5625, height: WH, objectFit: 'cover'} : {position: 'absolute', left: 0, top: 0, width: WW, height: WH, objectFit: 'cover'}} />
+      </Loop></Sequence>
+    );
+    url = '';
+  }
   if (clip === 'trailer') {
     const T: Record<string, [string, boolean, number]> = {anime: ['anime_pc', false, 180], gta: ['gta_pc', false, 30], templerun: ['templerun_mobile', true, 60]};
     const names = Object.keys(T), [file, tall, skip] = T[names.includes(s.trailer) ? s.trailer : names[Math.floor(a / 5) % names.length]], src = staticFile(`clips/trailers/${file}.mp4`), from = Math.round((s.start ?? 0) * 30) + skip;
@@ -372,7 +382,7 @@ const Broll: React.FC<{f: number; s: Scene; first: boolean}> = ({f, s, first}) =
   if (s.caption) tag = <>{s.caption}</>;
   return (
     <div style={{position: 'absolute', inset: 0, opacity: Math.min(1, enter * 2), transform: `translateY(${(1 - enter) * 50}px)`}}>
-      <Url text={url} />
+      {url ? <Url text={url} /> : null}
       <Win>{body}{wipe > 0 ? <div style={{position: 'absolute', inset: 0, background: '#fff', opacity: wipe}} /> : null}</Win>
       {tag ? <In f={f} at={tagAt} out={b} style={{position: 'absolute', right: WX + 16, top: WY + WH - 30}}><Tag style={{boxShadow: '0 12px 30px -8px #000', ...(clip === 'ready' || sc?.green ? {background: '#12B76A', color: '#fff'} : {})}}>{tag}</Tag></In> : null}
     </div>

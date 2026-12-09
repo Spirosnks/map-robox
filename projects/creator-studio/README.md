@@ -27,7 +27,7 @@ par mots-clés ; la page le dit au créateur.
 ```bash
 npm install
 npm run assets          # télécharge les emojis
-ELEVENLABS_API_KEY=… ACCESS_CODE=… npm start
+ELEVENLABS_API_KEY=… ADMIN_EMAIL=… ADMIN_PASSWORD=… npm start
 ```
 
 Une vidéo en ligne de commande : `npm run edit -- video.mp4 [musique.mp3]`.
@@ -41,7 +41,8 @@ Une vidéo en ligne de commande : `npm run edit -- video.mp4 [musique.mp3]`.
 | `CLAUDE_CODE_OAUTH_TOKEN` | À la place de la clé API : plan de montage par Claude Code, sur un abonnement Claude (jeton créé avec `claude setup-token`). Claude Code travaille alors dans le dossier du vault Motion-Brain, avec la skill `motion-brain`. |
 | `BRAIN_DIR` | Dossier qui contient `Motion-Brain/` et `.claude/skills/motion-brain`. Par défaut : `./brain`, sinon la racine du dépôt. |
 | `PLAN_BACKEND` | Force `api`, `claude-code` ou `keywords`. Par défaut : l'API si une clé est là, sinon Claude Code s'il est installé. |
-| `ACCESS_CODE` | Code demandé aux créateurs. Sans lui, le site est ouvert à tous. |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Le compte administrateur, créé au démarrage. C'est lui qui valide les comptes des créateurs. Sans ces deux variables, personne ne peut valider de compte. |
+| `KEEP_HOURS` | Durée de conservation des montages (336 h, soit 14 jours, par défaut). |
 | `PORT`, `DATA_DIR` | Port (3000) et dossier des montages (`./data`). |
 | `MAX_SECONDS`, `MAX_MB`, `KEEP_HOURS` | Limites : 180 s, 300 Mo, montages gardés 48 h. |
 | `RENDER_CONCURRENCY`, `CHROME_PATH` | Rendu : onglets en parallèle (3), navigateur à utiliser. |
@@ -57,12 +58,20 @@ Une machine avec Docker, 4 cœurs et 8 Go suffit ; un seul montage tourne à la 
 
 ```bash
 docker build -t creator-studio .
-docker run -d -p 3000:3000 -v studio-data:/data -e ELEVENLABS_API_KEY=… -e ANTHROPIC_API_KEY=… -e ACCESS_CODE=… creator-studio
+docker run -d -p 3000:3000 -v studio-data:/data -e ELEVENLABS_API_KEY=… -e ANTHROPIC_API_KEY=… -e ADMIN_EMAIL=… -e ADMIN_PASSWORD=… creator-studio
 ```
 
 ### Sur Railway
 
 1. New Project → Deploy from GitHub repo → choisir ce dépôt (le `Dockerfile` est détecté par `railway.json`).
-2. Variables : `ELEVENLABS_API_KEY`, `CLAUDE_CODE_OAUTH_TOKEN` (ou `ANTHROPIC_API_KEY`), `ACCESS_CODE`.
+2. Variables : `ELEVENLABS_API_KEY`, `CLAUDE_CODE_OAUTH_TOKEN` (ou `ANTHROPIC_API_KEY`), `ADMIN_EMAIL`, `ADMIN_PASSWORD`.
+3. Ajouter un volume monté sur `/data` : sans lui, les comptes, les montages et les b-rolls des créateurs sont effacés à chaque déploiement.
 3. Settings → Networking → Generate Domain : c'est le lien à donner aux créateurs.
 4. Prévoir au moins 4 vCPU / 8 Go pour le rendu. Un volume monté sur `/data` garde les montages entre deux déploiements (facultatif).
+
+## Comptes
+
+- Chaque créateur crée son compte ; il reste « en attente » et ne peut rien faire tant que l'administrateur ne l'a pas validé (onglet Comptes).
+- Mots de passe hachés avec scrypt, sessions en cookie `HttpOnly` / `SameSite=Lax` (et `Secure` en HTTPS), limite de tentatives de connexion, requêtes de modification refusées si elles ne viennent pas de la page du site.
+- Chaque créateur ne voit que ses montages (version d'avant et montage) et ses b-rolls ; l'administrateur voit tout.
+- Les b-rolls personnels sont réencodés à l'envoi (30 s maximum, sans son) et proposés à l'IA pour les montages de leur propriétaire.

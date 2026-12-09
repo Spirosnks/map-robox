@@ -99,19 +99,82 @@
   .rows i.ok { background: #E7F6EE; color: var(--green); } .rows i.ko { background: #FEF3F2; color: var(--red); } .rows i.run { background: #EEF2FF; color: var(--blue); }
   .empty { color: var(--mute); padding: 28px 0; }
   @media (max-width: 860px) { .cols { grid-template-columns: 1fr; gap: 8px; } .side { position: static; } .top > div { gap: 10px; padding: 0 12px; } .top nav a { padding: 8px 9px; font-size: 14px; } .brand small { display: none; } }
+
+  .auth { max-width: 420px; margin: 56px auto 0; }
+  .auth h1 { margin-top: 20px; }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; background: var(--soft); border-radius: 14px; margin: 22px 0 6px; }
+  .tabs button { height: 42px; margin: 0; border-radius: 10px; background: transparent; color: var(--mute); font-size: 15px; }
+  .tabs button[aria-selected=true] { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(11,13,18,.12); }
+  input[type=email], textarea { width: 100%; height: 46px; border: 1.5px solid var(--line); border-radius: 12px; padding: 0 14px; font: inherit; color: inherit; background: #fff; }
+  textarea { height: 84px; padding: 10px 14px; resize: vertical; }
+  .hint { font-size: 13px; color: var(--mute); margin-top: 6px; }
+  .msg.ok { background: #E7F6EE; color: var(--green); }
+  .msg.warn { background: #FFF6E5; color: #8A5A00; }
+  .who { display: flex; align-items: center; gap: 4px; margin-left: 8px; padding-left: 12px; border-left: 1px solid var(--line); }
+  .who span { font-size: 14px; font-weight: 600; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .link { width: auto; height: 36px; margin: 0; padding: 0 10px; border-radius: 10px; background: transparent; color: var(--mute); font-size: 14px; font-weight: 600; }
+  .link:hover { background: var(--soft); color: var(--ink); }
+  .link.danger { color: var(--red); }
+  .badge { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; margin-left: 6px; border-radius: 10px; background: var(--blue); color: #fff; font-size: 12px; font-weight: 700; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 8px; }
+  .pair figure { margin: 0; }
+  .pair figcaption { font-size: 14px; font-weight: 700; margin-bottom: 2px; display: flex; justify-content: space-between; align-items: baseline; }
+  .pair figcaption a { color: var(--blue); font-weight: 600; text-decoration: none; }
+  .pair video { margin-top: 6px; aspect-ratio: 9 / 16; max-height: none; object-fit: contain; }
+  .rows .row { display: flex; align-items: center; gap: 14px; padding: 12px 4px; border-bottom: 1px solid var(--line); }
+  .rows .row > button.open { flex: 1; min-width: 0; width: auto; height: auto; margin: 0; padding: 4px 0; background: transparent; color: inherit; text-align: left; display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 16px; border-radius: 8px; }
+  .rows .row > button.open span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rows .row small { color: var(--mute); white-space: nowrap; }
+  .rows .row .meta { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+  .rows .row .meta small { margin-left: 0; white-space: normal; }
+  .rows .row .meta b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .panel { border: 1px solid var(--line); border-radius: 16px; padding: 18px 18px 20px; margin: 0 0 26px; background: #fff; max-width: 560px; }
+  .panel h2 { margin: 0 0 4px; font-size: 16px; }
+  .panel button { height: 46px; margin-top: 16px; font-size: 15px; }
+  .check { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--mute); margin: -8px 0 16px; }
+  .card .foot { margin-top: auto; padding-top: 10px; display: flex; justify-content: space-between; align-items: center; }
+  .card .foot a { margin: 0; padding: 0; }
+  @media (max-width: 860px) { .who span { display: none; } .who { margin-left: 2px; padding-left: 6px; } }
+  @media (max-width: 560px) { .pair { grid-template-columns: 1fr; } .rows .row { flex-wrap: wrap; } }
 </style>
 </head>
 <body>
 <header class="top"><div>
   <div class="brand">BUIL<span>BLOX</span><small style="font-weight:600;color:var(--mute);font-size:14px"> · Studio créateurs</small></div>
-  <nav aria-label="Sections">
+  <nav aria-label="Sections" id="nav" hidden>
     <a href="#studio" data-v="studio">Monter</a>
     <a href="#mine" data-v="mine">Mes montages</a>
+    <a href="#brolls" data-v="brolls">B-rolls</a>
+    <a href="#admin" data-v="admin" id="navAdmin" hidden>Comptes<span class="badge" id="pendingBadge" hidden></span></a>
+    <div class="who"><span id="whoName"></span><a href="#account" data-v="account" title="Mon compte">Compte</a><button class="link" id="logout" type="button">Déconnexion</button></div>
   </nav>
 </div></header>
 <main>
-<div class="view" id="v-studio"><div class="cols"><div>
 
+<div class="auth" id="auth" hidden>
+  <h1>Studio créateurs</h1>
+  <p class="lead" style="margin-bottom:0">Connecte-toi pour envoyer tes vidéos et récupérer tes montages.</p>
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" id="tabIn" aria-selected="true">Connexion</button>
+    <button type="button" role="tab" id="tabUp" aria-selected="false">Créer un compte</button>
+  </div>
+  <form id="fIn">
+    <div class="field"><span>E-mail</span><input type="email" id="inEmail" autocomplete="username" required></div>
+    <div class="field"><span>Mot de passe</span><input type="password" id="inPass" autocomplete="current-password" required></div>
+    <button>Se connecter</button>
+    <div class="msg err" id="inErr" hidden role="alert"></div>
+  </form>
+  <form id="fUp" hidden>
+    <div class="field"><span>Nom ou pseudo</span><input type="text" id="upName" autocomplete="nickname" maxlength="60" required></div>
+    <div class="field"><span>E-mail</span><input type="email" id="upEmail" autocomplete="email" required></div>
+    <div class="field"><span>Mot de passe</span><input type="password" id="upPass" autocomplete="new-password" minlength="10" required><div class="hint" id="upHint">10 caractères minimum.</div></div>
+    <button>Demander un accès</button>
+    <div class="msg err" id="upErr" hidden role="alert"></div>
+    <div class="msg ok" id="upOk" hidden role="status">Demande envoyée. Tu pourras te connecter dès que l'administrateur aura validé ton compte.</div>
+  </form>
+</div>
+
+<div class="view" id="v-studio" hidden><div class="cols"><div>
   <section id="form">
     <h1>Dépose ta vidéo, on la monte.</h1>
     <p class="lead">Envoie ta vidéo face caméra déjà coupée. On ajoute les illustrations, les écrans Builblox et les sous-titres, calés sur ce que tu dis.</p>
@@ -137,10 +200,6 @@
         <span>Vidéo exemple <em>(le montage à imiter)</em></span>
         <div class="pick"><label for="reference">Choisir l'exemple</label><input type="file" id="reference" accept="video/*"><span id="rname">Aucun exemple</span></div>
       </div>
-      <div class="field" id="codeField" hidden>
-        <span>Code d'accès</span>
-        <input type="password" id="code" autocomplete="off">
-      </div>
       <button id="go" disabled>Monter ma vidéo</button>
       <div class="msg err" id="err" hidden role="alert"></div>
     </form>
@@ -148,7 +207,7 @@
 
   <section id="work" hidden>
     <h1 id="wtitle">Montage en cours</h1>
-    <p class="lead" id="wlead">Compte une dizaine de minutes pour une minute de vidéo. Tu peux fermer cette page et revenir avec le même lien.</p>
+    <p class="lead" id="wlead">Compte une dizaine de minutes pour une minute de vidéo. Tu peux fermer cette page : le montage t'attendra dans « Mes montages ».</p>
     <ol class="steps" id="steps" aria-live="polite">
       <li data-s="upload"><b></b>Envoi de la vidéo<span></span></li>
       <li data-s="transcribe"><b></b>Écoute de ce que tu dis<span></span></li>
@@ -163,8 +222,11 @@
   <section id="done" hidden>
     <h1>Ta vidéo est prête.</h1>
     <p class="lead" id="dlead"></p>
-    <video id="player" controls playsinline></video>
-    <a class="dl" id="dl">Télécharger la vidéo</a>
+    <div class="pair">
+      <figure><figcaption>Avant <a id="dlBefore">Télécharger</a></figcaption><video id="before" controls playsinline preload="metadata"></video></figure>
+      <figure><figcaption>Après <a id="dlAfter">Télécharger</a></figcaption><video id="player" controls playsinline preload="metadata"></video></figure>
+    </div>
+    <a class="dl" id="dl">Télécharger le montage</a>
     <div class="msg note" id="dnote" hidden></div>
     <button class="ghost" id="again2">Monter une autre vidéo</button>
   </section>
@@ -173,7 +235,7 @@
   <h2>Comment ça marche</h2>
   <ol class="how">
     <li><b>1</b><span><strong>Tu envoies ta vidéo</strong>Face caméra, déjà coupée, verticale.</span></li>
-    <li><b>2</b><span><strong>L'IA écoute ce que tu dis</strong>Elle choisit les illustrations, les chiffres et les écrans Builblox qui correspondent.</span></li>
+    <li><b>2</b><span><strong>L'IA écoute ce que tu dis</strong>Elle choisit les illustrations, les chiffres et les b-rolls qui correspondent, les tiens compris.</span></li>
     <li><b>3</b><span><strong>Tu récupères le montage</strong>Sous-titres, b-rolls et sons en place. Une dizaine de minutes par minute de vidéo.</span></li>
   </ol>
 </aside>
@@ -181,24 +243,124 @@
 
 <div class="view" id="v-mine" hidden>
   <h1>Mes montages</h1>
-  <p class="lead">Les vidéos envoyées depuis ce navigateur. Elles restent disponibles 48 heures.</p>
+  <p class="lead" id="mineLead">Tes vidéos envoyées, avec la version d'avant et le montage.</p>
+  <label class="check" id="allWrap" hidden><input type="checkbox" id="all"> Voir les montages de tous les créateurs</label>
   <div class="rows" id="rows"></div>
   <p class="empty" id="none" hidden>Aucun montage pour l'instant. <a href="#studio" style="color:var(--blue);font-weight:600;text-decoration:none">Monter une vidéo</a></p>
+</div>
+
+<div class="view" id="v-brolls" hidden>
+  <h1>B-rolls</h1>
+  <p class="lead">Les écrans Builblox et les trailers que le montage place tout seul, et tes propres b-rolls. Sous chaque carte : ce qu'il faut dire dans ta vidéo pour qu'il apparaisse.</p>
+  <form class="panel" id="fClip">
+    <h2>Ajouter un b-roll</h2>
+    <div class="hint" style="margin:0">Une vidéo courte, sans son, 30 secondes maximum. Elle ne sert que dans tes montages.</div>
+    <div class="field"><div class="pick"><label for="clip">Choisir la vidéo</label><input type="file" id="clip" accept="video/*" required><span id="cname">Aucune vidéo</span></div></div>
+    <div class="field"><span>Titre</span><input type="text" id="ctitle" maxlength="60" required></div>
+    <div class="field"><span>Ce qu'on y voit <em>(l'IA s'en sert pour savoir quand le placer)</em></span><textarea id="cwhen" maxlength="160" required></textarea></div>
+    <button id="cgo">Ajouter</button>
+    <div class="msg err" id="cerr" hidden role="alert"></div>
+  </form>
+  <div class="chips" id="chips" role="group" aria-label="Filtrer par catégorie"></div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<div class="view" id="v-admin" hidden>
+  <h1>Comptes</h1>
+  <p class="lead">Les créateurs qui demandent un accès apparaissent ici. Ils ne peuvent rien faire tant que tu ne les as pas validés.</p>
+  <div class="msg warn" id="volWarn" hidden style="margin:0 0 18px">Le stockage du serveur n'est pas permanent : les comptes, les montages et les b-rolls des créateurs seront effacés au prochain déploiement. Ajoute un volume monté sur <b>/data</b> dans Railway.</div>
+  <div class="rows" id="users"></div>
+</div>
+
+<div class="view" id="v-account" hidden>
+  <h1>Mon compte</h1>
+  <p class="lead" id="accLead"></p>
+  <form class="panel" id="fPw">
+    <h2>Changer de mot de passe</h2>
+    <div class="field"><span>Mot de passe actuel</span><input type="password" id="pwCur" autocomplete="current-password" required></div>
+    <div class="field"><span>Nouveau mot de passe</span><input type="password" id="pwNew" autocomplete="new-password" minlength="10" required><div class="hint">10 caractères minimum.</div></div>
+    <button>Enregistrer</button>
+    <div class="msg err" id="pwErr" hidden role="alert"></div>
+    <div class="msg ok" id="pwOk" hidden role="status">Mot de passe changé.</div>
+  </form>
 </div>
 </main>
 <script>
 const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter((k) => k != null)); return e; };
+const say = (id, text) => { $(id).textContent = text ?? $(id).textContent; $(id).hidden = text === null; };
+/* every request that changes something carries this header; the server refuses the others */
+async function api(path, {method = 'GET', body} = {}) {
+  const r = await fetch(path, {method, headers: {'x-bbx': '1', ...(body ? {'content-type': 'application/json'} : {})}, body: body ? JSON.stringify(body) : undefined, credentials: 'same-origin'});
+  let j = {}; try { j = await r.json(); } catch {}
+  if (r.status === 401 && !path.startsWith('/api/login')) { ME = null; paintAuth(); }
+  if (!r.ok) throw new Error(j.error || 'Erreur du serveur.');
+  return j;
+}
+let ME = null, CFG = {maxSeconds: 180, keepDays: 14};
+
+/* ───────── sign in, sign up ───────── */
+function tab(up) { $('fIn').hidden = up; $('fUp').hidden = !up; $('tabIn').setAttribute('aria-selected', !up); $('tabUp').setAttribute('aria-selected', up); }
+$('tabIn').addEventListener('click', () => tab(false)); $('tabUp').addEventListener('click', () => tab(true));
+$('fIn').addEventListener('submit', async (e) => {
+  e.preventDefault(); say('inErr', null);
+  try { await api('/api/login', {method: 'POST', body: {email: $('inEmail').value, password: $('inPass').value}}); $('inPass').value = ''; await boot(); }
+  catch (x) { say('inErr', x.message); }
+});
+$('fUp').addEventListener('submit', async (e) => {
+  e.preventDefault(); say('upErr', null); $('upOk').hidden = true;
+  try { await api('/api/signup', {method: 'POST', body: {name: $('upName').value, email: $('upEmail').value, password: $('upPass').value}}); $('fUp').reset(); $('upOk').hidden = false; }
+  catch (x) { say('upErr', x.message); }
+});
+$('logout').addEventListener('click', async () => { try { await api('/api/logout', {method: 'POST'}); } catch {} ME = null; history.replaceState(null, '', location.pathname); paintAuth(); });
+$('fPw').addEventListener('submit', async (e) => {
+  e.preventDefault(); say('pwErr', null); $('pwOk').hidden = true;
+  try { await api('/api/password', {method: 'POST', body: {current: $('pwCur').value, next: $('pwNew').value}}); $('fPw').reset(); $('pwOk').hidden = false; }
+  catch (x) { say('pwErr', x.message); }
+});
+
+function paintAuth() {
+  $('auth').hidden = Boolean(ME); $('nav').hidden = !ME;
+  if (!ME) { VIEWS.forEach((n) => ($('v-' + n).hidden = true)); document.querySelectorAll('video').forEach((v) => { v.pause(); v.removeAttribute('src'); }); return; }
+  $('whoName').textContent = ME.name || ME.email;
+  $('navAdmin').hidden = ME.role !== 'admin'; $('allWrap').hidden = ME.role !== 'admin';
+  $('accLead').textContent = `${ME.name} · ${ME.email}`;
+  route();
+}
+async function boot() {
+  const r = await api('/api/me');
+  ME = r.user; CFG = r;
+  $('vhint').textContent = `ou glisse-la ici · verticale, ${Math.round(r.maxSeconds / 60)} minutes maximum`;
+  $('upHint').textContent = `${r.minPassword} caractères minimum.`;
+  if (ME?.role === 'admin') { $('pendingBadge').hidden = !r.pending; $('pendingBadge').textContent = r.pending; $('volWarn').hidden = r.persistent !== false; }
+  paintAuth();
+  const open = new URLSearchParams(location.search).get('v');
+  if (ME && open) watch(open);
+}
+
+/* ───────── views ───────── */
+const VIEWS = ['studio', 'mine', 'brolls', 'admin', 'account'];
+function route() {
+  if (!ME) return;
+  let v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'studio';
+  if (v === 'admin' && ME.role !== 'admin') v = 'studio';
+  VIEWS.forEach((n) => ($('v-' + n).hidden = n !== v));
+  document.querySelectorAll('.top nav a').forEach((a) => a.dataset.v === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  if (v === 'mine') mine();
+  if (v === 'brolls') library(); else document.querySelectorAll('#grid video').forEach((x) => x.pause());
+  if (v === 'admin') users();
+}
+addEventListener('hashchange', route);
+
+/* ───────── upload and progress ───────── */
 const show = (id) => ['form', 'work', 'done'].forEach((s) => ($(s).hidden = s !== id));
 const ORDER = ['upload', 'transcribe', 'plan', 'render'];
 const STEP = {queued: 'upload', prepare: 'upload', transcribe: 'transcribe', plan: 'plan', render: 'render', finish: 'render'};
-let cfg = {maxSeconds: 180};
-
-fetch('/api/config').then((r) => r.json()).then((c) => { cfg = c; $('codeField').hidden = !c.code; $('vhint').textContent = `ou glisse-la ici · verticale, ${Math.round(c.maxSeconds / 60)} minutes maximum`; });
-
 const setVideo = (file) => { if (!file) return; $('vname').textContent = file.name; $('vhint').textContent = `${(file.size / 1048576).toFixed(0)} Mo`; $('go').disabled = false; };
 $('video').addEventListener('change', (e) => setVideo(e.target.files[0]));
 $('music').addEventListener('change', (e) => ($('mname').textContent = e.target.files[0]?.name ?? 'Aucune musique'));
 $('reference').addEventListener('change', (e) => ($('rname').textContent = e.target.files[0]?.name ?? 'Aucun exemple'));
+$('clip').addEventListener('change', (e) => ($('cname').textContent = e.target.files[0]?.name ?? 'Aucune vidéo'));
 const look = () => document.querySelector('input[name=look]:checked').value;
 document.querySelectorAll('input[name=look]').forEach((r) => r.addEventListener('change', () => ($('refField').hidden = look() !== 'reference')));
 const drop = $('drop');
@@ -215,22 +377,28 @@ function paint(step, pct, label) {
   });
   $('bar').style.width = `${Math.round(((at + (pct ?? 0)) / ORDER.length) * 100)}%`;
 }
-function fail(text) { $('werr').textContent = text; $('werr').hidden = false; $('again').hidden = false; $('wtitle').textContent = "Le montage n'a pas abouti"; $('wlead').hidden = true; document.querySelectorAll('#steps li.on').forEach((li) => (li.className = '')); }
+function fail(text) { say('werr', text); $('again').hidden = false; $('wtitle').textContent = "Le montage n'a pas abouti"; $('wlead').hidden = true; document.querySelectorAll('#steps li.on').forEach((li) => (li.className = '')); }
 
+let watching = 0;
 async function watch(id) {
-  show('work'); $('werr').hidden = true; $('again').hidden = true; $('wlead').hidden = false; $('wtitle').textContent = 'Montage en cours';
+  const turn = ++watching;
+  if (location.hash !== '#studio') { history.replaceState(null, '', `?v=${id}#studio`); route(); }
+  show('work'); $('werr').hidden = true; $('again').hidden = true; $('wlead').hidden = false; $('wtitle').textContent = 'Montage en cours'; paint('upload', 0, '');
   for (;;) {
+    if (turn !== watching || !ME) return;
     let j;
-    try { const r = await fetch(`/api/jobs/${id}`); j = await r.json(); if (!r.ok) return fail(j.error); }
-    catch { await new Promise((r) => setTimeout(r, 4000)); continue; }
+    try { j = await api(`/api/jobs/${id}`); }
+    catch (x) { if (!ME) return; if (/introuvable/.test(x.message)) return fail(x.message); await new Promise((r) => setTimeout(r, 4000)); continue; }
+    if (turn !== watching) return;
     if (j.status === 'error') return fail(j.error);
     if (j.status === 'done') {
       show('done');
-      $('player').src = `/api/jobs/${id}/video`; $('dl').href = `/api/jobs/${id}/video?dl=1`;
-      $('dlead').textContent = `${Math.round(j.result.seconds)} secondes, ${j.result.scenes} illustrations ajoutées. Le lien reste valable 48 heures.`;
-      if (j.result.look === 'reference') $('dlead').textContent += " Montage calqué sur ta vidéo exemple.";
+      $('player').src = `/api/jobs/${id}/video`; $('before').src = `/api/jobs/${id}/original`;
+      $('dl').href = $('dlAfter').href = `/api/jobs/${id}/video?dl=1`; $('dlBefore').href = `/api/jobs/${id}/original?dl=1`;
+      $('dlead').textContent = `${Math.round(j.result.seconds)} secondes, ${j.result.scenes} illustrations ajoutées. Disponible ${CFG.keepDays} jours.`;
+      if (j.result.look === 'reference') $('dlead').textContent += ' Montage calqué sur ta vidéo exemple.';
       $('dnote').hidden = j.result.by !== 'keywords';
-      $('dnote').textContent = "L'IA n'était pas disponible : cette version contient les sous-titres et les écrans Builblox repérés par mots-clés, sans les illustrations sur mesure.";
+      $('dnote').textContent = "L'IA n'était pas disponible : cette version contient les sous-titres et les écrans repérés par mots-clés, sans les illustrations sur mesure.";
       return;
     }
     const step = STEP[j.step] ?? 'upload';
@@ -238,61 +406,100 @@ async function watch(id) {
     await new Promise((r) => setTimeout(r, 2500));
   }
 }
-
-$('f').addEventListener('submit', (e) => {
+function send(url, data, onProgress) {
+  return new Promise((ok, ko) => {
+    const x = new XMLHttpRequest();
+    x.open('POST', url); x.setRequestHeader('x-bbx', '1');
+    x.upload.onprogress = (p) => p.lengthComputable && onProgress?.(p.loaded / p.total);
+    x.onerror = () => ko(new Error("L'envoi a échoué. Vérifie ta connexion et réessaie."));
+    x.onload = () => { let j = {}; try { j = JSON.parse(x.responseText); } catch {} if (x.status === 401) { ME = null; paintAuth(); } x.status === 200 ? ok(j) : ko(new Error(j.error || "L'envoi a échoué.")); };
+    x.send(data);
+  });
+}
+$('f').addEventListener('submit', async (e) => {
   e.preventDefault();
   const video = $('video').files[0];
   if (!video) return;
-  $('err').hidden = true;
+  say('err', null);
+  if (look() === 'reference' && !$('reference').files[0]) return say('err', 'Ajoute la vidéo exemple, ou choisis un autre style.');
   const data = new FormData();
-  data.append('code', $('code').value); data.append('video', video);
+  data.append('look', look()); data.append('video', video);
   if ($('music').files[0]) data.append('music', $('music').files[0]);
-  if (look() === 'reference' && !$('reference').files[0]) { $('err').textContent = 'Ajoute la vidéo exemple, ou choisis un autre style.'; $('err').hidden = false; return; }
-  data.append('look', look());
   if (look() === 'reference') data.append('reference', $('reference').files[0]);
-  show('work'); paint('upload', 0, '0 %');
-  const x = new XMLHttpRequest();
-  x.open('POST', '/api/jobs');
-  x.upload.onprogress = (p) => p.lengthComputable && paint('upload', p.loaded / p.total, `${Math.round((p.loaded / p.total) * 100)} %`);
-  x.onerror = () => { show('form'); $('err').textContent = "L'envoi a échoué. Vérifie ta connexion et réessaie."; $('err').hidden = false; };
-  x.onload = () => {
-    let j = {}; try { j = JSON.parse(x.responseText); } catch {}
-    if (x.status !== 200) { show('form'); $('err').textContent = j.error || "L'envoi a échoué."; $('err').hidden = false; return; }
-    history.replaceState(null, '', `?v=${j.id}#studio`); remember(j.id, video.name); watch(j.id);
-  };
-  x.send(data);
+  watching++; show('work'); $('werr').hidden = true; $('again').hidden = true; paint('upload', 0, '0 %');
+  try { const j = await send('/api/jobs', data, (p) => paint('upload', p, `${Math.round(p * 100)} %`)); history.replaceState(null, '', `?v=${j.id}#studio`); watch(j.id); }
+  catch (x) { show('form'); say('err', x.message); }
 });
-const reset = () => { history.replaceState(null, '', location.pathname + '#studio'); $('player').removeAttribute('src'); $('f').reset(); $('vname').textContent = 'Choisir une vidéo'; $('mname').textContent = 'Aucune musique'; $('rname').textContent = 'Aucun exemple'; $('refField').hidden = true; $('go').disabled = true; show('form'); };
+const reset = () => { watching++; history.replaceState(null, '', location.pathname + '#studio'); ['player', 'before'].forEach((v) => { $(v).pause(); $(v).removeAttribute('src'); }); $('f').reset(); $('vname').textContent = 'Choisir une vidéo'; $('mname').textContent = 'Aucune musique'; $('rname').textContent = 'Aucun exemple'; $('refField').hidden = true; $('go').disabled = true; show('form'); };
 $('again').addEventListener('click', reset); $('again2').addEventListener('click', reset);
-const open = new URLSearchParams(location.search).get('v');
-if (open) watch(open);
-/* views */
-const VIEWS = ['studio', 'mine'];
-function route() {
-  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'studio';
-  VIEWS.forEach((n) => ($('v-' + n).hidden = n !== v));
-  document.querySelectorAll('.top nav a').forEach((a) => a.dataset.v === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  if (v === 'mine') mine();
-}
-addEventListener('hashchange', route);
 
-const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
-
-/* my edits, remembered in this browser */
-const KEY = 'bbx_jobs';
-const mem = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
-const remember = (id, name) => { try { localStorage.setItem(KEY, JSON.stringify([{id, name, at: Date.now()}, ...mem().filter((j) => j.id !== id)].slice(0, 30))); } catch {} };
+/* ───────── my edits ───────── */
+const when = (t) => new Date(t).toLocaleString('fr-FR', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
+const STATE = {done: ['Prêt', 'ok'], error: ['Échec', 'ko'], running: ['En cours', 'run'], queued: ['En attente', 'run']};
+$('all').addEventListener('change', mine);
 async function mine() {
-  const list = mem(); $('none').hidden = list.length > 0;
-  const rows = await Promise.all(list.map(async (m) => {
-    let st = ['Expiré', ''];
-    try { const r = await fetch(`/api/jobs/${m.id}`); if (r.ok) { const j = await r.json(); st = j.status === 'done' ? ['Prêt', 'ok'] : j.status === 'error' ? ['Échec', 'ko'] : ['En cours', 'run']; } } catch { st = ['?', '']; }
-    const a = el('a', {href: `?v=${m.id}#studio`}, el('b', {textContent: m.name || 'Vidéo'}), el('i', {className: st[1], textContent: st[0]}), el('small', {textContent: new Date(m.at).toLocaleString('fr-FR', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})}));
-    return a;
+  let list = [];
+  try { list = await api('/api/jobs' + ($('all').checked ? '?all=1' : '')); } catch { return; }
+  $('none').hidden = list.length > 0;
+  $('rows').replaceChildren(...list.map((j) => {
+    const st = STATE[j.status] ?? ['?', ''];
+    const open = el('button', {type: 'button', className: 'open'}, el('span', {textContent: j.name || 'Vidéo'}), el('i', {className: st[1], textContent: st[0]}));
+    open.addEventListener('click', () => watch(j.id));
+    const del = el('button', {type: 'button', className: 'link danger', textContent: 'Supprimer'});
+    del.addEventListener('click', async () => { if (!confirm(`Supprimer « ${j.name} » ? La vidéo d'avant et le montage seront effacés.`)) return; try { await api(`/api/jobs/${j.id}`, {method: 'DELETE'}); mine(); } catch (x) { alert(x.message); } });
+    return el('div', {className: 'row'}, open, el('small', {textContent: (j.by ? j.by + ' · ' : '') + when(j.created)}), del);
   }));
-  $('rows').replaceChildren(...rows);
 }
-route();
+
+/* ───────── b-rolls ───────── */
+let LIB = [], group = 'Tout';
+function card(b) {
+  const shot = el('div', {className: 'shot'}, el('img', {src: b.poster, alt: '', loading: 'lazy'}));
+  const play = el('button', {type: 'button'}); play.setAttribute('aria-label', 'Lire : ' + b.title);
+  play.addEventListener('click', () => shot.replaceChildren(el('video', {src: b.video, controls: true, autoplay: true, loop: true, muted: true, playsInline: true})));
+  shot.append(play);
+  const hint = b.mine ? null : el('div', {className: 'say'}, el('em', {textContent: 'À dire : '}), b.say);
+  const dl = el('a', {href: b.video + (b.mine ? '?dl=1' : ''), textContent: 'Télécharger', download: 'builblox-' + b.id + '.mp4'});
+  let del = null;
+  if (b.mine) { del = el('button', {type: 'button', className: 'link danger', textContent: 'Supprimer'}); del.addEventListener('click', async () => { if (!confirm(`Supprimer le b-roll « ${b.title} » ?`)) return; try { await api(`/api/brolls/${b.id}`, {method: 'DELETE'}); library(); } catch (x) { alert(x.message); } }); }
+  return el('article', {className: 'card' + (b.tall ? ' tall' : '')}, shot, el('div', {className: 'body'}, el('h3', {textContent: b.title + (b.by ? ` · ${b.by}` : '')}), el('p', {textContent: b.text}), hint, el('div', {className: 'foot'}, dl, del)));
+}
+function drawLib() {
+  const groups = ['Tout', ...new Set(LIB.map((b) => b.group))];
+  if (!groups.includes(group)) group = 'Tout';
+  $('chips').replaceChildren(...groups.map((g) => { const c = el('button', {type: 'button', textContent: g}); c.setAttribute('aria-pressed', g === group); c.addEventListener('click', () => { group = g; drawLib(); }); return c; }));
+  $('grid').replaceChildren(...LIB.filter((b) => group === 'Tout' || b.group === group).map(card));
+}
+async function library() { try { LIB = await api('/api/library'); drawLib(); } catch {} }
+$('fClip').addEventListener('submit', async (e) => {
+  e.preventDefault(); say('cerr', null);
+  const data = new FormData(); data.append('title', $('ctitle').value); data.append('when', $('cwhen').value); data.append('video', $('clip').files[0]);
+  $('cgo').disabled = true; $('cgo').textContent = 'Envoi…';
+  try { await send('/api/brolls', data, (p) => ($('cgo').textContent = p < 1 ? `Envoi… ${Math.round(p * 100)} %` : 'Préparation…')); $('fClip').reset(); $('cname').textContent = 'Aucune vidéo'; group = 'Mes b-rolls'; await library(); }
+  catch (x) { say('cerr', x.message); }
+  $('cgo').disabled = false; $('cgo').textContent = 'Ajouter';
+});
+
+/* ───────── admin ───────── */
+const ROLE = {pending: ['En attente', 'run'], approved: ['Validé', 'ok'], disabled: ['Désactivé', 'ko']};
+async function users() {
+  let list = [];
+  try { list = await api('/api/admin/users'); } catch { return; }
+  const n = list.filter((u) => u.status === 'pending').length; $('pendingBadge').hidden = !n; $('pendingBadge').textContent = n;
+  const act = (u, action, label, cls, ask) => { const b = el('button', {type: 'button', className: 'link' + (cls ? ' ' + cls : ''), textContent: label}); b.addEventListener('click', async () => { if (ask && !confirm(ask)) return; try { await api(`/api/admin/users/${u.id}`, {method: 'POST', body: {action}}); users(); } catch (x) { alert(x.message); } }); return b; };
+  $('users').replaceChildren(...list.map((u) => {
+    const st = u.role === 'admin' ? ['Administrateur', 'ok'] : ROLE[u.status] ?? ['?', ''];
+    const meta = el('div', {className: 'meta'}, el('b', {textContent: u.name || u.email}), el('small', {textContent: `${u.email} · inscrit le ${when(u.created)} · ${u.jobs} montage${u.jobs > 1 ? 's' : ''}, ${u.brolls} b-roll${u.brolls > 1 ? 's' : ''}`}));
+    const row = el('div', {className: 'row'}, meta, el('i', {className: st[1], textContent: st[0]}));
+    if (u.role !== 'admin') {
+      if (u.status !== 'approved') row.append(act(u, 'approve', 'Valider'));
+      if (u.status === 'approved') row.append(act(u, 'disable', 'Désactiver'));
+      row.append(act(u, 'delete', 'Supprimer', 'danger', `Supprimer le compte de ${u.name || u.email}, ses montages et ses b-rolls ?`));
+    }
+    return row;
+  }));
+}
+boot().catch(() => paintAuth());
 </script>
 </body>
 </html>

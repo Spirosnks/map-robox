@@ -5,7 +5,7 @@ import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {bundle} from '@remotion/bundler';
 import {renderMedia, selectComposition} from '@remotion/renderer';
-import {FPS, makePlan, resolve, LOOKS, safeStyle} from './plan.mjs';
+import {FPS, makePlan, resolve, LOOKS, safeStyle, setCustomClips} from './plan.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const MAX_SECONDS = Number(process.env.MAX_SECONDS || 180);
@@ -54,7 +54,7 @@ export async function referenceSheets(file, dir) {
   return {sheets, step};
 }
 
-export async function runJob({dir, input, music, reference, look = 'builblox', mediaUrl, onStep = () => {}}) {
+export async function runJob({dir, input, music, reference, look = 'builblox', custom = [], mediaUrl, onStep = () => {}}) {
   const log = (m) => fs.appendFileSync(path.join(dir, 'log.txt'), `${new Date().toISOString()} ${m}\n`);
   onStep('prepare');
   const seconds = Number((await run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', input])).trim());
@@ -79,13 +79,22 @@ export async function runJob({dir, input, music, reference, look = 'builblox', m
     try { ref = await referenceSheets(reference, dir); log(`reference: ${ref.sheets.length} sheets, one frame every ${ref.step.toFixed(1)} s`); }
     catch (e) { log(`reference ignored: ${e.message}`); }
   }
-  const {plan, by, error} = await makePlan(words, log, ref);
+  setCustomClips(custom);
+  let made;
+  try { made = await makePlan(words, log, ref); } finally { setCustomClips([]); }
+  const {plan, by, error} = made;
   // the look: the reference's when the AI read one, a drawn one when the creator asked for variety, else Builblox
   const style = safeStyle(ref && by !== 'keywords' ? plan.style : look === 'varied' ? LOOKS[1 + Math.floor(Math.random() * (LOOKS.length - 1))] : null);
   const usedLook = ref && by !== 'keywords' ? 'reference' : look === 'varied' ? 'varied' : 'builblox';
   log(`plan by ${by}${error ? ` (${error})` : ''}: ${plan.scenes.length} scenes`);
   fs.writeFileSync(path.join(dir, 'plan.json'), JSON.stringify({by, error, plan}, null, 1));
   const inputProps = {video: mediaUrl('talk.mp4'), durationInFrames, music: musicFile ? mediaUrl('music.m4a') : null, style, ...resolve(plan, words, durationInFrames)};
+  // the creator's own clips: only theirs, fetched through the job's private URL
+  inputProps.scenes = inputProps.scenes.flatMap((sc) => {
+    if (sc.kind !== 'broll' || sc.clip !== 'custom') return [sc];
+    const c = custom.find((x) => x.id === sc.custom);
+    return c ? [{...sc, src: mediaUrl(`broll-${c.id}.mp4`), tall: Boolean(c.tall), frames: Math.max(15, Math.floor(c.seconds * FPS) - 2)}] : [];
+  });
   fs.writeFileSync(path.join(dir, 'props.json'), JSON.stringify(inputProps));
 
   onStep('render', 0);
