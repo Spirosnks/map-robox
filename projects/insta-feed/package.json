@@ -1,0 +1,1 @@
+{"name": "insta-feed", "private": true, "type": "module", "scripts": {"studio": "remotion studio src/index.ts"}}
