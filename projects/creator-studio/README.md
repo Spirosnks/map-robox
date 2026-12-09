@@ -30,7 +30,8 @@ Une vidéo en ligne de commande : `npm run edit -- video.mp4 [musique.mp3]`.
 |---|---|
 | `ELEVENLABS_API_KEY` | Transcription. Obligatoire. |
 | `ANTHROPIC_API_KEY` | Plan de montage par l'API Claude (`claude-opus-5-5`, modifiable avec `PLAN_MODEL`). |
-| `CLAUDE_CODE_OAUTH_TOKEN` | À la place de la clé API : plan de montage par Claude Code, sur un abonnement Claude (jeton créé avec `claude setup-token`). |
+| `CLAUDE_CODE_OAUTH_TOKEN` | À la place de la clé API : plan de montage par Claude Code, sur un abonnement Claude (jeton créé avec `claude setup-token`). Claude Code travaille alors dans le dossier du vault Motion-Brain, avec la skill `motion-brain`. |
+| `BRAIN_DIR` | Dossier qui contient `Motion-Brain/` et `.claude/skills/motion-brain`. Par défaut : `./brain`, sinon la racine du dépôt. |
 | `PLAN_BACKEND` | Force `api`, `claude-code` ou `keywords`. Par défaut : l'API si une clé est là, sinon Claude Code s'il est installé. |
 | `ACCESS_CODE` | Code demandé aux créateurs. Sans lui, le site est ouvert à tous. |
 | `PORT`, `DATA_DIR` | Port (3000) et dossier des montages (`./data`). |
@@ -50,3 +51,10 @@ Une machine avec Docker, 4 cœurs et 8 Go suffit ; un seul montage tourne à la 
 docker build -t creator-studio .
 docker run -d -p 3000:3000 -v studio-data:/data -e ELEVENLABS_API_KEY=… -e ANTHROPIC_API_KEY=… -e ACCESS_CODE=… creator-studio
 ```
+
+### Sur Railway
+
+1. New Project → Deploy from GitHub repo → choisir ce dépôt (le `Dockerfile` est détecté par `railway.json`).
+2. Variables : `ELEVENLABS_API_KEY`, `CLAUDE_CODE_OAUTH_TOKEN` (ou `ANTHROPIC_API_KEY`), `ACCESS_CODE`.
+3. Settings → Networking → Generate Domain : c'est le lien à donner aux créateurs.
+4. Prévoir au moins 4 vCPU / 8 Go pour le rendu. Un volume monté sur `/data` garde les montages entre deux déploiements (facultatif).

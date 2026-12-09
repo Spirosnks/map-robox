@@ -11,6 +11,5 @@ RUN npm install -g @anthropic-ai/claude-code
 COPY . .
 RUN node server/fetch-assets.mjs
 ENV PORT=3000 DATA_DIR=/data
-VOLUME /data
 EXPOSE 3000
 CMD ["node", "server/index.mjs"]

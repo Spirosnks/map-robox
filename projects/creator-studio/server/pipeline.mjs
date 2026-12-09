@@ -72,7 +72,7 @@ export async function runJob({dir, input, music, mediaUrl, onStep = () => {}}) {
   const serveUrl = await getBundle(), raw = path.join(dir, 'raw.mp4'), out = path.join(dir, 'final.mp4');
   const browserExecutable = process.env.CHROME_PATH || undefined;
   const composition = await selectComposition({serveUrl, id: 'Auto', inputProps, browserExecutable});
-  await renderMedia({composition, serveUrl, codec: 'h264', crf: 18, outputLocation: raw, inputProps, browserExecutable, concurrency: Number(process.env.RENDER_CONCURRENCY || 3), onProgress: ({progress}) => onStep('render', progress)});
+  await renderMedia({composition, serveUrl, codec: 'h264', crf: 21, outputLocation: raw, inputProps, browserExecutable, concurrency: Number(process.env.RENDER_CONCURRENCY || 3), onProgress: ({progress}) => onStep('render', progress)});
   onStep('finish');
   await run('ffmpeg', ['-y', '-v', 'error', '-i', raw, '-c:v', 'copy', '-af', 'loudnorm=I=-15:TP=-1.5:LRA=11', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', out]);
   fs.rmSync(raw, {force: true});

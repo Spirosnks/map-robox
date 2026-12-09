@@ -73,13 +73,29 @@ export async function planWithApi(words, log = () => {}) {
   }
 }
 
-/** The plan through the Claude Code command line, signed in with a Claude subscription (`claude setup-token`). */
+/** Where the Motion-Brain vault and its skill live: BRAIN_DIR, ./brain (the deployed copy) or the repository root. */
+export function brainDir() {
+  const here = path.dirname(new URL(import.meta.url).pathname);
+  for (const d of [process.env.BRAIN_DIR, path.join(here, '..', 'brain'), path.join(here, '..', '..', '..')]) {
+    if (d && fs.existsSync(path.join(d, 'Motion-Brain', '00 - Accueil', 'Accueil.md'))) return path.resolve(d);
+  }
+  return null;
+}
+
+const STUDY = `Before you plan, work as the motion designer of this team does: use the motion-brain skill. Read "Motion-Brain/00 - Accueil/Accueil.md", then "Motion-Brain/07 - Références/Synthèse des références.md" (the reference videos of the brand, measured shot by shot) and the notes of "Motion-Brain/01 - Principes" that deal with timing, rhythm and typography. Read at most 8 notes, read only, and apply their rules to the plan: how long a card stays, how often the picture changes, where the emphasis falls, how few words a card carries. Then answer with the JSON object only, with no comment before or after it.`;
+
+/** The plan through the Claude Code command line, signed in with a Claude subscription (`claude setup-token`).
+ *  It runs inside the Motion-Brain vault, with the motion-brain skill, when that folder is there. */
 export async function planWithClaudeCode(words, log = () => {}) {
+  const brain = brainDir();
+  const args = brain
+    ? ['-p', '--output-format', 'json', '--max-turns', '24', '--allowedTools', 'Read', 'Glob', 'Grep', 'Skill']
+    : ['-p', '--output-format', 'json', '--max-turns', '1'];
   const run = (prompt) => new Promise((ok, ko) => {
-    const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'plan-'));
-    const p = spawn(process.env.CLAUDE_BIN || 'claude', ['-p', '--output-format', 'json', '--max-turns', '1'], {cwd, stdio: ['pipe', 'pipe', 'pipe']});
+    const cwd = brain ?? fs.mkdtempSync(path.join(os.tmpdir(), 'plan-'));
+    const p = spawn(process.env.CLAUDE_BIN || 'claude', args, {cwd, stdio: ['pipe', 'pipe', 'pipe']});
     let out = '', err = '';
-    const timer = setTimeout(() => p.kill('SIGKILL'), 8 * 60_000);
+    const timer = setTimeout(() => p.kill('SIGKILL'), 12 * 60_000);
     p.stdout.on('data', (d) => (out += d)); p.stderr.on('data', (d) => (err += d));
     p.on('error', ko);
     p.on('close', (code) => {
@@ -89,12 +105,13 @@ export async function planWithClaudeCode(words, log = () => {}) {
     });
     p.stdin.end(prompt);
   });
-  const base = `${SYSTEM}\n\nDo not use any tool. Answer with the JSON object only.\n\n${ask(words)}`;
+  log(brain ? 'planning with the motion-brain skill' : 'planning without the vault (no Motion-Brain folder found)');
+  const base = `${SYSTEM}\n\n${brain ? STUDY : 'Do not use any tool. Answer with the JSON object only.'}\n\n${ask(words)}`;
   let text = await run(base);
   try { return parsePlan(text); }
   catch (e) {
     log(`plan rejected (${reason(e)})`);
-    text = await run(`${base}\n\nYour previous answer was:\n${text}\n\nIt is not valid: ${reason(e)}. Send the corrected JSON object only.`);
+    text = await run(`${SYSTEM}\n\nDo not use any tool.\n\n${ask(words)}\n\nYour previous answer was:\n${text}\n\nIt is not valid: ${reason(e)}. Send the corrected JSON object only.`);
     return parsePlan(text);
   }
 }
