@@ -38,7 +38,13 @@ const Tag: React.FC<{children: React.ReactNode; style?: React.CSSProperties; lig
   <div style={{display: 'inline-flex', alignItems: 'center', gap: 10, height: 50, padding: '0 22px', borderRadius: 25, background: light ? '#fff' : CARD, color: light ? INK : '#fff', border: light ? undefined : `1.5px solid ${EDGE}`, fontFamily: SANS, fontSize: 25, fontWeight: 600, whiteSpace: 'nowrap', ...style}}>{children}</div>
 );
 const Cap: React.FC<{children: React.ReactNode; style?: React.CSSProperties}> = ({children, style}) => <div style={{fontFamily: SANS, fontSize: 21, fontWeight: 600, letterSpacing: '0.14em', textTransform: 'uppercase', color: MUTE, ...style}}>{children}</div>;
-const Emo: React.FC<{c: string; size: number; style?: React.CSSProperties}> = ({c, size, style}) => <span style={{fontSize: size, lineHeight: 1, fontFamily: '"Noto Color Emoji", sans-serif', display: 'inline-block', ...style}}>{c}</span>;
+/* emojis are always the Apple drawings, as images */
+const APPLE = new Set(['1fa91', '1f48d', '1f382', '1f389', '1f3cb-fe0f', '1f3e2', '1f4e6', '1f319', '1f9f8', '1f964', '1f451', '1f3ae', '1f4b0', '1f4c8', '1f5d3-fe0f', '1f525', '1f4f8', '1f512']);
+const Emo: React.FC<{c: string; size: number; style?: React.CSSProperties}> = ({c, size, style}) => {
+  const code = Array.from(c).map((ch) => ch.codePointAt(0)!.toString(16)).join('-');
+  const name = APPLE.has(code) ? code : APPLE.has(code + '-fe0f') ? code + '-fe0f' : code.replace('-fe0f', '');
+  return <Img src={staticFile(`cap/emo/${name}.png`)} style={{width: size, height: size, display: 'inline-block', verticalAlign: 'middle', flexShrink: 0, ...style}} />;
+};
 const Roblox: React.FC<{size: number; color?: string}> = ({size, color = '#fff'}) => (
   <svg width={size} height={size} viewBox="0 0 100 100" style={{flexShrink: 0}}><g transform="rotate(15 50 50)"><path fill={color} fillRule="evenodd" d="M10 10h80v80H10Z M39 39v22h22V39Z" /></g></svg>
 );
@@ -59,8 +65,9 @@ const Mark: React.FC<{f: number; a: number; b: number; icon: string; small?: str
   const d = ci(f, [a + 1, a + 20], [1, 0], INOUT), p = sp(f, a + 4, 13, 190);
   return (
     <div style={{position: 'absolute', left: 0, right: 0, top: 84, display: 'flex', flexDirection: 'column', alignItems: 'center', opacity: o, fontFamily: SANS, textShadow: '0 4px 24px rgba(0,0,0,0.9)'}}>
+      {icon === 'bag' ? <Emo c="💰" size={190} style={{position: 'absolute', top: -14, transform: `scale(${sp(f, a + 1, 9, 210)}) rotate(${-8 + 8 * sp(f, a + 1, 9, 120)}deg)`, filter: 'drop-shadow(0 10px 24px rgba(0,0,0,0.7))'}} /> : null}
       <svg width={170} height={170} viewBox="0 0 100 100" style={{filter: 'drop-shadow(0 4px 14px rgba(0,0,0,0.8))'}}>
-        {ICONS[icon].map((path, i) => <path key={i} d={path} fill="none" stroke={icon === 'code' && i === 2 ? RED : '#fff'} strokeWidth={icon === 'code' && i === 2 ? 5 : 3.4} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={icon === 'code' && i === 2 ? ci(f, [a + 22, a + 32], [1, 0], EXPO) : d} />)}
+        {(ICONS[icon] ?? []).map((path, i) => <path key={i} d={path} fill="none" stroke={icon === 'code' && i === 2 ? RED : '#fff'} strokeWidth={icon === 'code' && i === 2 ? 5 : 3.4} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={icon === 'code' && i === 2 ? ci(f, [a + 22, a + 32], [1, 0], EXPO) : d} />)}
       </svg>
       {small ? <div style={{fontSize: 56, fontWeight: 700, letterSpacing: '0.02em', textTransform: 'uppercase', color: '#fff', transform: `scaleX(0.74) translateY(${(1 - p) * 20}px)`, opacity: p, marginTop: 14, whiteSpace: 'nowrap'}}>{small}</div> : null}
       <div style={{fontSize: 100, fontWeight: 700, letterSpacing: '0.01em', textTransform: 'uppercase', color: hot ? RED : SKY, transform: `scaleX(0.74) scale(${0.8 + 0.2 * sp(f, a + 9, 10, 230)})`, opacity: sp(f, a + 9), lineHeight: 1.02, whiteSpace: 'nowrap'}}>{big}</div>
@@ -155,13 +162,13 @@ const Vend: React.FC<{f: number}> = ({f}) => (
         {['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((d, i) => <div key={i} style={{width: 66, height: 86, borderRadius: 16, background: i === 0 ? BLUE : '#2B2D38', color: i === 0 ? '#fff' : MUTE, fontSize: 30, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${sp(f, 534 + i * 2, 12) * (i === 0 ? 1 + 0.14 * ci(f, [547, 551, 560], [0, 1, 0]) : 1)})`}}>{d}</div>)}
       </div>
     </Box></In>
-    <In f={f} at={547} out={568}><Tag>📦 1 fois par semaine</Tag></In>
+    <In f={f} at={547} out={568}><Tag><Emo c="📦" size={30} /> 1 fois par semaine</Tag></In>
   </Stage> : <Stage>
     <In f={f} at={571} out={606}><Box style={{width: 560, padding: '26px 40px 30px', textAlign: 'center'}}>
       <Cap>Il encaisse</Cap>
       <div style={{fontSize: 124, fontWeight: 700, letterSpacing: '-0.04em', color: GREEN, lineHeight: 1.1, fontVariantNumeric: 'tabular-nums'}}>+{nb(ci(f, [574, 606], [0, 384]))} €</div>
     </Box></In>
-    <In f={f} at={586} out={606}><Tag>🌙 pendant que tu dors</Tag></In>
+    <In f={f} at={586} out={606}><Tag><Emo c="🌙" size={30} /> pendant que tu dors</Tag></In>
   </Stage>
 );
 const Games: React.FC<{f: number}> = ({f}) => (
@@ -213,8 +220,8 @@ const Outro: React.FC<{f: number}> = ({f}) => (
       })}
     </div>
     <div style={{display: 'flex', gap: 14, height: 50, marginTop: 26}}>
-      <In f={f} at={1646} hold><Tag>🎮 fun</Tag></In>
-      <In f={f} at={1668} hold><Tag style={{color: '#0A7A45'}}>💰 très rentable</Tag></In>
+      <In f={f} at={1646} hold><Tag><Emo c="🎮" size={30} /> fun</Tag></In>
+      <In f={f} at={1668} hold><Tag style={{color: '#0A7A45'}}><Emo c="💰" size={30} /> très rentable</Tag></In>
     </div>
   </Stage>
 );
@@ -247,7 +254,7 @@ const Shot: React.FC<{name: string}> = ({name}) => <Img src={staticFile(`cap/${n
 const Url: React.FC<{f: number; text: string; at: number}> = ({f, text, at}) => (
   <div style={{position: 'absolute', left: 0, right: 0, top: 36, display: 'flex', justifyContent: 'center'}}>
     <div style={{display: 'flex', alignItems: 'center', gap: 14, width: 560, height: 64, padding: '0 28px', borderRadius: 32, background: '#fff', color: INK, fontFamily: SANS, fontSize: 36, fontWeight: 700, boxSizing: 'border-box', boxShadow: '0 0 0 6px rgba(79,116,255,0.25), 0 20px 50px -16px #000', transform: `scale(${0.9 + 0.1 * sp(f, at, 12, 200)})`, opacity: sp(f, at)}}>
-      <span style={{fontSize: 24}}>🔒</span>{text}
+      <span style={{fontSize: 24}}><Emo c="🔒" size={30} /></span>{text}
     </div>
   </div>
 );
@@ -277,10 +284,10 @@ const Method: React.FC<{f: number}> = ({f}) => {
           {flash > 0 ? <div style={{position: 'absolute', inset: 0, background: '#fff', opacity: flash}} /> : null}
           {f >= 1178 ? <div style={{position: 'absolute', inset: 16 * ci(f, [1178, 1186], [0, 1], EXPO), border: `6px dashed ${BLUE}`, borderRadius: 18, opacity: ci(f, [1178, 1182], [0, 1])}} /> : null}
         </Win>
-        {corner(1052, 1082, <>📈 TrackBlox</>)}
-        {corner(1094, 1126, <>🗓 30 derniers jours</>)}
-        {corner(1142, 1168, <>🔥 +721 % · $227,8 k / mois</>)}
-        {corner(1180, 1194, <>📸 screen</>)}
+        {corner(1052, 1082, <><Emo c="📈" size={30} /> TrackBlox</>)}
+        {corner(1094, 1126, <><Emo c="🗓" size={30} /> 30 derniers jours</>)}
+        {corner(1142, 1168, <><Emo c="🔥" size={30} /> +721 % · $227,8 k / mois</>)}
+        {corner(1180, 1194, <><Emo c="📸" size={30} /> screen</>)}
       </>
     );
   } else if (f < 1290) {
@@ -384,7 +391,7 @@ export const Short: React.FC = () => {
       {dark > 0.01 ? <AbsoluteFill style={{opacity: dark, background: `radial-gradient(ellipse 70% 40% at 50% 46%, rgba(79,116,255,0.2), rgba(21,22,29,0) 70%), ${BG}`}} /> : null}
       {split < 0.5 && dark < 0.5 ? <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,0.6), rgba(0,0,0,0) 34%)'}} /> : null}
 
-      <Mark f={f} a={3} b={104} icon="trend" small="Les business les plus" big="rentables" />
+      <Mark f={f} a={3} b={104} icon="bag" small="Les business les plus" big="rentables" />
       <Mark f={f} a={104} b={145} icon="bolt" small="Le dernier va te" big="choquer" hot />
       <Mark f={f} a={410} b={461} icon="vend" small="N° 2 · Distributeurs" big="automatiques" />
       <Mark f={f} a={609} b={675} icon="pad" small="N° 3 · Créer des jeux" big="Roblox" />
@@ -400,6 +407,7 @@ export const Short: React.FC = () => {
       {f >= 1004 && f < 1438 ? <div style={{position: 'absolute', inset: 0, opacity: split}}><Method f={f} /></div> : null}
 
       <Subs f={f} y={dark > 0.5 ? 1340 : split > 0.5 ? SEAM + 30 : 1320} />
+      <Audio src={staticFile('src/music.wav')} volume={0.1} />
       {SFX.map(([n, at, v], i) => <Sequence key={i} from={at} durationInFrames={45} layout="none"><Audio src={staticFile(`sfx/${n}.wav`)} volume={v * 0.6} /></Sequence>)}
     </AbsoluteFill>
   );
