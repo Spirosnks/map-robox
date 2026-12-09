@@ -20,8 +20,8 @@ const nb = (n: number) => Math.round(n).toLocaleString('en-US').replace(/,/g, ' 
 const SEAM = 860, SHIFT = 440;
 
 /* ───────── layout over time ───────── */
-const SPLITS: [number, number][] = [[145, 408], [461, 607], [675, 948], [1436, 1700]];
-const DARKS: [number, number][] = [[1003, 1438]];
+const SPLITS: [number, number][] = [[145, 408], [461, 607], [675, 948], [1003, 1700]];
+const DARKS: [number, number][] = [];
 const amount = (f: number, spans: [number, number][], lead = 0) => Math.max(0, ...spans.map(([a, b]) => sp(f, a - lead, 18, 140) * (b >= DURATION ? 1 : 1 - ci(f, [b - 2, b + 9], [0, 1], INOUT))));
 
 /* ───────── small parts ───────── */
@@ -220,7 +220,7 @@ const Outro: React.FC<{f: number}> = ({f}) => (
 );
 
 /* ───────── DARK: the method, on real Builblox screens ───────── */
-const WW = 940, WH = 760, SC = WW / 1280, WX = 70, WY = 470;
+const WW = 940, WH = 690, SC = WW / 1280, WX = 70, WY = 124;
 type Cam = {t: number; x: number; y: number; z: number};
 const CAM: Cam[] = [
   {t: 1004, x: 640, y: 380, z: 1}, {t: 1046, x: 640, y: 380, z: 1}, {t: 1058, x: 330, y: 300, z: 1.7}, {t: 1078, x: 420, y: 330, z: 1.5},
@@ -245,8 +245,8 @@ const Mouse: React.FC<{x: number; y: number; click?: number; f: number}> = ({x, 
 };
 const Shot: React.FC<{name: string}> = ({name}) => <Img src={staticFile(`cap/${name}.jpg`)} style={{position: 'absolute', left: 0, top: 0, width: 1280, height: 'auto'}} />;
 const Url: React.FC<{f: number; text: string; at: number}> = ({f, text, at}) => (
-  <div style={{position: 'absolute', left: 0, right: 0, top: 340, display: 'flex', justifyContent: 'center'}}>
-    <div style={{display: 'flex', alignItems: 'center', gap: 14, width: 620, height: 72, padding: '0 30px', borderRadius: 36, background: '#fff', color: INK, fontFamily: SANS, fontSize: 36, fontWeight: 700, boxSizing: 'border-box', boxShadow: '0 0 0 6px rgba(79,116,255,0.25), 0 20px 50px -16px #000', transform: `scale(${0.9 + 0.1 * sp(f, at, 12, 200)})`, opacity: sp(f, at)}}>
+  <div style={{position: 'absolute', left: 0, right: 0, top: 36, display: 'flex', justifyContent: 'center'}}>
+    <div style={{display: 'flex', alignItems: 'center', gap: 14, width: 560, height: 64, padding: '0 28px', borderRadius: 32, background: '#fff', color: INK, fontFamily: SANS, fontSize: 36, fontWeight: 700, boxSizing: 'border-box', boxShadow: '0 0 0 6px rgba(79,116,255,0.25), 0 20px 50px -16px #000', transform: `scale(${0.9 + 0.1 * sp(f, at, 12, 200)})`, opacity: sp(f, at)}}>
       <span style={{fontSize: 24}}>🔒</span>{text}
     </div>
   </div>
@@ -284,14 +284,42 @@ const Method: React.FC<{f: number}> = ({f}) => {
       </>
     );
   } else if (f < 1290) {
-    const n = Math.max(0, Math.round((f - 1240) * 2.6));
+    const ASK = 'Fais-moi une idée de jeu similaire', sent = f >= 1256;
+    const typed = ASK.slice(0, Math.max(0, Math.round((f - 1214) * 1.05))), n = Math.max(0, Math.round((f - 1263) * 4.2));
+    const up = sp(f, 1256, 16, 190);
     body = (
-      <div style={{position: 'absolute', left: 0, right: 0, top: 400, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 22, fontFamily: SANS}}>
-        <In f={f} at={1195}><div style={{display: 'flex', alignItems: 'center', gap: 14, color: '#fff', fontSize: 40, fontWeight: 700}}><span style={{width: 56, height: 56, borderRadius: 16, background: '#fff', color: INK, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 34}}>✦</span>ChatGPT</div></In>
-        <In f={f} at={1200} style={{alignSelf: 'flex-end', marginRight: 110}}><div style={{width: 330, height: 186, borderRadius: 20, overflow: 'hidden', border: '3px solid rgba(255,255,255,0.2)', position: 'relative'}}><Img src={staticFile('cap/game0.jpg')} style={{position: 'absolute', left: -196, top: -6, width: 660}} /></div></In>
-        <In f={f} at={1212} style={{alignSelf: 'flex-end', marginRight: 110}}><div style={{padding: '16px 26px', borderRadius: '26px 26px 6px 26px', background: '#fff', color: INK, fontSize: 32, fontWeight: 600}}>Fais-moi une idée de jeu similaire</div></In>
-        <In f={f} at={1236} style={{alignSelf: 'flex-start', marginLeft: 110}}><Box style={{width: 700, padding: '20px 28px', fontSize: 32, lineHeight: 1.34, fontWeight: 500, minHeight: 190, borderRadius: '6px 26px 26px 26px'}}><Cap style={{color: SKY, marginBottom: 8}}>Idée de jeu</Cap>{IDEA.slice(0, n)}{n < IDEA.length ? <span style={{color: SKY}}>▍</span> : null}</Box></In>
-      </div>
+      <>
+        <Url f={f} at={1194} text="chatgpt.com" />
+        <Win f={f} at={1194}>
+          <div style={{position: 'absolute', inset: 0, fontFamily: SANS, color: INK}}>
+            <div style={{position: 'absolute', left: 32, top: 26, display: 'flex', alignItems: 'center', gap: 14, fontSize: 36, fontWeight: 700, letterSpacing: '-0.02em'}}><Img src={staticFile('cap/openai.svg')} style={{width: 48, height: 48}} />ChatGPT</div>
+            {!sent ? <div style={{position: 'absolute', left: 0, right: 0, top: 150, textAlign: 'center', fontSize: 50, fontWeight: 600, letterSpacing: '-0.03em', opacity: sp(f, 1198)}}>Comment puis-je t'aider ?</div> : (
+              <>
+                <div style={{position: 'absolute', right: 40, top: 100, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 10, opacity: up, transform: `translateY(${(1 - up) * 240}px)`}}>
+                  <div style={{width: 230, height: 130, borderRadius: 18, overflow: 'hidden', border: '2px solid #E3E4EA', position: 'relative'}}><Img src={staticFile('cap/game0.jpg')} style={{position: 'absolute', left: -136, top: -4, width: 460}} /></div>
+                  <div style={{padding: '14px 24px', borderRadius: 28, background: '#F1F1F4', fontSize: 31, fontWeight: 500}}>{ASK}</div>
+                </div>
+                {f >= 1262 ? <div style={{position: 'absolute', left: 36, top: 322, display: 'flex', gap: 16, width: 800}}>
+                  <div style={{width: 52, height: 52, borderRadius: 26, border: '2px solid #E3E4EA', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0}}><Img src={staticFile('cap/openai.svg')} style={{width: 30, height: 30}} /></div>
+                  <div style={{fontSize: 31, lineHeight: 1.36, fontWeight: 500, paddingTop: 4}}><b>Idée de jeu · </b>{IDEA.slice(0, n)}{n < IDEA.length ? <span style={{color: BLUE}}>▍</span> : null}</div>
+                </div> : null}
+              </>
+            )}
+            {/* the prompt box: screenshot attached, the ask typed, then sent */}
+            <div style={{position: 'absolute', left: 40, right: 40, bottom: 34, borderRadius: 36, background: '#fff', border: `2.5px solid ${sent ? '#E3E4EA' : BLUE}`, boxShadow: sent ? '0 10px 30px -14px rgba(11,13,18,0.3)' : '0 0 0 7px rgba(79,116,255,0.16), 0 16px 40px -16px rgba(11,13,18,0.35)', padding: '20px 22px 18px 26px', transform: `translateY(${(1 - sp(f, 1197, 16, 160)) * 60}px) scale(${1 - 0.03 * ci(f, [1255, 1258, 1264], [0, 1, 0])})`, opacity: sp(f, 1197)}}>
+              {!sent ? <div style={{width: 150, height: 86, borderRadius: 14, overflow: 'hidden', border: '2px solid #E3E4EA', position: 'relative', marginBottom: 14, transform: `scale(${sp(f, 1202, 11, 230)})`, transformOrigin: '0 100%'}}><Img src={staticFile('cap/game0.jpg')} style={{position: 'absolute', left: -88, top: -3, width: 300}} /></div> : null}
+              <div style={{fontSize: 34, fontWeight: 500, minHeight: 46, color: sent || !typed ? '#9A9FAE' : INK}}>{sent ? 'Poser une question' : typed || 'Poser une question'}{!sent && typed ? <span style={{color: BLUE, opacity: f % 16 < 9 ? 1 : 0}}>|</span> : null}</div>
+              <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 12}}>
+                <div style={{width: 52, height: 52, borderRadius: 26, border: '2px solid #E3E4EA', fontSize: 36, lineHeight: '46px', textAlign: 'center', color: '#5B6170'}}>+</div>
+                <div style={{width: 58, height: 58, borderRadius: 29, background: !sent && typed.length > 3 ? INK : '#D5D7DE', display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${1 - 0.18 * ci(f, [1254, 1257, 1262], [0, 1, 0])})`}}>
+                  <svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 19V6M6 12l6-6 6 6" fill="none" stroke="#fff" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                </div>
+              </div>
+            </div>
+            {f >= 1240 && f < 1266 ? <Mouse x={ci(f, [1240, 1254], [600, 858], INOUT)} y={ci(f, [1240, 1254], [420, 622], INOUT)} f={f} click={1256} /> : null}
+          </div>
+        </Win>
+      </>
     );
   } else if (f < 1352) {
     const z = ci(f, [1290, 1304, 1338, 1350], [1.25, 1.62, 1.62, 1.75], INOUT), s = SC * z, paste = ci(f, [1306, 1309], [0, 1]);
@@ -329,12 +357,12 @@ const Method: React.FC<{f: number}> = ({f}) => {
 
 /* ───────── sound effects under his voice ───────── */
 const SFX: [string, number, number][] = [
-  ['whoosh1', 3, 0.25], ['whoosh2', 104, 0.25], ['whoosh3', 145, 0.3], ['pop', 269, 0.25], ['pop', 281, 0.25], ['pop', 303, 0.25], ['tick', 322, 0.25], ['success', 352, 0.18],
-  ['whoosh1', 408, 0.3], ['whoosh2', 461, 0.3], ['pop', 489, 0.25], ['pop', 517, 0.25], ['pop', 547, 0.25], ['count', 574, 0.2],
-  ['whoosh3', 607, 0.3], ['whoosh1', 675, 0.3], ['count', 768, 0.25], ['impact', 798, 0.25], ['pop', 909, 0.3], ['whoosh2', 948, 0.3],
-  ['whoosh3', 1003, 0.35], ['keys', 1012, 0.2], ['click', 1060, 0.45], ['click', 1092, 0.45], ['click', 1109, 0.45], ['pop', 1142, 0.3], ['impact', 1181, 0.25], ['pop', 1212, 0.25], ['keys', 1240, 0.18],
-  ['whoosh1', 1290, 0.25], ['pop', 1307, 0.3], ['click', 1340, 0.45], ['whoosh2', 1352, 0.25], ['success', 1378, 0.25], ['click', 1418, 0.45], ['whoosh3', 1436, 0.3], ['count', 1448, 0.25],
-  ['pop', 1492, 0.25], ['pop', 1501, 0.25], ['pop', 1510, 0.25], ['success', 1600, 0.25], ['pop', 1646, 0.25], ['pop', 1668, 0.25],
+  ['s_swish1', 3, 0.2], ['s_swish2', 104, 0.2], ['s_swish3', 145, 0.22], ['s_pop', 215, 0.26], ['s_pop', 269, 0.22], ['s_pop', 281, 0.22], ['s_pop', 303, 0.22], ['s_ding', 352, 0.2],
+  ['s_swish1', 408, 0.2], ['s_swish2', 461, 0.22], ['s_pop', 489, 0.24], ['s_pop', 517, 0.24], ['s_tap', 547, 0.26], ['s_ding', 604, 0.16],
+  ['s_swish3', 607, 0.2], ['s_swish1', 675, 0.22], ['s_pop', 730, 0.24], ['s_chime', 798, 0.2], ['s_pop', 854, 0.22], ['s_thump', 909, 0.3], ['s_swish2', 948, 0.2],
+  ['s_swish3', 1003, 0.24], ['s_tap', 1060, 0.3], ['s_tap', 1092, 0.3], ['s_tap', 1109, 0.3], ['s_pop', 1142, 0.24], ['s_thump', 1181, 0.26], ['s_swish1', 1194, 0.18], ['s_pop', 1202, 0.2], ['s_tap', 1256, 0.3],
+  ['s_swish2', 1290, 0.18], ['s_pop', 1307, 0.26], ['s_tap', 1340, 0.3], ['s_swish3', 1352, 0.18], ['s_chime', 1378, 0.22], ['s_tap', 1418, 0.3], ['s_swish1', 1438, 0.18], ['s_ding', 1480, 0.18],
+  ['s_pop', 1492, 0.22], ['s_pop', 1501, 0.22], ['s_pop', 1510, 0.22], ['s_chime', 1600, 0.22], ['s_pop', 1646, 0.22], ['s_pop', 1668, 0.22],
 ];
 
 export const Short: React.FC = () => {
@@ -369,7 +397,7 @@ export const Short: React.FC = () => {
         {f >= 1438 && f < 1484 ? <Pay f={f} /> : null}
         {f >= 1486 ? <Outro f={f} /> : null}
       </div>
-      {f >= 1004 && f < 1438 ? <div style={{position: 'absolute', inset: 0, opacity: dark}}><Method f={f} /></div> : null}
+      {f >= 1004 && f < 1438 ? <div style={{position: 'absolute', inset: 0, opacity: split}}><Method f={f} /></div> : null}
 
       <Subs f={f} y={dark > 0.5 ? 1340 : split > 0.5 ? SEAM + 30 : 1320} />
       {SFX.map(([n, at, v], i) => <Sequence key={i} from={at} durationInFrames={45} layout="none"><Audio src={staticFile(`sfx/${n}.wav`)} volume={v * 0.6} /></Sequence>)}
