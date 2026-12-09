@@ -11,7 +11,7 @@ import {EMOJIS} from './emoji.mjs';
 export const FPS = 30;
 const ICONS = ['trend', 'bolt', 'vend', 'pad', 'code', 'star', 'clock', 'rocket', 'idea', 'target', 'cross', 'check'];
 const CLIPS = ['home', 'trackblox', 'filter', 'topgame', 'capture', 'chatgpt', 'paste', 'ready', 'publish',
-  'players', 'gamepage', 'revenue', 'gamepasses', 'geo', 'forecast', 'thumbnail', 'model3d', 'creategame', 'ideas', 'analysis', 'result', 'results', 'download'];
+  'players', 'gamepage', 'revenue', 'gamepasses', 'geo', 'forecast', 'thumbnail', 'model3d', 'creategame', 'ideas', 'analysis', 'result', 'results', 'download', 'trailer'];
 const emoji = z.string().refine((e) => EMOJIS.includes(e), 'emoji not in the allowed list');
 const range = {from: z.number().int().min(0), to: z.number().int().min(0)};
 const short = (n) => z.string().min(1).max(n);
@@ -22,7 +22,7 @@ const Scene = z.discriminatedUnion('kind', [
   z.object({kind: z.literal('list'), ...range, label: short(16), title: short(14), emoji: emoji.nullish(), rows: z.array(z.object({emoji: emoji.nullish(), label: short(16), value: z.string().max(8).default(''), at: z.number().int().min(0)})).min(1).max(3), tag: short(30).nullish()}),
   z.object({kind: z.literal('strike'), ...range, label: short(26), text: short(30), emoji: emoji.nullish(), at: z.number().int().min(0).nullish()}),
   z.object({kind: z.literal('compare'), ...range, items: z.array(z.object({emoji: z.union([emoji, z.literal('roblox')]), label: short(16)})).min(2).max(3), winner: z.number().int().min(0).max(2), at: z.number().int().min(0).nullish(), tags: z.array(short(18)).max(2).default([])}),
-  z.object({kind: z.literal('broll'), ...range, clip: z.enum(CLIPS), game: z.enum(['moto', 'school', 'neon', 'jungle', 'tower']).nullish(), ask: z.string().max(60).nullish(), idea: z.string().max(130).nullish(), caption: z.string().max(28).nullish()}),
+  z.object({kind: z.literal('broll'), ...range, clip: z.enum(CLIPS), trailer: z.enum(['anime', 'gta', 'templerun']).nullish(), start: z.number().min(0).max(20).nullish(), game: z.enum(['moto', 'school', 'neon', 'jungle', 'tower']).nullish(), ask: z.string().max(60).nullish(), idea: z.string().max(130).nullish(), caption: z.string().max(28).nullish()}),
 ]);
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 export const Style = z.object({accent: hex.nullish(), panel: hex.nullish(), subsWords: z.number().int().min(1).max(3).nullish(), subsUpper: z.boolean().nullish(), subsKey: z.enum(['italic', 'color', 'pill']).nullish()});
@@ -68,6 +68,7 @@ Scene kinds:
   thumbnail (typing a prompt in Builblox Miniatures and getting a generated Roblox thumbnail; needs at least 5 seconds), model3d (typing a prompt in Builblox 3D models and getting an animated 3D character; needs at least 5 seconds),
   creategame (typing a game idea in Builblox, the plan being written, the finished game, then the download button; needs at least 6 seconds), result (one finished game made with Builblox playing in the online studio; optional "game": moto, school, neon, jungle or tower — vary it), results (several finished games in quick cuts), download (clicking "Download for Roblox Studio"),
   ideas (the game-ideas search), analysis (the idea analysis tool).
+  trailer (real gameplay footage of a complete game built with Builblox; "trailer": anime = an anime arena fight, gta = an open-world city with cars and police, templerun = an endless runner in a temple; optional "start" = seconds to skip, to show a different moment). This is the default b-roll whenever the speaker says the AI builds the whole game, talks about a complete or finished game, says "for example this game", or describes what kind of game you can make. Pick the trailer closest to what they describe and alternate between them when it comes up several times.
   If the video never talks about making a Roblox game with Builblox, use no broll at all.
 
 "keywords" are the numbers of the words to highlight in the subtitles (blue italics): 1 word out of 6 at most, the ones that carry the meaning (figures, the product, the punchline). Never a function word.
@@ -160,7 +161,7 @@ export function planByKeywords(words) {
   const keywords = [], scenes = [];
   w.forEach((t, i) => { if (/\d/.test(t) || /^(builblox|trackblox|roblox|chatgpt|argent|rentable|million|milliard|gratuit|money|prompt)/.test(t)) keywords.push(i); });
   const TRIG = [['home', /^builblox\.?com|^builbloxcom/], ['trackblox', /^trackblox/], ['filter', /^(filtre|filtres|filter|derniers)/], ['topgame', /^(cartonne|explose|marche)/], ['capture', /^(screen|screenshot|capture)/], ['chatgpt', /^chatgpt/], ['paste', /^(colles?|coller|prompt|paste)/], ['ready', /^(pret|ready)/], ['publish', /^(publie|publies|publier|publish)/]];
-  const FREE = [['revenue', /^(genere|rapporte|revenus?|gagne)/], ['gamepasses', /^(gamepass|gamepasses|pass)/], ['geo', /^(pays|countries|geographie)/], ['thumbnail', /^(miniatures?|thumbnails?)/], ['model3d', /^(3d|modeles?)/], ['download', /^(telecharge|telecharger|telecharges|download)/], ['players', /^(joueurs|players)/]];
+  const FREE = [['revenue', /^(genere|rapporte|revenus?|gagne)/], ['gamepasses', /^(gamepass|gamepasses|pass)/], ['geo', /^(pays|countries|geographie)/], ['thumbnail', /^(miniatures?|thumbnails?)/], ['model3d', /^(3d|modeles?)/], ['download', /^(telecharge|telecharger|telecharges|download)/], ['players', /^(joueurs|players)/], ['trailer', /^(complet|complets|entier|construit|exemple)/]];
   const hits = [];
   let last = -1;
   w.forEach((t, i) => { const k = TRIG.findIndex(([, re], j) => j > last && re.test(t)); if (k >= 0) { hits.push([i, TRIG[k][0]]); last = k; return; } const fr = FREE.find(([c, re]) => re.test(t) && !hits.some((h) => h[1] === c)); if (fr && (!hits.length || i - hits[hits.length - 1][0] > 4)) hits.push([i, fr[0]]); });

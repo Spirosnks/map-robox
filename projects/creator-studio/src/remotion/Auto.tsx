@@ -260,7 +260,7 @@ export const SCRIPTS: Record<string, Script> = {
     cycle: {names: seq('moto', 3), x: 689, y: 48, w: 591, h: 752, from: 0}},
 };
 GAMES.forEach(([g, n]) => { SCRIPTS[`result_${g}`] = {tag: ['✅', 'ton jeu est prêt'], tagAt: 0.3, green: true, shots: [[`x/st_${g}`, 0]], cam: GAMECAM, cycle: {names: seq(g, n), x: 689, y: 48, w: 591, h: 752, from: 0}}; });
-export const CLIP_SECONDS: Record<string, number> = {filter: 11, players: 7, gamepage: 9, revenue: 5, gamepasses: 7, geo: 6, forecast: 5, thumbnail: 9, model3d: 10, creategame: 12, ideas: 4, analysis: 4, results: 9, download: 4, result_moto: 4, result_school: 4, result_neon: 4, result_jungle: 4, result_tower: 4};
+export const CLIP_SECONDS: Record<string, number> = {trailer: 6, filter: 11, players: 7, gamepage: 9, revenue: 5, gamepasses: 7, geo: 6, forecast: 5, thumbnail: 9, model3d: 10, creategame: 12, ideas: 4, analysis: 4, results: 9, download: 4, result_moto: 4, result_school: 4, result_neon: 4, result_jungle: 4, result_tower: 4};
 const Scripted: React.FC<{f: number; a: number; b: number; sc: Script}> = ({f, a, b, sc}) => {
   const d = Math.max(1, b - a), u = (f - a) / d, F = (x: number) => Math.round(a + d * x);
   const shot = [...sc.shots].reverse().find(([, from]) => u >= from) ?? sc.shots[0];
@@ -281,9 +281,9 @@ const Scripted: React.FC<{f: number; a: number; b: number; sc: Script}> = ({f, a
   );
 };
 const IDEA = 'Un jeu où tu élèves des animaux, tu les vends et tu agrandis ta ferme. Map colorée, boutique et classement.';
-export const Clip: React.FC<{clip: string; durationInFrames: number}> = ({clip, durationInFrames}) => {
+export const Clip: React.FC<{clip: string; trailer?: string; durationInFrames: number}> = ({clip, trailer, durationInFrames}) => {
   const f = useCurrentFrame();
-  return <AbsoluteFill style={{background: '#0B0D12'}}><div style={{position: 'absolute', left: 30 - WX, top: 30 - WY, width: 1080, height: 1920}}><Broll f={f} s={{kind: 'broll', clip, a: 0, b: durationInFrames} as any} first={false} /></div></AbsoluteFill>;
+  return <AbsoluteFill style={{background: '#0B0D12'}}><div style={{position: 'absolute', left: 30 - WX, top: 30 - WY, width: 1080, height: 1920}}><Broll f={f} s={{kind: 'broll', clip, trailer, a: 0, b: durationInFrames} as any} first={false} /></div></AbsoluteFill>;
 };
 const Broll: React.FC<{f: number; s: Scene; first: boolean}> = ({f, s, first}) => {
   const {a, b} = s, d = Math.max(1, b - a), u = (f - a) / d, F = (x: number) => Math.round(a + d * x);
@@ -355,6 +355,17 @@ const Broll: React.FC<{f: number; s: Scene; first: boolean}> = ({f, s, first}) =
       </>
     );
     if (clip === 'ready') { tag = <>✓ ton jeu est prêt</>; tagAt = F(0.3); }
+  }
+  if (clip === 'trailer') {
+    const T: Record<string, [string, boolean, number]> = {anime: ['anime_pc', false, 180], gta: ['gta_pc', false, 30], templerun: ['templerun_mobile', true, 60]};
+    const names = Object.keys(T), [file, tall, skip] = T[names.includes(s.trailer) ? s.trailer : names[Math.floor(a / 5) % names.length]], src = staticFile(`clips/trailers/${file}.mp4`), from = Math.round((s.start ?? 0) * 30) + skip;
+    body = (
+      <Sequence from={a} layout="none">
+        {tall ? <OffthreadVideo src={src} muted startFrom={from} style={{position: 'absolute', left: 0, top: 0, width: WW, height: WH, objectFit: 'cover', filter: 'blur(26px) brightness(0.6)', transform: 'scale(1.15)'}} /> : null}
+        <OffthreadVideo src={src} muted startFrom={from} style={tall ? {position: 'absolute', left: (WW - WH * 0.5625) / 2, top: 0, width: WH * 0.5625, height: WH} : {position: 'absolute', left: 0, top: 0, width: WW, height: WH, objectFit: 'cover', transform: `scale(${1.02 + (f - a) * 0.0006})`}} />
+      </Sequence>
+    );
+    tag = <><Emo c="🎮" size={30} />créé avec Builblox</>; tagAt = F(0.15);
   }
   const key = clip === 'result' ? `result_${GAMES.some(([g]) => g === s.game) ? s.game : GAMES[Math.floor(a / 7) % GAMES.length][0]}` : clip, sc = SCRIPTS[key];
   if (sc) { url = sc.url ?? 'builblox.com'; body = <Scripted f={f} a={a} b={b} sc={sc} />; if (sc.tag) { tag = <><Emo c={sc.tag[0]} size={30} />{sc.tag[1]}</>; tagAt = F(sc.tagAt ?? 0.25); } }
