@@ -1,11 +1,12 @@
 import React from 'react';
 import {Composition} from 'remotion';
-import {POSTS, Post, Reel, Reel3D} from './posts';
+import {POSTS, Post, Reel, Reel3D, ReelTrack} from './posts';
 
 export const Root: React.FC = () => (
   <>
     {Object.keys(POSTS).map((id) => <Composition key={id} id={id} component={Post as any} defaultProps={{id}} width={1080} height={1350} fps={30} durationInFrames={210} />)}
     <Composition id="reel-1-games" component={Reel} width={1080} height={1920} fps={30} durationInFrames={376} />
-    <Composition id="reel-2-3d-model" component={Reel3D} width={1080} height={1920} fps={30} durationInFrames={388} />
+    <Composition id="reel-2-3d-model" component={Reel3D} width={1080} height={1920} fps={30} durationInFrames={300} />
+    <Composition id="reel-3-trackblox" component={ReelTrack} width={1080} height={1920} fps={30} durationInFrames={340} />
   </>
 );

@@ -143,5 +143,5 @@ export const VFrame: React.FC<{src: string; w: number; h: number; r?: number; fr
 export const Sfx: React.FC<{at: number; name: string; vol?: number}> = ({at, name, vol = 0.5}) => <Sequence from={Math.max(0, at)} layout="none"><Audio src={staticFile(`sfx/${name}.wav`)} volume={vol} /></Sequence>;
 
 /* soft key taps while a prompt is being typed, and the calm bed under an animated post */
-export const Typing: React.FC<{from: number; to: number; vol?: number}> = ({from, to, vol = 0.32}) => <Sequence from={from} durationInFrames={Math.max(1, Math.min(148, to - from))} layout="none"><Audio src={staticFile('sfx/typing.wav')} volume={vol} /></Sequence>;
-export const Bed: React.FC<{len: number; vol?: number}> = ({len, vol = 0.15}) => <Audio src={staticFile('sfx/music.wav')} volume={(f) => vol * interpolate(f, [0, 12, len - 24, len - 2], [0, 1, 1, 0], clamp)} />;
+export const Typing: React.FC<{from: number; to: number; vol?: number}> = ({from, to, vol = 0.5}) => <Sequence from={from} durationInFrames={Math.max(1, Math.min(176, to - from))} layout="none"><Audio src={staticFile('sfx/typing.wav')} volume={vol} /></Sequence>;
+export const Bed: React.FC<{len: number; vol?: number; name?: string}> = ({len, vol = 0.5, name = 'bed_a'}) => <Audio src={staticFile(`sfx/${name}.wav`)} volume={(f) => vol * interpolate(f, [0, 12, len - 24, len - 2], [0, 1, 1, 0], clamp)} />;
