@@ -45,7 +45,7 @@ Une vidéo en ligne de commande : `npm run edit -- video.mp4 [musique.mp3]`.
 | `KEEP_HOURS` | Durée de conservation des montages (336 h, soit 14 jours, par défaut). |
 | `PORT`, `DATA_DIR` | Port (3000) et dossier des montages (`./data`). |
 | `MAX_SECONDS`, `MAX_MB`, `KEEP_HOURS` | Limites : 180 s, 300 Mo, montages gardés 48 h. |
-| `RENDER_CONCURRENCY`, `CHROME_PATH` | Rendu : onglets en parallèle (3), navigateur à utiliser. |
+| `RENDER_CONCURRENCY`, `CHROME_PATH` | Rendu : onglets en parallèle (par défaut selon la mémoire du serveur : 3 à partir de 7 Go, 2 à partir de 3,5 Go, sinon 1), navigateur à utiliser. |
 
 ## Ressources hors dépôt
 

@@ -1,3 +1,4 @@
+import os from 'node:os';
 // One job, start to finish: normalise the upload, transcribe it, plan the edit, render it.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -20,6 +21,12 @@ const run = (cmd, args) => new Promise((ok, ko) => {
 
 let bundled;
 /** The Remotion bundle is built once per server start. */
+const memoryLimitGb = () => {
+  for (const f of ['/sys/fs/cgroup/memory.max', '/sys/fs/cgroup/memory/memory.limit_in_bytes']) {
+    try { const n = Number(fs.readFileSync(f, 'utf8').trim()); if (n > 0 && n < 1e14) return n / 2 ** 30; } catch {}
+  }
+  return os.totalmem() / 2 ** 30;
+};
 export const getBundle = () => (bundled ??= bundle({entryPoint: path.join(ROOT, 'src/remotion/index.ts'), publicDir: path.join(ROOT, 'public')}));
 
 // the product names are new words, so speech recognition spells them its own way
@@ -101,7 +108,18 @@ export async function runJob({dir, input, music, reference, look = 'builblox', c
   const serveUrl = await getBundle(), raw = path.join(dir, 'raw.mp4'), out = path.join(dir, 'final.mp4');
   const browserExecutable = process.env.CHROME_PATH || undefined;
   const composition = await selectComposition({serveUrl, id: 'Auto', inputProps, browserExecutable});
-  await renderMedia({composition, serveUrl, codec: 'h264', crf: 21, outputLocation: raw, inputProps, browserExecutable, concurrency: Number(process.env.RENDER_CONCURRENCY || 3), onProgress: ({progress}) => onStep('render', progress)});
+  // The renderer is killed by the host when it outgrows the container's memory, so size it to what is there.
+  const gb = memoryLimitGb();
+  const want = Number(process.env.RENDER_CONCURRENCY) || (gb >= 7 ? 3 : gb >= 3.5 ? 2 : 1);
+  const render = (concurrency) => renderMedia({composition, serveUrl, codec: 'h264', crf: 21, outputLocation: raw, inputProps, browserExecutable, concurrency,
+    offthreadVideoCacheSizeInBytes: (gb >= 7 ? 512 : 192) * 1024 * 1024, offthreadVideoThreads: 2, x264Preset: 'veryfast',
+    onProgress: ({progress}) => onStep('render', progress)});
+  try { await render(want); }
+  catch (e) {
+    if (want === 1 || !/SIGKILL|quit with signal|Target closed|out of memory/i.test(String(e?.message))) throw e;
+    onStep('render', 0);
+    await render(1);
+  }
   onStep('finish');
   await run('ffmpeg', ['-y', '-v', 'error', '-i', raw, '-c:v', 'copy', '-af', 'loudnorm=I=-15:TP=-1.5:LRA=11', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', out]);
   fs.rmSync(raw, {force: true});

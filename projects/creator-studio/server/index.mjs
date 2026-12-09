@@ -63,7 +63,10 @@ async function next() {
     for (const f of [j.input, 'audio.mp3', 'reference-in', 'music-in']) fs.rmSync(path.join(dir, f), {force: true});
     fs.rmSync(path.join(dir, 'ref'), {recursive: true, force: true});
   } catch (e) {
-    j.status = 'error'; j.error = String(e.message ?? e).slice(0, 400);
+    j.status = 'error';
+    const raw = String(e.message ?? e);
+    console.error(`job ${j.id} failed:`, raw.slice(0, 1500));
+    j.error = /SIGKILL|quit with signal|out of memory/i.test(raw) ? 'Le serveur a manqué de mémoire pendant le rendu. Réessaie ; si ça recommence, préviens l\'équipe Builblox.' : raw.split('\n')[0].slice(0, 240);
     for (const f of [j.input, 'audio.mp3', 'reference-in', 'music-in']) fs.rmSync(path.join(dir, f), {force: true});
     console.error(`[${j.id}]`, e);
   }
