@@ -395,3 +395,57 @@ export const ReelTrack: React.FC = () => {
     </AbsoluteFill>
   );
 };
+
+/* carousel "top 5": the month's highest-earning games as TrackBlox estimates them, counted down, then the source */
+const TOP: {img: string; name: string; by: string; rev: string; players: string; age: string}[] = [
+  {img: 'img/top_0.jpg', name: 'Anime Pixel Legends', by: 'FairsGames', rev: '$762.4K', players: '717,941', age: '1 month old'},
+  {img: 'img/top_2.jpg', name: 'Steal An Egg', by: 'and Collect Rare Pets', rev: '$662.1K', players: '369,509', age: '5 months old'},
+  {img: 'img/top_3.jpg', name: 'Brookhaven RP', by: 'Voldex', rev: '$505.6K', players: '338,231', age: '6.6 years old'},
+  {img: 'img/top_1.jpg', name: 'Adopt Me!', by: 'Uplift Games', rev: '$487.1K', players: '414,300', age: '9.4 years old'},
+  {img: 'img/top_4.jpg', name: 'Blox Fruits', by: 'Gamer Robot Inc', rev: '$354.5K', players: '287,210', age: '7.9 years old'},
+];
+const Chip: React.FC<{children: React.ReactNode}> = ({children}) => <div style={{display: 'flex', alignItems: 'center', gap: 12, height: 68, padding: '0 26px', borderRadius: 999, fontFamily: FONT, fontSize: 30, fontWeight: 500, color: '#fff', background: 'rgba(12,14,22,.72)', boxShadow: 'inset 0 0 0 1.5px rgba(255,255,255,.18)'}}>{children}</div>;
+const TopSlide: React.FC<{i: number}> = ({i}) => {
+  const f = useCurrentFrame(); const count = `${i + 1} / 7`;
+  if (i === 0) return (
+    <AbsoluteFill><Aurora shape="rise" />
+      <Pad><Rise at={0}><Tag><Icon name="chart" size={28} />This month on Roblox</Tag></Rise><Rise at={6}><H size={112} style={{marginTop: 36}}>{'The 5 games\nthat made the\nmost money.'}</H></Rise></Pad>
+      {[4, 3, 2, 1, 0].map((k) => { const p = prog(f, 14 + (4 - k) * 5, 28); return <div key={k} style={{position: 'absolute', left: 90 + k * 150, top: 760 + (1 - p) * 200 + Math.abs(k - 2) * 26, opacity: p, transform: `rotate(${(k - 2) * 5}deg)`, zIndex: 5 - Math.abs(k - 2)}}><Frame src={TOP[k].img} w={330} h={196} r={30} style={{padding: 7}} /></div>; })}
+      <Rise at={34} style={{position: 'absolute', left: 72, top: 1050}}><P size={40} color="rgba(255,255,255,.88)">With the numbers. Swipe.</P></Rise>
+      <Foot right={count} />
+    </AbsoluteFill>
+  );
+  if (i === 6) return (
+    <AbsoluteFill><Aurora shape="dome" lift={-6} />
+      <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center'}}>
+        <Rise at={0}><H size={128} align="center">How do I know?</H></Rise>
+        <Rise at={10} y={60} style={{marginTop: 60}}>
+          <div style={{width: 900, padding: 44, borderRadius: 48, boxSizing: 'border-box', background: 'linear-gradient(180deg, rgba(24,28,44,.92), rgba(11,13,21,.92))', boxShadow: 'inset 0 1.5px 0 rgba(255,255,255,.2), inset 0 0 0 1.5px rgba(255,255,255,.09), 0 40px 100px rgba(0,6,40,.55)', textAlign: 'center'}}>
+            <div style={{display: 'flex', justifyContent: 'center'}}><Tag><Icon name="chart" size={28} />TrackBlox</Tag></div>
+            <H size={72} align="center" style={{marginTop: 26}}>{'I used TrackBlox\non builblox.com'}</H>
+            <P size={34} align="center" style={{marginTop: 20}}>Every Roblox game, tracked live: players, revenue, growth.</P>
+          </div>
+        </Rise>
+        <Rise at={22}><Pill size={40} glow style={{marginTop: 60}}>builblox.com</Pill></Rise>
+      </AbsoluteFill>
+      <Foot right={count} />
+    </AbsoluteFill>
+  );
+  const rank = 6 - i, g = TOP[rank - 1];
+  return (
+    <AbsoluteFill><Aurora shape={i % 2 ? 'corner' : 'rise'} />
+      <div style={{position: 'absolute', left: 72, top: 150, display: 'flex', alignItems: 'center', gap: 26}}>
+        <Rise at={0}><Glass w={150} h={120} r={38} tint={0.16}><div style={{fontFamily: FONT, fontSize: 70, fontWeight: 600, color: '#fff', letterSpacing: '-0.04em'}}>#{rank}</div></Glass></Rise>
+        <Rise at={4}><div><H size={70}>{g.name}</H><P size={32} style={{marginTop: 4}}>{g.by}</P></div></Rise>
+      </div>
+      <Rise at={8} y={70} style={{position: 'absolute', left: 72, top: 330}}><Frame src={g.img} w={936} h={536} r={48} /></Rise>
+      <div style={{position: 'absolute', left: 72, right: 72, top: 900}}>
+        <Rise at={16}><div style={{fontFamily: FONT, fontSize: 200, fontWeight: 600, letterSpacing: '-0.06em', lineHeight: 1, color: '#fff', textShadow: '0 20px 80px rgba(58,99,255,.8)'}}>{g.rev}</div></Rise>
+        <Rise at={20}><P size={38} color="rgba(255,255,255,.85)" style={{marginTop: 8}}>estimated revenue this month</P></Rise>
+        <Rise at={24} style={{display: 'flex', gap: 14, marginTop: 34}}><Chip><span style={{width: 12, height: 12, borderRadius: 6, background: '#4ADE80', boxShadow: '0 0 12px #4ADE80'}} />{g.players} playing now</Chip><Chip>{g.age}</Chip></Rise>
+      </div>
+      <Foot top right={count} />
+    </AbsoluteFill>
+  );
+};
+[0, 1, 2, 3, 4, 5, 6].forEach((i) => { POSTS[`top5-${i + 1}`] = () => <TopSlide i={i} />; });
