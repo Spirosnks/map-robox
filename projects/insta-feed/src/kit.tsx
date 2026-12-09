@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, Img, continueRender, delayRender, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig, Easing} from 'remotion';
+import {AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, continueRender, delayRender, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig, Easing} from 'remotion';
 
 /* Builblox feed kit: dark canvas, a soft aurora in the brand blues, glass pieces, a prompt box, framed product captures. */
 export const INK = '#07080C', CREAM = '#FAFAF7', BLUE = '#3A63FF', SKY = '#8FB4FF', ICE = '#E8F0FF', VIOLET = '#7B5CFF', CYAN = '#3CCBFF';
@@ -86,7 +86,7 @@ export const Glass: React.FC<{w: number; h?: number; r?: number; style?: React.C
   <div style={{width: w, height: h, borderRadius: r, position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', background: `linear-gradient(160deg, rgba(255,255,255,${tint + 0.12}) 0%, rgba(255,255,255,${tint * 0.4}) 45%, rgba(10,14,40,.28) 100%)`, backdropFilter: 'blur(28px) saturate(1.3)', boxShadow: 'inset 0 1.500px 0 rgba(255,255,255,.55), inset 0 0 0 1.500px rgba(255,255,255,.16), inset 0 -30px 60px rgba(120,160,255,.14), 0 40px 90px rgba(0,6,40,.55)', ...style}}>{children}</div>
 );
 
-export const Prompt: React.FC<{text: string; typed?: number; w?: number; dark?: boolean; chip?: string; press?: number; size?: number; lines?: number}> = ({text, typed, w = 860, dark, chip = 'Créer', press = 0, size = 40, lines = 2}) => {
+export const Prompt: React.FC<{text: string; typed?: number; w?: number; dark?: boolean; chip?: string; press?: number; size?: number; lines?: number}> = ({text, typed, w = 860, dark, chip = 'Build', press = 0, size = 40, lines = 2}) => {
   const f = useCurrentFrame();
   const n = typed === undefined ? text.length : Math.max(0, Math.min(text.length, Math.floor(typed)));
   const typing = typed !== undefined && n < text.length;
@@ -130,3 +130,14 @@ export const Foot: React.FC<{right?: string; dark?: boolean; top?: boolean}> = (
   </div>
 );
 export const pop = (f: number, fps: number, at: number, cfg = {damping: 16, stiffness: 150, mass: 0.9}) => spring({frame: f - at, fps, config: cfg});
+
+/* a moving capture (gameplay, the 3D viewer) in the same lit frame */
+export const VFrame: React.FC<{src: string; w: number; h: number; r?: number; from?: number; style?: React.CSSProperties; children?: React.ReactNode}> = ({src, w, h, r = 36, from = 0, style, children}) => (
+  <div style={{width: w, height: h, borderRadius: r, padding: 10, background: 'linear-gradient(180deg, rgba(255,255,255,.34), rgba(255,255,255,.08))', boxShadow: '0 50px 120px rgba(0,6,50,.6), inset 0 1.500px 0 rgba(255,255,255,.6)', boxSizing: 'border-box', position: 'relative', ...style}}>
+    <div style={{width: '100%', height: '100%', borderRadius: r - 10, overflow: 'hidden', position: 'relative', background: '#0b0c10'}}>
+      <OffthreadVideo src={staticFile(src)} startFrom={from} muted style={{width: '100%', height: '100%', objectFit: 'cover', display: 'block'}} />
+      {children}
+    </div>
+  </div>
+);
+export const Sfx: React.FC<{at: number; name: string; vol?: number}> = ({at, name, vol = 0.5}) => <Sequence from={Math.max(0, at)} layout="none"><Audio src={staticFile(`sfx/${name}.wav`)} volume={vol} /></Sequence>;
