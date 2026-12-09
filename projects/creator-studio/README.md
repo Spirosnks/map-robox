@@ -1,0 +1,52 @@
+# Builblox · Studio créateurs
+
+Un mini site : le créateur dépose sa vidéo face caméra (déjà coupée) et récupère la même vidéo montée —
+illustrations animées, écrans Builblox, sous-titres mot à mot — sans rien régler.
+
+## Ce qui se passe pour chaque vidéo
+
+1. **Préparation** — la vidéo est mise au format vertical 1080×1920, 30 i/s (`ffmpeg`).
+2. **Transcription** — ElevenLabs Scribe renvoie chaque mot avec son instant.
+3. **Plan de montage** — Claude lit la transcription et décide quoi afficher, sur quels mots
+   (`server/plan.mjs`). Le plan est validé, puis converti en images.
+4. **Rendu** — Remotion dessine le plan par-dessus la vidéo (`src/remotion/Auto.tsx`), puis le son est normalisé.
+
+Si l'IA n'est pas joignable, la vidéo sort quand même, avec les sous-titres et les écrans Builblox repérés
+par mots-clés ; la page le dit au créateur.
+
+## Lancer
+
+```bash
+npm install
+npm run assets          # télécharge les emojis
+ELEVENLABS_API_KEY=… ACCESS_CODE=… npm start
+```
+
+Une vidéo en ligne de commande : `npm run edit -- video.mp4 [musique.mp3]`.
+
+## Réglages (variables d'environnement)
+
+| Variable | Rôle |
+|---|---|
+| `ELEVENLABS_API_KEY` | Transcription. Obligatoire. |
+| `ANTHROPIC_API_KEY` | Plan de montage par l'API Claude (`claude-opus-5-5`, modifiable avec `PLAN_MODEL`). |
+| `CLAUDE_CODE_OAUTH_TOKEN` | À la place de la clé API : plan de montage par Claude Code, sur un abonnement Claude (jeton créé avec `claude setup-token`). |
+| `PLAN_BACKEND` | Force `api`, `claude-code` ou `keywords`. Par défaut : l'API si une clé est là, sinon Claude Code s'il est installé. |
+| `ACCESS_CODE` | Code demandé aux créateurs. Sans lui, le site est ouvert à tous. |
+| `PORT`, `DATA_DIR` | Port (3000) et dossier des montages (`./data`). |
+| `MAX_SECONDS`, `MAX_MB`, `KEEP_HOURS` | Limites : 180 s, 300 Mo, montages gardés 48 h. |
+| `RENDER_CONCURRENCY`, `CHROME_PATH` | Rendu : onglets en parallèle (3), navigateur à utiliser. |
+
+## Ressources hors dépôt
+
+`public/cap`, `public/clips`, `public/thumbs` (captures du site Builblox et miniatures), `public/sfx` et
+`public/emo` ne sont pas versionnés. Il faut les fournir au serveur avant de construire l'image.
+
+## Mettre en ligne
+
+Une machine avec Docker, 4 cœurs et 8 Go suffit ; un seul montage tourne à la fois, les autres attendent.
+
+```bash
+docker build -t creator-studio .
+docker run -d -p 3000:3000 -v studio-data:/data -e ELEVENLABS_API_KEY=… -e ANTHROPIC_API_KEY=… -e ACCESS_CODE=… creator-studio
+```

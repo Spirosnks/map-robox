@@ -1,0 +1,3 @@
+// Emojis the edit may use. They are drawn from Apple emoji images, fetched by `npm run assets`.
+export const EMOJIS = ['💰', '💸', '💵', '🤑', '📈', '📉', '🔥', '🚀', '⭐', '👑', '🎮', '🕹️', '🧸', '🪑', '💍', '🎂', '🎉', '🏋️', '🏢', '🏠', '📦', '🌙', '☀️', '🥤', '🍔', '🚗', '✈️', '📱', '💻', '🖥️', '⌨️', '🧠', '💡', '🎯', '✅', '❌', '⚠️', '⏰', '⏳', '📅', '🗓', '📸', '🎬', '🎨', '🛠️', '🔒', '🔑', '🛒', '🏆', '🥇', '👀', '😱', '😴', '😎', '🤯', '👶', '🧑‍💻', '👥', '🌍', '❤️', '👍', '🙌', '💪', '🤝', '🎁', '📚', '🎓', '🏦', '🧾', '🤖'];
+export const emojiFile = (c) => Array.from(c).map((ch) => ch.codePointAt(0).toString(16)).filter((h) => h !== 'fe0f').join('-');

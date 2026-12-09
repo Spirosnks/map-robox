@@ -1,0 +1,9 @@
+node_modules
+data
+out
+public/cap
+public/clips
+public/thumbs
+public/emo
+public/sfx
+.env

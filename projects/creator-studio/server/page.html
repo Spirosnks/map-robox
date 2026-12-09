@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Builblox · Montage automatique</title>
+<style>
+  :root { --ink: #0B0D12; --mute: #6B7385; --line: #E6E8EE; --blue: #335FFF; --soft: #F5F7FB; --red: #D92D20; --green: #0A7A45; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: #fff; }
+  main { max-width: 560px; margin: 0 auto; padding: 40px 20px 64px; }
+  .brand { font-weight: 800; letter-spacing: -0.02em; font-size: 18px; }
+  .brand span { color: var(--blue); }
+  h1 { font-size: 32px; line-height: 1.15; letter-spacing: -0.03em; margin: 28px 0 8px; }
+  p.lead { color: var(--mute); margin: 0 0 28px; }
+  label.drop { display: block; border: 2px dashed var(--line); border-radius: 18px; padding: 34px 20px; text-align: center; cursor: pointer; background: var(--soft); transition: border-color .15s, background .15s; }
+  label.drop:hover, label.drop.over { border-color: var(--blue); background: #EEF2FF; }
+  label.drop strong { display: block; font-size: 17px; }
+  label.drop small { color: var(--mute); }
+  input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .field { margin-top: 18px; }
+  .field > span { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .field > span em { font-weight: 400; font-style: normal; color: var(--mute); }
+  input[type=text], input[type=password] { width: 100%; height: 46px; border: 1.5px solid var(--line); border-radius: 12px; padding: 0 14px; font: inherit; color: inherit; background: #fff; }
+  input:focus-visible, button:focus-visible, label.drop:focus-within { outline: 3px solid rgba(51,95,255,.35); outline-offset: 2px; }
+  .pick { display: flex; align-items: center; gap: 12px; }
+  .pick label { flex: none; height: 46px; padding: 0 16px; border: 1.5px solid var(--line); border-radius: 12px; display: inline-flex; align-items: center; cursor: pointer; font-weight: 600; font-size: 14px; }
+  .pick span { color: var(--mute); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  button { width: 100%; height: 54px; margin-top: 26px; border: 0; border-radius: 14px; background: var(--blue); color: #fff; font: inherit; font-weight: 700; font-size: 17px; cursor: pointer; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.ghost { background: #fff; color: var(--ink); border: 1.5px solid var(--line); margin-top: 12px; }
+  .msg { margin-top: 16px; padding: 12px 14px; border-radius: 12px; font-size: 15px; }
+  .msg.err { background: #FEF3F2; color: var(--red); }
+  .msg.note { background: var(--soft); color: var(--mute); }
+  ol.steps { list-style: none; padding: 0; margin: 24px 0 0; }
+  ol.steps li { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); color: var(--mute); }
+  ol.steps li b { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; font-size: 13px; }
+  ol.steps li.on { color: var(--ink); font-weight: 600; }
+  ol.steps li.on b { border-color: var(--blue); border-top-color: transparent; animation: spin .9s linear infinite; }
+  ol.steps li.ok { color: var(--ink); }
+  ol.steps li.ok b { background: var(--green); border-color: var(--green); color: #fff; }
+  ol.steps li span { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; margin-top: 18px; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--blue); transition: width .4s; }
+  video { width: 100%; max-height: 70vh; border-radius: 18px; background: #000; margin-top: 20px; }
+  a.dl { display: grid; place-items: center; height: 54px; margin-top: 16px; border-radius: 14px; background: var(--blue); color: #fff; font-weight: 700; font-size: 17px; text-decoration: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { ol.steps li.on b { animation: none; } .bar i { transition: none; } }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">BUIL<span>BLOX</span> · Studio créateurs</div>
+
+  <section id="form">
+    <h1>Dépose ta vidéo, on la monte.</h1>
+    <p class="lead">Envoie ta vidéo face caméra déjà coupée. On ajoute les illustrations, les écrans Builblox et les sous-titres, calés sur ce que tu dis.</p>
+    <form id="f">
+      <label class="drop" id="drop">
+        <input type="file" id="video" accept="video/*" required>
+        <strong id="vname">Choisir une vidéo</strong>
+        <small id="vhint">ou glisse-la ici · verticale, 3 minutes maximum</small>
+      </label>
+      <div class="field">
+        <span>Musique de fond <em>(facultatif)</em></span>
+        <div class="pick"><label for="music">Choisir un son</label><input type="file" id="music" accept="audio/*,video/*"><span id="mname">Aucune musique</span></div>
+      </div>
+      <div class="field" id="codeField" hidden>
+        <span>Code d'accès</span>
+        <input type="password" id="code" autocomplete="off">
+      </div>
+      <button id="go" disabled>Monter ma vidéo</button>
+      <div class="msg err" id="err" hidden role="alert"></div>
+    </form>
+  </section>
+
+  <section id="work" hidden>
+    <h1 id="wtitle">Montage en cours</h1>
+    <p class="lead" id="wlead">Compte une dizaine de minutes pour une minute de vidéo. Tu peux fermer cette page et revenir avec le même lien.</p>
+    <ol class="steps" id="steps" aria-live="polite">
+      <li data-s="upload"><b></b>Envoi de la vidéo<span></span></li>
+      <li data-s="transcribe"><b></b>Écoute de ce que tu dis<span></span></li>
+      <li data-s="plan"><b></b>Choix des illustrations par l'IA<span></span></li>
+      <li data-s="render"><b></b>Montage<span></span></li>
+    </ol>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="msg err" id="werr" hidden role="alert"></div>
+    <button class="ghost" id="again" hidden>Envoyer une autre vidéo</button>
+  </section>
+
+  <section id="done" hidden>
+    <h1>Ta vidéo est prête.</h1>
+    <p class="lead" id="dlead"></p>
+    <video id="player" controls playsinline></video>
+    <a class="dl" id="dl">Télécharger la vidéo</a>
+    <div class="msg note" id="dnote" hidden></div>
+    <button class="ghost" id="again2">Monter une autre vidéo</button>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const show = (id) => ['form', 'work', 'done'].forEach((s) => ($(s).hidden = s !== id));
+const ORDER = ['upload', 'transcribe', 'plan', 'render'];
+const STEP = {queued: 'upload', prepare: 'upload', transcribe: 'transcribe', plan: 'plan', render: 'render', finish: 'render'};
+let cfg = {maxSeconds: 180};
+
+fetch('/api/config').then((r) => r.json()).then((c) => { cfg = c; $('codeField').hidden = !c.code; $('vhint').textContent = `ou glisse-la ici · verticale, ${Math.round(c.maxSeconds / 60)} minutes maximum`; });
+
+const setVideo = (file) => { if (!file) return; $('vname').textContent = file.name; $('vhint').textContent = `${(file.size / 1048576).toFixed(0)} Mo`; $('go').disabled = false; };
+$('video').addEventListener('change', (e) => setVideo(e.target.files[0]));
+$('music').addEventListener('change', (e) => ($('mname').textContent = e.target.files[0]?.name ?? 'Aucune musique'));
+const drop = $('drop');
+['dragenter', 'dragover'].forEach((n) => drop.addEventListener(n, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach((n) => drop.addEventListener(n, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', (e) => { const f = e.dataTransfer.files[0]; if (f) { $('video').files = e.dataTransfer.files; setVideo(f); } });
+
+function paint(step, pct, label) {
+  const at = ORDER.indexOf(step);
+  document.querySelectorAll('#steps li').forEach((li, i) => {
+    li.className = i < at ? 'ok' : i === at ? 'on' : '';
+    li.querySelector('b').textContent = i < at ? '✓' : '';
+    li.querySelector('span').textContent = i === at && label ? label : '';
+  });
+  $('bar').style.width = `${Math.round(((at + (pct ?? 0)) / ORDER.length) * 100)}%`;
+}
+function fail(text) { $('werr').textContent = text; $('werr').hidden = false; $('again').hidden = false; $('wtitle').textContent = "Le montage n'a pas abouti"; $('wlead').hidden = true; document.querySelectorAll('#steps li.on').forEach((li) => (li.className = '')); }
+
+async function watch(id) {
+  show('work'); $('werr').hidden = true; $('again').hidden = true; $('wlead').hidden = false; $('wtitle').textContent = 'Montage en cours';
+  for (;;) {
+    let j;
+    try { const r = await fetch(`/api/jobs/${id}`); j = await r.json(); if (!r.ok) return fail(j.error); }
+    catch { await new Promise((r) => setTimeout(r, 4000)); continue; }
+    if (j.status === 'error') return fail(j.error);
+    if (j.status === 'done') {
+      show('done');
+      $('player').src = `/api/jobs/${id}/video`; $('dl').href = `/api/jobs/${id}/video?dl=1`;
+      $('dlead').textContent = `${Math.round(j.result.seconds)} secondes, ${j.result.scenes} illustrations ajoutées. Le lien reste valable 48 heures.`;
+      $('dnote').hidden = j.result.by !== 'keywords';
+      $('dnote').textContent = "L'IA n'était pas disponible : cette version contient les sous-titres et les écrans Builblox repérés par mots-clés, sans les illustrations sur mesure.";
+      return;
+    }
+    const step = STEP[j.step] ?? 'upload';
+    paint(step, j.step === 'render' ? j.progress : 0, j.status === 'queued' && j.ahead > 0 ? `${j.ahead} vidéo${j.ahead > 1 ? 's' : ''} avant toi` : j.step === 'render' && j.progress != null ? `${Math.round(j.progress * 100)} %` : '');
+    await new Promise((r) => setTimeout(r, 2500));
+  }
+}
+
+$('f').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const video = $('video').files[0];
+  if (!video) return;
+  $('err').hidden = true;
+  const data = new FormData();
+  data.append('code', $('code').value); data.append('video', video);
+  if ($('music').files[0]) data.append('music', $('music').files[0]);
+  show('work'); paint('upload', 0, '0 %');
+  const x = new XMLHttpRequest();
+  x.open('POST', '/api/jobs');
+  x.upload.onprogress = (p) => p.lengthComputable && paint('upload', p.loaded / p.total, `${Math.round((p.loaded / p.total) * 100)} %`);
+  x.onerror = () => { show('form'); $('err').textContent = "L'envoi a échoué. Vérifie ta connexion et réessaie."; $('err').hidden = false; };
+  x.onload = () => {
+    let j = {}; try { j = JSON.parse(x.responseText); } catch {}
+    if (x.status !== 200) { show('form'); $('err').textContent = j.error || "L'envoi a échoué."; $('err').hidden = false; return; }
+    history.replaceState(null, '', `?v=${j.id}`); watch(j.id);
+  };
+  x.send(data);
+});
+const reset = () => { history.replaceState(null, '', location.pathname); $('player').removeAttribute('src'); $('f').reset(); $('vname').textContent = 'Choisir une vidéo'; $('mname').textContent = 'Aucune musique'; $('go').disabled = true; show('form'); };
+$('again').addEventListener('click', reset); $('again2').addEventListener('click', reset);
+const open = new URLSearchParams(location.search).get('v');
+if (open) watch(open);
+</script>
+</body>
+</html>

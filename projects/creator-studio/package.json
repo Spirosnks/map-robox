@@ -1,0 +1,26 @@
+{
+  "name": "builblox-creator-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.mjs",
+    "assets": "node server/fetch-assets.mjs",
+    "edit": "node server/cli.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "latest",
+    "@remotion/bundler": "4.0.548",
+    "@remotion/cli": "4.0.548",
+    "@remotion/fonts": "4.0.548",
+    "@remotion/renderer": "4.0.548",
+    "@types/react": "^19.3.3",
+    "express": "^5.1.0",
+    "multer": "^2.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "4.0.548",
+    "typescript": "^5.9.0",
+    "zod": "^4.0.0"
+  }
+}

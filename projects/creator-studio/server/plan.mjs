@@ -1,0 +1,165 @@
+// The edit plan: what goes on screen while the creator talks.
+// Claude writes it from the transcript; a keyword planner stands in when no API key is set or the call fails.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {spawn, spawnSync} from 'node:child_process';
+import Anthropic from '@anthropic-ai/sdk';
+import {z} from 'zod';
+import {EMOJIS} from './emoji.mjs';
+
+export const FPS = 30;
+const ICONS = ['trend', 'bolt', 'vend', 'pad', 'code', 'star', 'clock', 'rocket', 'idea', 'target', 'cross', 'check'];
+const CLIPS = ['home', 'trackblox', 'filter', 'topgame', 'capture', 'chatgpt', 'paste', 'ready', 'publish'];
+const emoji = z.string().refine((e) => EMOJIS.includes(e), 'emoji not in the allowed list');
+const range = {from: z.number().int().min(0), to: z.number().int().min(0)};
+const short = (n) => z.string().min(1).max(n);
+
+const Scene = z.discriminatedUnion('kind', [
+  z.object({kind: z.literal('title'), ...range, icon: z.enum(ICONS), small: short(26).nullish(), big: short(16), tone: z.enum(['blue', 'red']).default('blue'), emoji: emoji.nullish(), orbit: z.boolean().nullish()}),
+  z.object({kind: z.literal('stat'), ...range, label: short(30), prefix: z.string().max(3).default(''), value: z.number(), suffix: z.string().max(8).default(''), decimals: z.number().int().min(0).max(2).default(0), tone: z.enum(['blue', 'green', 'red']).default('blue'), tag: short(30).nullish(), emoji: emoji.nullish()}),
+  z.object({kind: z.literal('list'), ...range, label: short(16), title: short(14), emoji: emoji.nullish(), rows: z.array(z.object({emoji: emoji.nullish(), label: short(16), value: z.string().max(8).default(''), at: z.number().int().min(0)})).min(1).max(3), tag: short(30).nullish()}),
+  z.object({kind: z.literal('strike'), ...range, label: short(26), text: short(30), emoji: emoji.nullish(), at: z.number().int().min(0).nullish()}),
+  z.object({kind: z.literal('compare'), ...range, items: z.array(z.object({emoji: z.union([emoji, z.literal('roblox')]), label: short(16)})).min(2).max(3), winner: z.number().int().min(0).max(2), at: z.number().int().min(0).nullish(), tags: z.array(short(18)).max(2).default([])}),
+  z.object({kind: z.literal('broll'), ...range, clip: z.enum(CLIPS), ask: z.string().max(60).nullish(), idea: z.string().max(130).nullish(), caption: z.string().max(28).nullish()}),
+]);
+export const Plan = z.object({keywords: z.array(z.number().int().min(0)).max(80).default([]), scenes: z.array(Scene).max(60)});
+
+const SYSTEM = `You are the motion designer of Builblox (builblox.com), an AI tool that builds Roblox games from a prompt. You plan the on-screen illustration of a vertical talking-head short (1080×1920). The speaker's own cuts are final: you only decide what is drawn over the video, timed on the words they say.
+
+You receive the transcript as numbered words. You answer with one JSON object, and nothing else:
+{"keywords": [word numbers], "scenes": [scene, ...]}
+
+Every scene has "from" and "to": the numbers of the first and last word during which it stays on screen. Scenes never overlap and are listed in order. Words no scene covers show the speaker alone with subtitles, which is fine for a breath, but most of the video should be illustrated: aim for a new scene every 2 to 4 seconds, each lasting at least 1 second (about 3 words) and at most 7 seconds.
+
+Scene kinds:
+- title — the speaker fills the frame; a line icon draws itself above their head with a small line and a big word in capitals. Use it for the hook and to announce each new part ("N° 2 · …"). Fields: icon (${ICONS.join(', ')}), small (≤ 26 characters, optional), big (≤ 16 characters, one or two words), tone (blue, or red for a warning or a shock), emoji (optional, sits beside the big word), orbit (true only when the part is about making Roblox games: game thumbnails circle the title).
+- stat — a card with a number that counts up. Fields: label (≤ 30), prefix, value (a number), suffix (≤ 8, such as " %", " $", " Md $", " €"), decimals, tone (blue, green for money earned, red for a cost), tag (≤ 30, optional short line under the card), emoji (optional, in the tag). Only for a figure the speaker actually says. Never invent an amount.
+- list — a card on the left (label, emoji, title ≤ 14) and up to 3 rows on the right that pop in one by one. Each row: emoji, label (≤ 16), value (≤ 8, may be empty), at (the word number where that row appears). For enumerations: places, steps, examples.
+- strike — a sentence in a card that gets crossed out. Fields: label (≤ 26, such as "Tout le monde pense"), text (≤ 30), emoji (optional), at (word number where it is crossed out). For a belief the speaker rejects.
+- compare — 2 or 3 small cards side by side, then one is crowned. Fields: items [{emoji (an allowed emoji, or "roblox" for the Roblox logo), label ≤ 16}], winner (index), at (word number where the winner is crowned), tags (up to 2 short words that appear after). For a recap or a verdict.
+- broll — a real Builblox screen recording in a window above the speaker. Use it only while the speaker describes that exact step, and chain the clips in the order they describe them:
+  home (going to builblox.com), trackblox (opening TrackBlox, the tool that shows which Roblox games earn the most), filter (filtering on the last 30 days), topgame (picking a game that is taking off), capture (taking a screenshot of it), chatgpt (sending the screenshot to ChatGPT and asking for a similar game idea; optional "ask" ≤ 60 = the request typed, in the speaker's language), paste (pasting the prompt into the Builblox AI), ready (the game is built), publish (publishing on Roblox).
+  If the video never talks about making a Roblox game with Builblox, use no broll at all.
+
+"keywords" are the numbers of the words to highlight in the subtitles (blue italics): 1 word out of 6 at most, the ones that carry the meaning (figures, the product, the punchline). Never a function word.
+
+Rules:
+- Write every on-screen text in the speaker's language, short, without a final full stop. Respect the character limits: longer text overflows the card.
+- Emojis only from this list: ${EMOJIS.join(' ')}
+- Only state what the speaker says. No figure, name or promise of earnings they did not say.
+- Start the first scene on word 0 so the hook is illustrated from the first frame.`;
+
+const numbered = (words) => words.map((w, i) => `${i}:${w.text}`).join(' ');
+
+const parsePlan = (text) => Plan.parse(JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)));
+const reason = (e) => (e instanceof z.ZodError ? e.issues.slice(0, 12).map((i) => `${i.path.join('.')}: ${i.message}`).join('; ') : String(e.message ?? e));
+const ask = (words) => `Duration: ${words.at(-1).end.toFixed(1)} s. Transcript (number:word):\n${numbered(words)}`;
+
+/** The plan through the Claude API (needs ANTHROPIC_API_KEY). One repair round if the plan is invalid. */
+export async function planWithApi(words, log = () => {}) {
+  const client = new Anthropic();
+  const messages = [{role: 'user', content: ask(words)}];
+  for (let attempt = 0; ; attempt++) {
+    const stream = client.messages.stream({model: process.env.PLAN_MODEL || 'claude-opus-5-5', max_tokens: 32000, system: SYSTEM, messages, output_config: {effort: 'medium'}});
+    const msg = await stream.finalMessage();
+    if (msg.stop_reason === 'refusal') throw new Error('the model declined this transcript');
+    try { return parsePlan(msg.content.filter((b) => b.type === 'text').map((b) => b.text).join('')); }
+    catch (e) {
+      log(`plan rejected (${reason(e)})`);
+      if (attempt) throw new Error(`invalid plan: ${reason(e)}`);
+      messages.push({role: 'assistant', content: msg.content}, {role: 'user', content: `That plan is not valid: ${reason(e)}. Send the corrected JSON object only.`});
+    }
+  }
+}
+
+/** The plan through the Claude Code command line, signed in with a Claude subscription (`claude setup-token`). */
+export async function planWithClaudeCode(words, log = () => {}) {
+  const run = (prompt) => new Promise((ok, ko) => {
+    const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'plan-'));
+    const p = spawn(process.env.CLAUDE_BIN || 'claude', ['-p', '--output-format', 'json', '--max-turns', '1'], {cwd, stdio: ['pipe', 'pipe', 'pipe']});
+    let out = '', err = '';
+    const timer = setTimeout(() => p.kill('SIGKILL'), 8 * 60_000);
+    p.stdout.on('data', (d) => (out += d)); p.stderr.on('data', (d) => (err += d));
+    p.on('error', ko);
+    p.on('close', (code) => {
+      clearTimeout(timer);
+      try { const j = JSON.parse(out); if (j.is_error) return ko(new Error(String(j.result).slice(0, 300))); ok(String(j.result ?? '')); }
+      catch { ko(new Error(`claude exited ${code}: ${(err || out).slice(0, 300)}`)); }
+    });
+    p.stdin.end(prompt);
+  });
+  const base = `${SYSTEM}\n\nDo not use any tool. Answer with the JSON object only.\n\n${ask(words)}`;
+  let text = await run(base);
+  try { return parsePlan(text); }
+  catch (e) {
+    log(`plan rejected (${reason(e)})`);
+    text = await run(`${base}\n\nYour previous answer was:\n${text}\n\nIt is not valid: ${reason(e)}. Send the corrected JSON object only.`);
+    return parsePlan(text);
+  }
+}
+
+/** A plan without AI: subtitles, highlighted words and the Builblox screens the speaker names. */
+export function planByKeywords(words) {
+  const norm = (t) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9.,%€$]/g, '');
+  const w = words.map((x) => norm(x.text));
+  const keywords = [], scenes = [];
+  w.forEach((t, i) => { if (/\d/.test(t) || /^(builblox|trackblox|roblox|chatgpt|argent|rentable|million|milliard|gratuit|money|prompt)/.test(t)) keywords.push(i); });
+  const TRIG = [['home', /^builblox\.?com|^builbloxcom/], ['trackblox', /^trackblox/], ['filter', /^(filtre|filtres|filter|derniers)/], ['topgame', /^(cartonne|explose|marche)/], ['capture', /^(screen|screenshot|capture)/], ['chatgpt', /^chatgpt/], ['paste', /^(colles?|coller|prompt|paste)/], ['ready', /^(pret|ready)/], ['publish', /^(publie|publies|publier|publish)/]];
+  const hits = [];
+  let last = -1;
+  w.forEach((t, i) => { const k = TRIG.findIndex(([, re], j) => j > last && re.test(t)); if (k >= 0) { hits.push([i, TRIG[k][0]]); last = k; } });
+  hits.forEach(([i, clip], n) => {
+    const from = Math.max(0, i - 2, n ? hits[n - 1][0] + 1 : 0), to = Math.min(words.length - 1, hits[n + 1] ? hits[n + 1][0] - 3 : i + 8);
+    if (to - from >= 2) scenes.push({kind: 'broll', from, to, clip});
+  });
+  // the hook: the first sentence as a title
+  const end = Math.min(w.findIndex((t) => /[.!?]$/.test(t)) < 0 ? 6 : w.findIndex((t) => /[.!?]$/.test(t)), 9, (scenes[0]?.from ?? words.length) - 1);
+  if (end >= 2) {
+    const clean = (i) => words[i].text.replace(/[.,!?]/g, '');
+    scenes.unshift({kind: 'title', from: 0, to: end, icon: 'bolt', small: words.slice(0, end).map((_, i) => clean(i)).join(' ').slice(0, 26), big: clean(end).slice(0, 16), tone: 'blue'});
+  }
+  return Plan.parse({keywords, scenes});
+}
+
+/** Word numbers → frames, with the guards the renderer relies on (order, no overlap, minimum length). */
+export function resolve(plan, words, durationInFrames) {
+  const fa = (i) => Math.round(words[Math.min(i, words.length - 1)].start * FPS), fb = (i) => Math.round(words[Math.min(i, words.length - 1)].end * FPS);
+  const key = new Set(plan.keywords);
+  const outWords = words.map((x, i) => [x.text, fa(i), Math.max(fa(i) + 1, fb(i)), key.has(i)]);
+  const scenes = [];
+  const sorted = [...plan.scenes].filter((s) => s.from < words.length).sort((p, q) => p.from - q.from);
+  sorted.forEach((s, n) => {
+    const prev = scenes[scenes.length - 1], next = sorted[n + 1];
+    let a = Math.max(0, fa(s.from) - 3), b = Math.min(durationInFrames, fb(Math.max(s.from, s.to)) + 8);
+    if (n === 0 && a < 12) a = 0;
+    if (prev) a = Math.max(a, prev.b);
+    if (next) b = Math.min(b, Math.max(0, fa(next.from) - 3));
+    // consecutive Builblox screens stay glued, and the last scene runs to the end
+    if (next && s.kind === 'broll' && next.kind === 'broll' && fa(next.from) - b < 30) b = Math.max(a, fa(next.from) - 3);
+    if (!next && durationInFrames - b < 45) b = durationInFrames;
+    if (b - a < 20) return;
+    const {from, to, ...rest} = s, r = {...rest, a, b};
+    if (r.rows) r.rows = r.rows.map((row) => ({...row, at: Math.min(b - 10, Math.max(a + 6, fa(row.at)))}));
+    if (r.at != null) r.at = Math.min(b - 12, Math.max(a + 8, fa(r.at)));
+    else delete r.at;
+    scenes.push(r);
+  });
+  return {words: outWords, scenes};
+}
+
+/** Which AI writes the plan: the API when a key is set, else Claude Code on a subscription, else none. */
+export function backend() {
+  const want = process.env.PLAN_BACKEND;
+  if (want) return want;
+  if (process.env.ANTHROPIC_API_KEY) return 'api';
+  if (spawnSync(process.env.CLAUDE_BIN || 'claude', ['--version']).status === 0) return 'claude-code';
+  return 'keywords';
+}
+
+export async function makePlan(words, log = () => {}) {
+  const how = backend();
+  if (how === 'keywords') return {plan: planByKeywords(words), by: 'keywords', error: 'no AI configured'};
+  try { return {plan: await (how === 'api' ? planWithApi : planWithClaudeCode)(words, log), by: how}; }
+  catch (e) { log(`AI plan failed, using the keyword plan: ${e.message}`); return {plan: planByKeywords(words), by: 'keywords', error: String(e.message)}; }
+}
