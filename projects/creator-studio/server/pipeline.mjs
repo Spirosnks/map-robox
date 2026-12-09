@@ -5,7 +5,7 @@ import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {bundle} from '@remotion/bundler';
 import {renderMedia, selectComposition} from '@remotion/renderer';
-import {FPS, makePlan, resolve} from './plan.mjs';
+import {FPS, makePlan, resolve, LOOKS, safeStyle} from './plan.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const MAX_SECONDS = Number(process.env.MAX_SECONDS || 180);
@@ -42,7 +42,19 @@ async function transcribe(audio) {
  * @param {{dir: string, input: string, music?: string, mediaUrl: (file: string) => string, onStep: (step: string, progress?: number) => void}} job
  * `mediaUrl` turns a file of the job folder into a URL the renderer can fetch.
  */
-export async function runJob({dir, input, music, mediaUrl, onStep = () => {}}) {
+/** Contact sheets of a reference video: 6 frames a sheet, up to 30 frames spread over its first 3 minutes. */
+export async function referenceSheets(file, dir) {
+  const d = Math.min(180, Number((await run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file])).trim()));
+  if (!(d > 1)) throw new Error('The example is not a readable video.');
+  const n = Math.min(30, Math.max(6, Math.ceil(d / 1.5 / 6) * 6)), step = d / n;
+  const out = path.join(dir, 'ref'); fs.mkdirSync(out, {recursive: true});
+  await run('ffmpeg', ['-y', '-v', 'error', '-t', String(d), '-i', file, '-vf', `fps=${(n / d).toFixed(5)},scale=360:640:force_original_aspect_ratio=decrease,pad=360:640:(ow-iw)/2:(oh-ih)/2,tile=3x2`, '-frames:v', String(n / 6), '-q:v', '4', path.join(out, 'sheet-%d.jpg')]);
+  const sheets = fs.readdirSync(out).filter((f) => f.endsWith('.jpg')).sort((a, b) => parseInt(a.slice(6)) - parseInt(b.slice(6))).map((f) => path.join(out, f));
+  if (!sheets.length) throw new Error('The example could not be read.');
+  return {sheets, step};
+}
+
+export async function runJob({dir, input, music, reference, look = 'builblox', mediaUrl, onStep = () => {}}) {
   const log = (m) => fs.appendFileSync(path.join(dir, 'log.txt'), `${new Date().toISOString()} ${m}\n`);
   onStep('prepare');
   const seconds = Number((await run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', input])).trim());
@@ -62,10 +74,18 @@ export async function runJob({dir, input, music, mediaUrl, onStep = () => {}}) {
   fs.writeFileSync(path.join(dir, 'words.json'), JSON.stringify(words));
 
   onStep('plan');
-  const {plan, by, error} = await makePlan(words, log);
+  let ref = null;
+  if (reference) {
+    try { ref = await referenceSheets(reference, dir); log(`reference: ${ref.sheets.length} sheets, one frame every ${ref.step.toFixed(1)} s`); }
+    catch (e) { log(`reference ignored: ${e.message}`); }
+  }
+  const {plan, by, error} = await makePlan(words, log, ref);
+  // the look: the reference's when the AI read one, a drawn one when the creator asked for variety, else Builblox
+  const style = safeStyle(ref && by !== 'keywords' ? plan.style : look === 'varied' ? LOOKS[1 + Math.floor(Math.random() * (LOOKS.length - 1))] : null);
+  const usedLook = ref && by !== 'keywords' ? 'reference' : look === 'varied' ? 'varied' : 'builblox';
   log(`plan by ${by}${error ? ` (${error})` : ''}: ${plan.scenes.length} scenes`);
   fs.writeFileSync(path.join(dir, 'plan.json'), JSON.stringify({by, error, plan}, null, 1));
-  const inputProps = {video: mediaUrl('talk.mp4'), durationInFrames, music: musicFile ? mediaUrl('music.m4a') : null, ...resolve(plan, words, durationInFrames)};
+  const inputProps = {video: mediaUrl('talk.mp4'), durationInFrames, music: musicFile ? mediaUrl('music.m4a') : null, style, ...resolve(plan, words, durationInFrames)};
   fs.writeFileSync(path.join(dir, 'props.json'), JSON.stringify(inputProps));
 
   onStep('render', 0);
@@ -76,5 +96,5 @@ export async function runJob({dir, input, music, mediaUrl, onStep = () => {}}) {
   onStep('finish');
   await run('ffmpeg', ['-y', '-v', 'error', '-i', raw, '-c:v', 'copy', '-af', 'loudnorm=I=-15:TP=-1.5:LRA=11', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', out]);
   fs.rmSync(raw, {force: true});
-  return {out, by, error, scenes: inputProps.scenes.length, seconds: durationInFrames / FPS};
+  return {out, by, error, look: usedLook, scenes: inputProps.scenes.length, seconds: durationInFrames / FPS};
 }

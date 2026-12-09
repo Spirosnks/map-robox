@@ -47,6 +47,14 @@
   @keyframes spin { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { ol.steps li.on b { animation: none; } .bar i { transition: none; } }
   [hidden] { display: none !important; }
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .seg label { display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 12px; cursor: pointer; background: #fff; }
+  .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg b { font-size: 15px; font-weight: 600; }
+  .seg small { font-size: 12.5px; line-height: 1.3; color: var(--mute, #6b7080); }
+  .seg label:has(input:checked) { border-color: var(--blue, #4F74FF); box-shadow: 0 0 0 3px rgba(79,116,255,0.14); }
+  .seg label:has(input:focus-visible) { outline: 2px solid var(--blue, #4F74FF); outline-offset: 2px; }
+  @media (max-width: 560px) { .seg { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -65,6 +73,18 @@
       <div class="field">
         <span>Musique de fond <em>(facultatif)</em></span>
         <div class="pick"><label for="music">Choisir un son</label><input type="file" id="music" accept="audio/*,video/*"><span id="mname">Aucune musique</span></div>
+      </div>
+      <div class="field">
+        <span>Style du montage</span>
+        <div class="seg" role="radiogroup" aria-label="Style du montage">
+          <label><input type="radio" name="look" value="builblox" checked><b>Builblox</b><small>le style maison, à l'identique</small></label>
+          <label><input type="radio" name="look" value="varied"><b>Varié</b><small>même concept, autres couleurs</small></label>
+          <label><input type="radio" name="look" value="reference"><b>Comme un exemple</b><small>tu envoies une vidéo modèle</small></label>
+        </div>
+      </div>
+      <div class="field" id="refField" hidden>
+        <span>Vidéo exemple <em>(le montage à imiter)</em></span>
+        <div class="pick"><label for="reference">Choisir l'exemple</label><input type="file" id="reference" accept="video/*"><span id="rname">Aucun exemple</span></div>
       </div>
       <div class="field" id="codeField" hidden>
         <span>Code d'accès</span>
@@ -110,6 +130,9 @@ fetch('/api/config').then((r) => r.json()).then((c) => { cfg = c; $('codeField')
 const setVideo = (file) => { if (!file) return; $('vname').textContent = file.name; $('vhint').textContent = `${(file.size / 1048576).toFixed(0)} Mo`; $('go').disabled = false; };
 $('video').addEventListener('change', (e) => setVideo(e.target.files[0]));
 $('music').addEventListener('change', (e) => ($('mname').textContent = e.target.files[0]?.name ?? 'Aucune musique'));
+$('reference').addEventListener('change', (e) => ($('rname').textContent = e.target.files[0]?.name ?? 'Aucun exemple'));
+const look = () => document.querySelector('input[name=look]:checked').value;
+document.querySelectorAll('input[name=look]').forEach((r) => r.addEventListener('change', () => ($('refField').hidden = look() !== 'reference')));
 const drop = $('drop');
 ['dragenter', 'dragover'].forEach((n) => drop.addEventListener(n, (e) => { e.preventDefault(); drop.classList.add('over'); }));
 ['dragleave', 'drop'].forEach((n) => drop.addEventListener(n, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
@@ -137,6 +160,7 @@ async function watch(id) {
       show('done');
       $('player').src = `/api/jobs/${id}/video`; $('dl').href = `/api/jobs/${id}/video?dl=1`;
       $('dlead').textContent = `${Math.round(j.result.seconds)} secondes, ${j.result.scenes} illustrations ajoutées. Le lien reste valable 48 heures.`;
+      if (j.result.look === 'reference') $('dlead').textContent += " Montage calqué sur ta vidéo exemple.";
       $('dnote').hidden = j.result.by !== 'keywords';
       $('dnote').textContent = "L'IA n'était pas disponible : cette version contient les sous-titres et les écrans Builblox repérés par mots-clés, sans les illustrations sur mesure.";
       return;
@@ -155,6 +179,9 @@ $('f').addEventListener('submit', (e) => {
   const data = new FormData();
   data.append('code', $('code').value); data.append('video', video);
   if ($('music').files[0]) data.append('music', $('music').files[0]);
+  if (look() === 'reference' && !$('reference').files[0]) { $('err').textContent = 'Ajoute la vidéo exemple, ou choisis un autre style.'; $('err').hidden = false; return; }
+  data.append('look', look());
+  if (look() === 'reference') data.append('reference', $('reference').files[0]);
   show('work'); paint('upload', 0, '0 %');
   const x = new XMLHttpRequest();
   x.open('POST', '/api/jobs');
@@ -167,7 +194,7 @@ $('f').addEventListener('submit', (e) => {
   };
   x.send(data);
 });
-const reset = () => { history.replaceState(null, '', location.pathname); $('player').removeAttribute('src'); $('f').reset(); $('vname').textContent = 'Choisir une vidéo'; $('mname').textContent = 'Aucune musique'; $('go').disabled = true; show('form'); };
+const reset = () => { history.replaceState(null, '', location.pathname); $('player').removeAttribute('src'); $('f').reset(); $('vname').textContent = 'Choisir une vidéo'; $('mname').textContent = 'Aucune musique'; $('rname').textContent = 'Aucun exemple'; $('refField').hidden = true; $('go').disabled = true; show('form'); };
 $('again').addEventListener('click', reset); $('again2').addEventListener('click', reset);
 const open = new URLSearchParams(location.search).get('v');
 if (open) watch(open);

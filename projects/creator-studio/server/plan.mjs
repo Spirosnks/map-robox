@@ -23,7 +23,29 @@ const Scene = z.discriminatedUnion('kind', [
   z.object({kind: z.literal('compare'), ...range, items: z.array(z.object({emoji: z.union([emoji, z.literal('roblox')]), label: short(16)})).min(2).max(3), winner: z.number().int().min(0).max(2), at: z.number().int().min(0).nullish(), tags: z.array(short(18)).max(2).default([])}),
   z.object({kind: z.literal('broll'), ...range, clip: z.enum(CLIPS), ask: z.string().max(60).nullish(), idea: z.string().max(130).nullish(), caption: z.string().max(28).nullish()}),
 ]);
-export const Plan = z.object({keywords: z.array(z.number().int().min(0)).max(80).default([]), scenes: z.array(Scene).max(60)});
+const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
+export const Style = z.object({accent: hex.nullish(), panel: hex.nullish(), subsWords: z.number().int().min(1).max(3).nullish(), subsUpper: z.boolean().nullish(), subsKey: z.enum(['italic', 'color', 'pill']).nullish()});
+/** Looks the studio draws from when a creator asks for variety. The first one is the Builblox look. */
+export const LOOKS = [
+  {},
+  {accent: '#8B5CF6', subsKey: 'pill'},
+  {accent: '#22C55E', panel: '#101512', subsKey: 'color', subsUpper: true},
+  {accent: '#F97316', panel: '#17130F', subsKey: 'italic', subsWords: 3},
+  {accent: '#EC4899', subsKey: 'pill', subsWords: 1, subsUpper: true},
+  {accent: '#EAB308', panel: '#0E0F13', subsKey: 'color', subsWords: 1, subsUpper: true},
+  {accent: '#06B6D4', panel: '#0F1418', subsKey: 'italic'},
+];
+const lum = (h) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+/** Keeps a style readable: the panel must stay dark and the accent bright enough for white-on-dark cards. */
+export function safeStyle(st) {
+  if (!st) return null;
+  const out = {...st};
+  if (out.panel && lum(out.panel) > 0.16) delete out.panel;
+  if (out.accent && lum(out.accent) < 0.14) delete out.accent;
+  for (const k of Object.keys(out)) if (out[k] == null) delete out[k];
+  return Object.keys(out).length ? out : null;
+}
+export const Plan = z.object({style: Style.nullish(), keywords: z.array(z.number().int().min(0)).max(80).default([]), scenes: z.array(Scene).max(60)});
 
 const SYSTEM = `You are the motion designer of Builblox (builblox.com), an AI tool that builds Roblox games from a prompt. You plan the on-screen illustration of a vertical talking-head short (1080×1920). The speaker's own cuts are final: you only decide what is drawn over the video, timed on the words they say.
 
@@ -54,12 +76,19 @@ const numbered = (words) => words.map((w, i) => `${i}:${w.text}`).join(' ');
 
 const parsePlan = (text) => Plan.parse(JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)));
 const reason = (e) => (e instanceof z.ZodError ? e.issues.slice(0, 12).map((i) => `${i.path.join('.')}: ${i.message}`).join('; ') : String(e.message ?? e));
+const REF = (ref) => `A reference video comes with this request as ${ref.sheets.length} contact sheet${ref.sheets.length > 1 ? 's' : ''}: each sheet holds 6 frames in reading order (left to right, top row first), one frame every ${ref.step.toFixed(1)} s of the reference.
+The creator wants their own video edited like that reference: nine tenths the same edit, not a new idea. From the frames, work out how often the picture changes, when the speaker fills the frame and when something sits above or over them, which kinds of elements appear and in what order (titles, numbers, lists, crossed-out text, product screens, emojis, icons), how much text each carries, how the subtitles look and what the accent colour is. Then plan this creator's video with the same rhythm, the same order of element kinds wherever their words allow it and the same share of emojis.
+Only the scene kinds above exist: when the reference shows something they cannot draw, take the closest kind. Every text still comes from what this creator says, never from the reference.
+Add a "style" object to the JSON: {"accent": "#RRGGBB" (the reference's accent colour, bright enough to read on a dark panel), "panel": "#RRGGBB" (a dark background for the panels, close to the reference's dark tone), "subsWords": 1, 2 or 3 (words shown at once in the reference's subtitles), "subsUpper": true or false, "subsKey": "italic", "color" or "pill" (how the reference stresses a word: serif italics, a plain colour, or a coloured box behind the word)}.`;
 const ask = (words) => `Duration: ${words.at(-1).end.toFixed(1)} s. Transcript (number:word):\n${numbered(words)}`;
 
 /** The plan through the Claude API (needs ANTHROPIC_API_KEY). One repair round if the plan is invalid. */
-export async function planWithApi(words, log = () => {}) {
+export async function planWithApi(words, log = () => {}, ref = null) {
   const client = new Anthropic();
-  const messages = [{role: 'user', content: ask(words)}];
+  const content = ref
+    ? [...ref.sheets.map((f) => ({type: 'image', source: {type: 'base64', media_type: 'image/jpeg', data: fs.readFileSync(f).toString('base64')}})), {type: 'text', text: `${REF(ref)}\n\n${ask(words)}`}]
+    : ask(words);
+  const messages = [{role: 'user', content}];
   for (let attempt = 0; ; attempt++) {
     const stream = client.messages.stream({model: process.env.PLAN_MODEL || 'claude-opus-5-5', max_tokens: 32000, system: SYSTEM, messages, output_config: {effort: 'medium'}});
     const msg = await stream.finalMessage();
@@ -86,11 +115,13 @@ const STUDY = `Before you plan, work as the motion designer of this team does: u
 
 /** The plan through the Claude Code command line, signed in with a Claude subscription (`claude setup-token`).
  *  It runs inside the Motion-Brain vault, with the motion-brain skill, when that folder is there. */
-export async function planWithClaudeCode(words, log = () => {}) {
+export async function planWithClaudeCode(words, log = () => {}, ref = null) {
   const brain = brainDir();
   const args = brain
     ? ['-p', '--output-format', 'json', '--max-turns', '24', '--allowedTools', 'Read', 'Glob', 'Grep', 'Skill']
-    : ['-p', '--output-format', 'json', '--max-turns', '1'];
+    : ref ? ['-p', '--output-format', 'json', '--max-turns', '12', '--allowedTools', 'Read'] : ['-p', '--output-format', 'json', '--max-turns', '1'];
+  if (ref) args.push('--add-dir', path.dirname(ref.sheets[0]));
+  const look = ref ? `${REF(ref)}\nThe sheets are these files; read every one of them with the Read tool before anything else:\n${ref.sheets.join('\n')}\n\n` : '';
   const run = (prompt) => new Promise((ok, ko) => {
     const cwd = brain ?? fs.mkdtempSync(path.join(os.tmpdir(), 'plan-'));
     const p = spawn(process.env.CLAUDE_BIN || 'claude', args, {cwd, stdio: ['pipe', 'pipe', 'pipe']});
@@ -106,12 +137,12 @@ export async function planWithClaudeCode(words, log = () => {}) {
     p.stdin.end(prompt);
   });
   log(brain ? 'planning with the motion-brain skill' : 'planning without the vault (no Motion-Brain folder found)');
-  const base = `${SYSTEM}\n\n${brain ? STUDY : 'Do not use any tool. Answer with the JSON object only.'}\n\n${ask(words)}`;
+  const base = `${SYSTEM}\n\n${look}${brain ? STUDY : ref ? 'Then answer with the JSON object only.' : 'Do not use any tool. Answer with the JSON object only.'}\n\n${ask(words)}`;
   let text = await run(base);
   try { return parsePlan(text); }
   catch (e) {
     log(`plan rejected (${reason(e)})`);
-    text = await run(`${SYSTEM}\n\nDo not use any tool.\n\n${ask(words)}\n\nYour previous answer was:\n${text}\n\nIt is not valid: ${reason(e)}. Send the corrected JSON object only.`);
+    text = await run(`${SYSTEM}\n\nDo not use any tool.\n\n${ref ? 'A "style" object is allowed in the JSON: accent and panel as #RRGGBB, subsWords 1 to 3, subsUpper true or false, subsKey italic, color or pill.\n\n' : ''}${ask(words)}\n\nYour previous answer was:\n${text}\n\nIt is not valid: ${reason(e)}. Send the corrected JSON object only.`);
     return parsePlan(text);
   }
 }
@@ -174,9 +205,9 @@ export function backend() {
   return 'keywords';
 }
 
-export async function makePlan(words, log = () => {}) {
+export async function makePlan(words, log = () => {}, ref = null) {
   const how = backend();
   if (how === 'keywords') return {plan: planByKeywords(words), by: 'keywords', error: 'no AI configured'};
-  try { return {plan: await (how === 'api' ? planWithApi : planWithClaudeCode)(words, log), by: how}; }
+  try { return {plan: await (how === 'api' ? planWithApi : planWithClaudeCode)(words, log, ref), by: how}; }
   catch (e) { log(`AI plan failed, using the keyword plan: ${e.message}`); return {plan: planByKeywords(words), by: 'keywords', error: String(e.message)}; }
 }

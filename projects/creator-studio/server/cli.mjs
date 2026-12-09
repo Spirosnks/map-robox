@@ -19,6 +19,6 @@ const srv = http.createServer((req, res) => {
 }).listen(0);
 let last = '';
 try {
-  const r = await runJob({dir, input: path.resolve(input), music: music && path.resolve(music), mediaUrl: (f) => `http://127.0.0.1:${srv.address().port}/${f}`, onStep: (s, p) => { const t = p == null ? s : `${s} ${Math.round(p * 100)}%`; if (t !== last && (p == null || Math.round(p * 100) % 10 === 0)) console.log((last = t)); }});
+  const r = await runJob({dir, input: path.resolve(input), music: music && music !== '-' ? path.resolve(music) : undefined, reference: process.argv[4] && path.resolve(process.argv[4]), look: process.env.LOOK || 'builblox', mediaUrl: (f) => `http://127.0.0.1:${srv.address().port}/${f}`, onStep: (s, p) => { const t = p == null ? s : `${s} ${Math.round(p * 100)}%`; if (t !== last && (p == null || Math.round(p * 100) % 10 === 0)) console.log((last = t)); }});
   console.log(JSON.stringify(r));
 } finally { srv.close(); }

@@ -14,6 +14,14 @@ illustrations animées, écrans Builblox, sous-titres mot à mot — sans rien r
 Si l'IA n'est pas joignable, la vidéo sort quand même, avec les sous-titres et les écrans Builblox repérés
 par mots-clés ; la page le dit au créateur.
 
+## Trois styles au choix
+
+- **Builblox** — le style maison, à l'identique.
+- **Varié** — même concept, mais couleurs et sous-titres tirés parmi plusieurs habillages (`LOOKS` dans `server/plan.mjs`).
+- **Comme un exemple** — le créateur envoie aussi une vidéo modèle. Le serveur en tire des planches d'images
+  (`referenceSheets`), l'IA les regarde et reprend le rythme, l'ordre des éléments, la couleur d'accent et le style des sous-titres.
+  Elle reste limitée aux éléments que le moteur sait dessiner.
+
 ## Lancer
 
 ```bash

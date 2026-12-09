@@ -12,13 +12,27 @@ loadFont({family: SERIF, url: staticFile('playfair-display-latin-500-italic.woff
 
 export type Word = [text: string, a: number, b: number, key?: boolean];
 export type Scene = {a: number; b: number; kind: 'title' | 'stat' | 'list' | 'strike' | 'compare' | 'broll'; [k: string]: any};
-export type AutoProps = {video: string; durationInFrames: number; words: Word[]; scenes: Scene[]; music?: string | null; musicVolume?: number};
+export type AutoProps = {video: string; durationInFrames: number; words: Word[]; scenes: Scene[]; music?: string | null; musicVolume?: number; style?: Style | null};
+export type Style = {accent?: string; panel?: string; subsWords?: number; subsUpper?: boolean; subsKey?: 'italic' | 'color' | 'pill'};
 
 const EXPO = Easing.bezier(0.16, 1, 0.3, 1), IN = Easing.bezier(0.7, 0, 0.84, 0), INOUT = Easing.bezier(0.65, 0, 0.35, 1);
 const ci = (f: number, a: number[], b: number[], easing?: (n: number) => number) => interpolate(f, a, b, {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing});
 const sp = (f: number, at: number, damping = 16, stiffness = 170) => (f < at ? 0 : rspring({frame: f - at, fps: 30, config: {damping, stiffness, mass: 0.7}}));
-const BG = '#15161D', CARD = '#21222C', EDGE = 'rgba(255,255,255,0.07)', MUTE = '#8D91A6', SKY = '#9DB4FF', BLUE = '#4F74FF', GREEN = '#63E6A4', RED = '#FF7A6B', INK = '#0B0D12';
+const EDGE = 'rgba(255,255,255,0.07)', MUTE = '#8D91A6', GREEN = '#63E6A4', RED = '#FF7A6B', INK = '#0B0D12';
+/* the look: Builblox blue on a dark panel unless the plan carries another style */
+let BG = '#15161D', CARD = '#21222C', SKY = '#9DB4FF', BLUE = '#4F74FF';
 const TONE: Record<string, string> = {blue: SKY, green: GREEN, red: RED, white: '#fff'};
+const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const mix = (h: string, to: string, t: number) => '#' + rgb(h).map((c, i) => Math.round(c + (rgb(to)[i] - c) * t).toString(16).padStart(2, '0')).join('');
+const alpha = (h: string, a: number) => `rgba(${rgb(h).join(',')},${a})`;
+const HEX = /^#[0-9a-fA-F]{6}$/;
+const applyStyle = (st?: Style | null) => {
+  BLUE = st?.accent && HEX.test(st.accent) ? st.accent : '#4F74FF';
+  BG = st?.panel && HEX.test(st.panel) ? st.panel : '#15161D';
+  SKY = st?.accent && HEX.test(st.accent) ? mix(BLUE, '#ffffff', 0.45) : '#9DB4FF';
+  CARD = st?.panel && HEX.test(st.panel) ? mix(BG, '#ffffff', 0.07) : '#21222C';
+  TONE.blue = SKY;
+};
 const nb = (n: number, dec = 0) => n.toLocaleString('en-US', {minimumFractionDigits: dec, maximumFractionDigits: dec}).replace(/,/g, ' ').replace('.', ',');
 const SEAM = 860, SHIFT = 440;
 
@@ -267,29 +281,33 @@ const Broll: React.FC<{f: number; s: Scene; first: boolean}> = ({f, s, first}) =
 
 /* ───────── subtitles: two words at a time ───────── */
 type Chunk = {w: Word[]; a: number; b: number};
-const chunks = (words: Word[]): Chunk[] => {
+const chunks = (words: Word[], max = 2): Chunk[] => {
   const out: Chunk[] = []; let cur: Word[] = [];
   const flush = () => { if (cur.length) out.push({w: cur, a: cur[0][1], b: cur[cur.length - 1][2]}); cur = []; };
   words.forEach((w, i) => {
     cur.push(w);
     const nxt = words[i + 1], len = cur.reduce((n, x) => n + x[0].length, 0);
-    if (/[.,?!:;]$/.test(w[0]) || (nxt && len + nxt[0].length > 17) || (cur.length >= 2 && len > 7) || cur.length >= 3 || (nxt && nxt[1] - w[2] > 9)) flush();
+    if (/[.,?!:;]$/.test(w[0]) || (nxt && len + nxt[0].length > (max >= 3 ? 22 : 17)) || (max <= 2 && cur.length >= 2 && len > 7) || cur.length >= Math.max(1, Math.min(3, max === 2 ? 3 : max)) || (nxt && nxt[1] - w[2] > 9)) flush();
   });
   flush();
   out.forEach((c, i) => { c.b = out[i + 1] ? Math.min(out[i + 1].a, c.b + 14) : c.b + 14; });
   return out;
 };
-const Subs: React.FC<{f: number; y: number; list: Chunk[]}> = ({f, y, list}) => {
+const Subs: React.FC<{f: number; y: number; list: Chunk[]; upper?: boolean; stress?: string}> = ({f, y, list, upper, stress = 'italic'}) => {
   const c = list.find((k) => f >= k.a - 1 && f < k.b);
   if (!c) return null;
-  const total = c.w.reduce((n, x) => n + x[0].length, 0), k = total > 15 ? 15 / total : 1;
+  const total = c.w.reduce((n, x) => n + x[0].length, 0), k = (total > 15 ? 15 / total : 1) * (upper ? 0.88 : 1);
+  const plain: React.CSSProperties = {fontFamily: SANS, fontWeight: 700, fontSize: 70 * k, letterSpacing: '-0.02em', color: '#fff', textShadow: '0 3px 18px rgba(0,0,0,0.9), 0 0 4px rgba(0,0,0,0.6)', lineHeight: 1, whiteSpace: 'nowrap', textTransform: upper ? 'uppercase' : undefined};
   return (
-    <div style={{position: 'absolute', left: 40, right: 40, top: y, display: 'flex', justifyContent: 'center', alignItems: 'baseline', gap: 20, pointerEvents: 'none'}}>
+    <div style={{position: 'absolute', left: 40, right: 40, top: y, display: 'flex', justifyContent: 'center', alignItems: stress === 'pill' ? 'center' : 'baseline', gap: 20, pointerEvents: 'none'}}>
       {c.w.map(([t, a, , key], i) => {
         const txt = t.replace(/[.,!:;]+$/, ''), o = ci(f, [a - 1, a + 3], [0.25, 1]);
-        return <span key={i} style={key
-          ? {fontFamily: SERIF, fontStyle: 'italic', fontWeight: 500, fontSize: 92 * k, color: SKY, opacity: o, textShadow: '0 4px 22px rgba(0,0,0,0.85)', transform: `translateY(${ci(f, [a - 1, a + 5], [10, 0], EXPO)}px)`, lineHeight: 1, whiteSpace: 'nowrap'}
-          : {fontFamily: SANS, fontWeight: 700, fontSize: 70 * k, letterSpacing: '-0.02em', color: '#fff', opacity: o, textShadow: '0 3px 18px rgba(0,0,0,0.9), 0 0 4px rgba(0,0,0,0.6)', lineHeight: 1, whiteSpace: 'nowrap'}}>{txt}</span>;
+        const lift = `translateY(${ci(f, [a - 1, a + 5], [10, 0], EXPO)}px)`;
+        const st: React.CSSProperties = !key ? {...plain, opacity: o}
+          : stress === 'pill' ? {...plain, opacity: o, color: '#fff', background: BLUE, padding: `${10 * k}px ${20 * k}px ${14 * k}px`, borderRadius: 18 * k, textShadow: 'none', transform: `${lift} scale(${0.9 + 0.1 * sp(f, a, 12, 220)})`}
+          : stress === 'color' ? {...plain, opacity: o, color: SKY, transform: lift}
+          : {fontFamily: SERIF, fontStyle: 'italic', fontWeight: 500, fontSize: 92 * k, color: SKY, opacity: o, textShadow: '0 4px 22px rgba(0,0,0,0.85)', transform: lift, lineHeight: 1, whiteSpace: 'nowrap', textTransform: upper ? 'uppercase' : undefined};
+        return <span key={i} style={st}>{txt}</span>;
       })}
     </div>
   );
@@ -314,15 +332,16 @@ const cues = (scenes: Scene[], spans: [number, number][]) => {
   return out.filter(([, at]) => at >= 0);
 };
 
-export const Auto: React.FC<AutoProps> = ({video, words, scenes, music, musicVolume = 0.1, durationInFrames}) => {
+export const Auto: React.FC<AutoProps> = ({video, words, scenes, music, musicVolume = 0.1, durationInFrames, style}) => {
   const f = useCurrentFrame();
+  applyStyle(style);
   /* the panel stays down across consecutive split scenes */
   const spans = React.useMemo(() => {
     const out: [number, number][] = [];
     scenes.filter((s) => s.kind !== 'title').forEach((s) => { const l = out[out.length - 1]; if (l && s.a - l[1] <= 14) l[1] = s.b; else out.push([s.a, s.b]); });
     return out;
   }, [scenes]);
-  const subs = React.useMemo(() => chunks(words), [words]);
+  const subs = React.useMemo(() => chunks(words, style?.subsWords ?? 2), [words, style?.subsWords]);
   const sfx = React.useMemo(() => cues(scenes, spans), [scenes, spans]);
   const split = Math.max(0, ...spans.map(([a, b]) => sp(f, a - 2, 18, 140) * (b >= durationInFrames - 2 ? 1 : 1 - ci(f, [b - 2, b + 9], [0, 1], INOUT))));
   const seam = SEAM * split, drift = 1.02 + 0.012 * Math.sin(f / 70);
@@ -333,8 +352,8 @@ export const Auto: React.FC<AutoProps> = ({video, words, scenes, music, musicVol
         <OffthreadVideo src={video.startsWith('http') ? video : staticFile(video)} style={{width: 1080, height: 1920, objectFit: 'cover'}} />
       </AbsoluteFill>
       {split > 0.01 ? (
-        <div style={{position: 'absolute', left: 0, right: 0, top: 0, height: seam + 130, background: `linear-gradient(180deg, ${BG} 0, ${BG} ${Math.max(0, seam - 90)}px, rgba(21,22,29,0) ${seam + 130}px)`}}>
-          <div style={{position: 'absolute', left: 90, right: 90, top: seam - 420, height: 440, background: 'radial-gradient(closest-side, rgba(79,116,255,0.26), rgba(79,116,255,0))', opacity: split}} />
+        <div style={{position: 'absolute', left: 0, right: 0, top: 0, height: seam + 130, background: `linear-gradient(180deg, ${BG} 0, ${BG} ${Math.max(0, seam - 90)}px, ${alpha(BG, 0)} ${seam + 130}px)`}}>
+          <div style={{position: 'absolute', left: 90, right: 90, top: seam - 420, height: 440, background: `radial-gradient(closest-side, ${alpha(BLUE, 0.26)}, ${alpha(BLUE, 0)})`, opacity: split}} />
         </div>
       ) : <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,0.6), rgba(0,0,0,0) 34%)'}} />}
       {live.filter((s) => s.kind === 'title').map((s, i) => <Title key={`t${i}`} f={f} s={s} />)}
@@ -349,7 +368,7 @@ export const Auto: React.FC<AutoProps> = ({video, words, scenes, music, musicVol
           return <Broll key={key} f={f} s={s} first={!(prev && prev.kind === 'broll' && s.a - prev.b <= 14)} />;
         })}
       </div>
-      <Subs f={f} y={split > 0.5 ? SEAM + 30 : 1320} list={subs} />
+      <Subs f={f} y={split > 0.5 ? SEAM + 30 : 1320} list={subs} upper={Boolean(style?.subsUpper)} stress={style?.subsKey ?? 'italic'} />
       {music ? <Audio src={music.startsWith('http') ? music : staticFile(music)} volume={musicVolume} /> : null}
       {sfx.map(([n, at, v], i) => <Sequence key={i} from={at} durationInFrames={45} layout="none"><Audio src={staticFile(`sfx/${n}.wav`)} volume={v * 0.6} /></Sequence>)}
     </AbsoluteFill>

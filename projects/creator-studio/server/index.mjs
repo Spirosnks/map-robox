@@ -35,11 +35,11 @@ async function next() {
   try {
     j.status = 'running';
     const r = await runJob({
-      dir, input: path.join(dir, j.input), music: j.music ? path.join(dir, j.music) : undefined,
+      dir, input: path.join(dir, j.input), music: j.music ? path.join(dir, j.music) : undefined, reference: j.reference ? path.join(dir, j.reference) : undefined, look: j.look,
       mediaUrl: (f) => `http://127.0.0.1:${PORT}/media/${j.id}/${j.token}/${f}`,
       onStep: (step, progress) => { j.step = step; j.progress = progress ?? null; },
     });
-    j.status = 'done'; j.result = {by: r.by, scenes: r.scenes, seconds: r.seconds};
+    j.status = 'done'; j.result = {by: r.by, look: r.look, scenes: r.scenes, seconds: r.seconds};
   } catch (e) {
     j.status = 'error'; j.error = String(e.message ?? e).slice(0, 400);
     console.error(`[${j.id}]`, e);
@@ -57,9 +57,9 @@ setInterval(() => {
 const upload = multer({
   storage: multer.diskStorage({
     destination: (req, _f, cb) => { req.jobId ??= crypto.randomBytes(12).toString('hex'); const d = path.join(JOBS, req.jobId); fs.mkdirSync(d, {recursive: true}); cb(null, d); },
-    filename: (_r, f, cb) => cb(null, f.fieldname === 'music' ? 'music-in' : 'input'),
+    filename: (_r, f, cb) => cb(null, f.fieldname === 'music' ? 'music-in' : f.fieldname === 'reference' ? 'reference-in' : 'input'),
   }),
-  limits: {fileSize: Number(process.env.MAX_MB || 300) * 1024 * 1024, files: 2},
+  limits: {fileSize: Number(process.env.MAX_MB || 300) * 1024 * 1024, files: 3},
 });
 
 const app = express();
@@ -67,13 +67,13 @@ app.disable('x-powered-by');
 app.get('/', (_q, res) => res.sendFile(path.join(ROOT, 'server/page.html')));
 app.get('/api/config', (_q, res) => res.json({code: Boolean(CODE), maxSeconds: MAX_SECONDS, ai: backend() !== 'keywords'}));
 
-app.post('/api/jobs', upload.fields([{name: 'video', maxCount: 1}, {name: 'music', maxCount: 1}]), (req, res) => {
+app.post('/api/jobs', upload.fields([{name: 'video', maxCount: 1}, {name: 'music', maxCount: 1}, {name: 'reference', maxCount: 1}]), (req, res) => {
   const drop = () => req.jobId && fs.rmSync(path.join(JOBS, req.jobId), {recursive: true, force: true});
   const given = String(req.body.code ?? '');
   if (CODE && !(given.length === CODE.length && crypto.timingSafeEqual(Buffer.from(given), Buffer.from(CODE)))) { drop(); return res.status(401).json({error: "Code d'accès incorrect."}); }
   const video = req.files?.video?.[0];
   if (!video) { drop(); return res.status(400).json({error: 'Ajoute une vidéo.'}); }
-  const j = {id: req.jobId, token: crypto.randomBytes(8).toString('hex'), status: 'queued', step: 'queued', progress: null, name: String(video.originalname).slice(0, 80), created: Date.now(), input: 'input', music: req.files?.music?.[0] ? 'music-in' : null};
+  const j = {id: req.jobId, token: crypto.randomBytes(8).toString('hex'), status: 'queued', step: 'queued', progress: null, name: String(video.originalname).slice(0, 80), created: Date.now(), input: 'input', music: req.files?.music?.[0] ? 'music-in' : null, reference: req.files?.reference?.[0] ? 'reference-in' : null, look: req.body.look === 'varied' ? 'varied' : 'builblox'};
   jobs.set(j.id, j); save(j); queue.push(j); next();
   res.json({id: j.id});
 });
