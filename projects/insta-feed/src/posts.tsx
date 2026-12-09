@@ -176,7 +176,7 @@ const Model: React.FC = () => {
   return (
     <AbsoluteFill>
       <Aurora shape="dome" lift={-10} />
-      <Pad><Rise at={0}><Tag><Icon name="cube" size={28} />3D models</Tag></Rise><Rise at={6}><H size={100} style={{marginTop: 34}}>{'An animated 3D model.\nFrom one sentence.'}</H></Rise></Pad>
+      <Pad><Rise at={0}><Tag><Icon name="cube" size={28} />3D models</Tag></Rise><Rise at={6}><H size={86} style={{marginTop: 34}}>{'An animated 3D model.\nFrom one sentence.'}</H></Rise></Pad>
       <Rise at={10} y={80} style={{position: 'absolute', left: 215, top: 540}}><VFrame src="clips/goblin.mp4" w={650} h={640} r={48} /></Rise>
       <div style={{position: 'absolute', left: 0, right: 0, top: 1130, display: 'flex', justifyContent: 'center', gap: 14}}>
         {ANIMS.map(([c], i) => <Rise key={c} at={18 + i * 3}><Tag style={i === on ? {background: BLUE, boxShadow: '0 10px 40px rgba(58,99,255,.7)'} : {background: 'rgba(12,14,22,.78)'}}>{c}</Tag></Rise>)}
