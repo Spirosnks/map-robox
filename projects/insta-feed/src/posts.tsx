@@ -208,6 +208,7 @@ const Slide: React.FC<{i: number}> = ({i}) => {
 export const POSTS: Record<string, React.FC> = {
   'post-1-marque': Brand, 'post-2-prompt': Ask, 'post-3-verre': () => <GlassPost />, 'post-4-trackblox': Zoom, 'post-5-sans-code': Serif,
   'post-6-jeu': () => <Game />, 'post-7-miniatures': Thumbs, 'post-8-modele-3d': Model, 'post-9-phrase': Words,
+  'post-10-publie': () => <GlassPost icon="down" title={'Télécharge.\nPublie sur Roblox.'} shape="dome" />,
   ...Object.fromEntries([0, 1, 2, 3, 4, 5].map((i) => [`carrousel-${i + 1}`, () => <Slide i={i} />])),
 };
 export const Post: React.FC<{id: string}> = ({id}) => { const C = POSTS[id]; return <AbsoluteFill style={{background: INK}}><Fonts /><C /></AbsoluteFill>; };
