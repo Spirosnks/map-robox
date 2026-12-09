@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, Audio, Easing, Img, OffthreadVideo, Sequence, interpolate, spring as rspring, staticFile, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, Audio, Easing, Img, Loop, OffthreadVideo, Sequence, interpolate, spring as rspring, staticFile, useCurrentFrame} from 'remotion';
 import {loadFont} from '@remotion/fonts';
 
 /* The automatic edit of a talking-head short (1080×1920). It draws whatever the plan says:
@@ -197,7 +197,84 @@ const View: React.FC<{cam: {x: number; y: number; z: number}; children: React.Re
   const s = SC * cam.z, tx = WW / 2 - cam.x * s, ty = WH / 2 - cam.y * s;
   return <div style={{position: 'absolute', left: 0, top: 0, transformOrigin: '0 0', transform: `translate(${Math.min(0, Math.max(WW - 1280 * s, tx))}px, ${Math.min(0, ty)}px) scale(${s})`}}>{children}</div>;
 };
+/* ───────── scripted screens: a list of captures, a camera path, a cursor, typed text, a video inset ───────── */
+type Script = {
+  url?: string; tag?: [string, string]; tagAt?: number; green?: boolean;
+  shots: [name: string, from: number][]; cam: Key[]; mouse?: Key[]; clicks?: number[];
+  type?: {text: string; x: number; y: number; w: number; h: number; size?: number; a: number; b: number; until: number};
+  over?: {img: string; x: number; y: number; w: number; from: number; until?: number; r?: number}[];
+  vid?: {src: string; x: number; y: number; w: number; h: number; from: number; frames: number};
+  ring?: {u: number; x: number; y: number; w: number; h: number};
+  pills?: {u: number; x: number; y: number; w: number; h: number; label: string}[];
+  cycle?: {names: string[]; x: number; y: number; w: number; h: number; from: number};
+};
+const GAMES: [string, number][] = [['moto', 3], ['school', 5], ['neon', 4], ['jungle', 5], ['tower', 3]];
+const GP = 'x/gp_full';
+const seq = (g: string, n: number) => Array.from({length: n}, (_, i) => `x/seq_${g}_${i}`);
+const GAMECAM: Key[] = [[0, 800, 400, 1.2], [0.3, 984, 410, 1.9], [1, 984, 430, 2.05]];
+export const SCRIPTS: Record<string, Script> = {
+  players: {tag: ['👥', 'joueurs en direct'], tagAt: 0.5, shots: [['x/tl', 0], [GP, 0.26]], clicks: [0.24, 0.72],
+    cam: [[0, 640, 400, 1], [0.22, 700, 330, 1.7], [0.27, 764, 330, 1.25], [0.45, 840, 280, 2.3], [0.62, 520, 640, 2.1], [1, 540, 650, 2.3]],
+    mouse: [[0, 980, 620], [0.22, 722, 310], [0.3, 900, 420], [0.7, 640, 560], [1, 600, 650]],
+    over: [{img: 'x/gp_30', x: 248, y: 518, w: 1032, from: 0.74}]},
+  gamepage: {tag: ['📊', 'toute la fiche du jeu'], tagAt: 0.15, shots: [[GP, 0]],
+    cam: [[0, 764, 300, 1.25], [0.12, 764, 330, 1.25], [0.38, 764, 1250, 1.3], [0.62, 764, 2150, 1.3], [0.84, 764, 3500, 1.3], [1, 764, 4300, 1.3]]},
+  revenue: {tag: ['💰', 'ce que le jeu génère par mois'], tagAt: 0.4, green: true, shots: [[GP, 0]], ring: {u: 0.42, x: 1024, y: 780, w: 226, h: 40},
+    cam: [[0, 764, 760, 1.25], [0.4, 1090, 820, 3.3], [0.7, 1090, 830, 3.5], [1, 764, 960, 1.6]]},
+  gamepasses: {tag: ['🎟', 'ses game pass et leurs prix'], tagAt: 0.2, shots: [[GP, 0]],
+    cam: [[0, 764, 3060, 1.3], [0.2, 620, 3300, 2.0], [0.55, 900, 3520, 2.0], [0.8, 640, 3900, 1.9], [1, 900, 4250, 1.9]]},
+  geo: {tag: ['🌍', 'où jouent ses joueurs'], tagAt: 0.2, shots: [[GP, 0]],
+    cam: [[0, 764, 1880, 1.3], [0.35, 560, 1930, 2.1], [0.7, 1050, 1900, 2.5], [1, 760, 2110, 1.9]]},
+  forecast: {tag: ['📈', 'tendance et prévision'], tagAt: 0.2, shots: [[GP, 0]],
+    cam: [[0, 764, 1330, 1.3], [0.4, 520, 1250, 2.4], [0.75, 900, 1250, 2.4], [1, 764, 1450, 1.6]]},
+  thumbnail: {tag: ['🖼', 'miniature générée'], tagAt: 0.74, green: true, shots: [['x/th0', 0], ['x/th_think', 0.3], ['x/th_plan', 0.42], ['x/th_gen', 0.6], ['x/th_done', 0.72]], clicks: [0.28, 0.58],
+    type: {text: 'Une miniature pour mon jeu Escape Prison : un prisonnier qui court, des gardes, style cartoon', x: 432, y: 176, w: 660, h: 60, a: 0.03, b: 0.24, until: 0.3},
+    cam: [[0, 764, 230, 1.7], [0.28, 800, 240, 1.75], [0.31, 764, 250, 1.3], [0.44, 700, 280, 1.7], [0.58, 640, 330, 1.9], [0.62, 764, 420, 1.4], [0.74, 764, 250, 1.6], [1, 764, 245, 1.72]],
+    mouse: [[0.2, 900, 420], [0.28, 1085, 290], [0.4, 800, 520], [0.58, 450, 381], [0.7, 700, 560], [1, 760, 520]]},
+  model3d: {tag: ['🧌', 'modèle 3D animé'], tagAt: 0.36, green: true, shots: [['x/m0', 0], ['x/g3_done', 0.3]], clicks: [0.28],
+    type: {text: 'Un gobelin guerrier vert avec une petite armure en cuir, de grandes oreilles pointues', x: 432, y: 400, w: 660, h: 56, a: 0.03, b: 0.24, until: 0.3},
+    cam: [[0, 764, 450, 1.7], [0.28, 800, 460, 1.75], [0.32, 764, 400, 1.25], [0.45, 984, 400, 2.05], [1, 984, 430, 2.16]],
+    mouse: [[0.2, 900, 620], [0.28, 1085, 513], [0.4, 1000, 700]],
+    vid: {src: 'clips/goblin.mp4', x: 688, y: 100, w: 592, h: 700, from: 0.3, frames: 210},
+    pills: [{u: 0.3, x: 700, y: 65, w: 76, h: 28, label: 'Attente'}, {u: 0.47, x: 782, y: 65, w: 62, h: 28, label: 'Marche'}, {u: 0.6, x: 849, y: 65, w: 60, h: 28, label: 'Course'}, {u: 0.73, x: 966, y: 65, w: 63, h: 28, label: 'Attaque'}, {u: 0.87, x: 1101, y: 65, w: 62, h: 28, label: 'Victoire'}]},
+  creategame: {tag: ['📝', 'le plan du jeu'], tagAt: 0.45, shots: [['x/h0', 0], ['x/pz_think', 0.25], ['x/pz_plan', 0.4], ['x/st_moto', 0.68]], clicks: [0.23, 0.66, 0.9],
+    type: {text: 'Un tycoon de pizzeria : tu cuisines, tu sers les clients, tu agrandis ton restaurant. Rebirths et classement.', x: 424, y: 272, w: 680, h: 72, a: 0.02, b: 0.19, until: 0.25},
+    cam: [[0, 764, 330, 1.6], [0.23, 800, 340, 1.7], [0.27, 470, 380, 1.9], [0.4, 470, 300, 2.1], [0.64, 470, 470, 2.1], [0.68, 800, 400, 1.2], [0.8, 984, 410, 1.8], [0.9, 1130, 170, 2.5], [1, 1130, 180, 2.6]],
+    mouse: [[0.15, 900, 560], [0.23, 1093, 388], [0.4, 600, 640], [0.66, 434, 563], [0.75, 900, 500], [0.89, 1226, 24], [1, 1200, 60]],
+    cycle: {names: seq('moto', 3), x: 689, y: 48, w: 591, h: 752, from: 0.68}},
+  ideas: {tag: ['💡', 'idées de jeux'], tagAt: 0.2, shots: [['x/ideas', 0]], cam: [[0, 764, 380, 1.15], [1, 764, 330, 1.5]]},
+  analysis: {tag: ['🧪', 'analyse de ton idée'], tagAt: 0.2, shots: [['x/analysis', 0]], cam: [[0, 764, 380, 1.15], [1, 764, 330, 1.5]]},
+  results: {tag: ['✅', 'des jeux créés avec Builblox'], tagAt: 0.1, green: true, shots: GAMES.map(([g], i) => [`x/st_${g}`, i / GAMES.length] as [string, number]),
+    cam: GAMES.flatMap((_, i) => [[i / GAMES.length, 984, 400, 1.95], [(i + 0.999) / GAMES.length, 984, 440, 2.12]] as Key[])},
+  download: {tag: ['⬇️', 'Télécharger pour Roblox Studio'], tagAt: 0.5, shots: [['x/st_moto', 0]], clicks: [0.5], ring: {u: 0.5, x: 1150, y: 2, w: 132, h: 44},
+    cam: [[0, 984, 400, 1.6], [0.45, 1130, 150, 2.6], [1, 1130, 170, 2.7]], mouse: [[0, 900, 420], [0.48, 1226, 24], [1, 1180, 120]],
+    cycle: {names: seq('moto', 3), x: 689, y: 48, w: 591, h: 752, from: 0}},
+};
+GAMES.forEach(([g, n]) => { SCRIPTS[`result_${g}`] = {tag: ['✅', 'ton jeu est prêt'], tagAt: 0.3, green: true, shots: [[`x/st_${g}`, 0]], cam: GAMECAM, cycle: {names: seq(g, n), x: 689, y: 48, w: 591, h: 752, from: 0}}; });
+export const CLIP_SECONDS: Record<string, number> = {players: 7, gamepage: 9, revenue: 5, gamepasses: 7, geo: 6, forecast: 5, thumbnail: 9, model3d: 10, creategame: 12, ideas: 4, analysis: 4, results: 9, download: 4, result_moto: 4, result_school: 4, result_neon: 4, result_jungle: 4, result_tower: 4};
+const Scripted: React.FC<{f: number; a: number; b: number; sc: Script}> = ({f, a, b, sc}) => {
+  const d = Math.max(1, b - a), u = (f - a) / d, F = (x: number) => Math.round(a + d * x);
+  const shot = [...sc.shots].reverse().find(([, from]) => u >= from) ?? sc.shots[0];
+  const m = sc.mouse ? along(u, sc.mouse) : null, click = (sc.clicks ?? []).map(F).filter((c) => f >= c).pop();
+  const ty = sc.type, cy = sc.cycle, pill = sc.pills ? [...sc.pills].reverse().find((x) => u >= x.u) : null;
+  return (
+    <View cam={along(u, sc.cam)}>
+      <Shot name={shot[0]} />
+      {(sc.over ?? []).filter((o) => u >= o.from && (o.until == null || u < o.until)).map((o, i) => <Img key={i} src={staticFile(`cap/${o.img}.jpg`)} style={{position: 'absolute', left: o.x, top: o.y, width: o.w, borderRadius: o.r}} />)}
+      {ty && u < ty.until ? <div style={{position: 'absolute', left: ty.x, top: ty.y, width: ty.w, height: ty.h, background: '#fff', fontFamily: SANS, fontSize: ty.size ?? 16, lineHeight: 1.45, color: INK, padding: '4px 2px', boxSizing: 'border-box'}}>{ty.text.slice(0, Math.round(ci(u, [ty.a, ty.b], [0, ty.text.length])))}<span style={{color: BLUE, opacity: f % 16 < 9 ? 1 : 0}}>|</span></div> : null}
+      {sc.vid && u >= sc.vid.from ? <div style={{position: 'absolute', left: sc.vid.x, top: sc.vid.y, width: sc.vid.w, height: sc.vid.h, overflow: 'hidden'}}><Sequence from={F(sc.vid.from)} layout="none"><Loop durationInFrames={sc.vid.frames}><OffthreadVideo src={staticFile(sc.vid.src)} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} /></Loop></Sequence></div> : null}
+      {cy && u >= cy.from ? <div style={{position: 'absolute', left: cy.x, top: cy.y, width: cy.w, height: cy.h, overflow: 'hidden', background: '#000'}}>{cy.names.map((n, i) => { const t = (f - F(cy.from)) / 24, k = Math.min(cy.names.length - 1, Math.floor(t)); return i <= k && i >= k - 1 ? <Img key={n} src={staticFile(`cap/${n}.jpg`)} style={{position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: i === k ? ci(t - k, [0, 0.3], [0, 1]) : 1, transform: `scale(${1.02 + 0.05 * (t - i)})`}} /> : null; })}</div> : null}
+      {sc.pills ? sc.pills.map((x, i) => u >= sc.pills![0].u ? <div key={i} style={{position: 'absolute', left: x.x, top: x.y, width: x.w, height: x.h, borderRadius: 14, background: pill === x ? '#335FFF' : '#3B4252', color: '#fff', fontFamily: SANS, fontSize: 13, fontWeight: 500, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${pill === x ? 1 + 0.12 * (1 - ci(f, [F(x.u), F(x.u) + 8], [0, 1])) : 1})`}}>{x.label}</div> : null) : null}
+      {sc.ring && u >= sc.ring.u ? <div style={{position: 'absolute', left: sc.ring.x, top: sc.ring.y, width: sc.ring.w, height: sc.ring.h, borderRadius: 10, border: `3px solid ${BLUE}`, opacity: sp(f, F(sc.ring.u), 12, 200), transform: `scale(${1.25 - 0.25 * sp(f, F(sc.ring.u), 12, 200)})`}} /> : null}
+      {m ? <Mouse x={m.x} y={m.y} f={f} click={click} /> : null}
+    </View>
+  );
+};
 const IDEA = 'Un jeu où tu élèves des animaux, tu les vends et tu agrandis ta ferme. Map colorée, boutique et classement.';
+export const Clip: React.FC<{clip: string; durationInFrames: number}> = ({clip, durationInFrames}) => {
+  const f = useCurrentFrame();
+  return <AbsoluteFill style={{background: '#0B0D12'}}><div style={{position: 'absolute', left: 30 - WX, top: 30 - WY, width: 1080, height: 1920}}><Broll f={f} s={{kind: 'broll', clip, a: 0, b: durationInFrames} as any} first={false} /></div></AbsoluteFill>;
+};
 const Broll: React.FC<{f: number; s: Scene; first: boolean}> = ({f, s, first}) => {
   const {a, b} = s, d = Math.max(1, b - a), u = (f - a) / d, F = (x: number) => Math.round(a + d * x);
   const enter = first ? sp(f, a, 16, 150) : 1, wipe = first ? 0 : ci(f, [a, a + 3, a + 9], [0.55, 0.4, 0]);
@@ -269,12 +346,14 @@ const Broll: React.FC<{f: number; s: Scene; first: boolean}> = ({f, s, first}) =
     );
     if (clip === 'ready') { tag = <>✓ ton jeu est prêt</>; tagAt = F(0.3); }
   }
+  const key = clip === 'result' ? `result_${GAMES.some(([g]) => g === s.game) ? s.game : GAMES[Math.floor(a / 7) % GAMES.length][0]}` : clip, sc = SCRIPTS[key];
+  if (sc) { url = sc.url ?? 'builblox.com'; body = <Scripted f={f} a={a} b={b} sc={sc} />; if (sc.tag) { tag = <><Emo c={sc.tag[0]} size={30} />{sc.tag[1]}</>; tagAt = F(sc.tagAt ?? 0.25); } }
   if (s.caption) tag = <>{s.caption}</>;
   return (
     <div style={{position: 'absolute', inset: 0, opacity: Math.min(1, enter * 2), transform: `translateY(${(1 - enter) * 50}px)`}}>
       <Url text={url} />
       <Win>{body}{wipe > 0 ? <div style={{position: 'absolute', inset: 0, background: '#fff', opacity: wipe}} /> : null}</Win>
-      {tag ? <In f={f} at={tagAt} out={b} style={{position: 'absolute', right: WX + 16, top: WY + WH - 30}}><Tag style={{boxShadow: '0 12px 30px -8px #000', ...(clip === 'ready' ? {background: '#12B76A', color: '#fff'} : {})}}>{tag}</Tag></In> : null}
+      {tag ? <In f={f} at={tagAt} out={b} style={{position: 'absolute', right: WX + 16, top: WY + WH - 30}}><Tag style={{boxShadow: '0 12px 30px -8px #000', ...(clip === 'ready' || sc?.green ? {background: '#12B76A', color: '#fff'} : {})}}>{tag}</Tag></In> : null}
     </div>
   );
 };

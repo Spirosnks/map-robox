@@ -10,7 +10,8 @@ import {EMOJIS} from './emoji.mjs';
 
 export const FPS = 30;
 const ICONS = ['trend', 'bolt', 'vend', 'pad', 'code', 'star', 'clock', 'rocket', 'idea', 'target', 'cross', 'check'];
-const CLIPS = ['home', 'trackblox', 'filter', 'topgame', 'capture', 'chatgpt', 'paste', 'ready', 'publish'];
+const CLIPS = ['home', 'trackblox', 'filter', 'topgame', 'capture', 'chatgpt', 'paste', 'ready', 'publish',
+  'players', 'gamepage', 'revenue', 'gamepasses', 'geo', 'forecast', 'thumbnail', 'model3d', 'creategame', 'ideas', 'analysis', 'result', 'results', 'download'];
 const emoji = z.string().refine((e) => EMOJIS.includes(e), 'emoji not in the allowed list');
 const range = {from: z.number().int().min(0), to: z.number().int().min(0)};
 const short = (n) => z.string().min(1).max(n);
@@ -21,7 +22,7 @@ const Scene = z.discriminatedUnion('kind', [
   z.object({kind: z.literal('list'), ...range, label: short(16), title: short(14), emoji: emoji.nullish(), rows: z.array(z.object({emoji: emoji.nullish(), label: short(16), value: z.string().max(8).default(''), at: z.number().int().min(0)})).min(1).max(3), tag: short(30).nullish()}),
   z.object({kind: z.literal('strike'), ...range, label: short(26), text: short(30), emoji: emoji.nullish(), at: z.number().int().min(0).nullish()}),
   z.object({kind: z.literal('compare'), ...range, items: z.array(z.object({emoji: z.union([emoji, z.literal('roblox')]), label: short(16)})).min(2).max(3), winner: z.number().int().min(0).max(2), at: z.number().int().min(0).nullish(), tags: z.array(short(18)).max(2).default([])}),
-  z.object({kind: z.literal('broll'), ...range, clip: z.enum(CLIPS), ask: z.string().max(60).nullish(), idea: z.string().max(130).nullish(), caption: z.string().max(28).nullish()}),
+  z.object({kind: z.literal('broll'), ...range, clip: z.enum(CLIPS), game: z.enum(['moto', 'school', 'neon', 'jungle', 'tower']).nullish(), ask: z.string().max(60).nullish(), idea: z.string().max(130).nullish(), caption: z.string().max(28).nullish()}),
 ]);
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 export const Style = z.object({accent: hex.nullish(), panel: hex.nullish(), subsWords: z.number().int().min(1).max(3).nullish(), subsUpper: z.boolean().nullish(), subsKey: z.enum(['italic', 'color', 'pill']).nullish()});
@@ -62,6 +63,11 @@ Scene kinds:
 - compare — 2 or 3 small cards side by side, then one is crowned. Fields: items [{emoji (an allowed emoji, or "roblox" for the Roblox logo), label ≤ 16}], winner (index), at (word number where the winner is crowned), tags (up to 2 short words that appear after). For a recap or a verdict.
 - broll — a real Builblox screen recording in a window above the speaker. Use it only while the speaker describes that exact step, and chain the clips in the order they describe them:
   home (going to builblox.com), trackblox (opening TrackBlox, the tool that shows which Roblox games earn the most), filter (filtering on the last 30 days), topgame (picking a game that is taking off), capture (taking a screenshot of it), chatgpt (sending the screenshot to ChatGPT and asking for a similar game idea; optional "ask" ≤ 60 = the request typed, in the speaker's language), paste (pasting the prompt into the Builblox AI), ready (the game is built), publish (publishing on Roblox).
+  Other Builblox screens, usable on their own whenever the speaker talks about that feature:
+  players (in TrackBlox, opening a game and reading its live and 30-day player counts), gamepage (scrolling through the whole analysis page of a game), revenue (zoom on how much the game earns per month), gamepasses (the game's game passes and their prices), geo (the countries its players come from), forecast (its trend and forecast),
+  thumbnail (typing a prompt in Builblox Miniatures and getting a generated Roblox thumbnail; needs at least 5 seconds), model3d (typing a prompt in Builblox 3D models and getting an animated 3D character; needs at least 5 seconds),
+  creategame (typing a game idea in Builblox, the plan being written, the finished game, then the download button; needs at least 6 seconds), result (one finished game made with Builblox playing in the online studio; optional "game": moto, school, neon, jungle or tower — vary it), results (several finished games in quick cuts), download (clicking "Download for Roblox Studio"),
+  ideas (the game-ideas search), analysis (the idea analysis tool).
   If the video never talks about making a Roblox game with Builblox, use no broll at all.
 
 "keywords" are the numbers of the words to highlight in the subtitles (blue italics): 1 word out of 6 at most, the ones that carry the meaning (figures, the product, the punchline). Never a function word.
@@ -154,9 +160,10 @@ export function planByKeywords(words) {
   const keywords = [], scenes = [];
   w.forEach((t, i) => { if (/\d/.test(t) || /^(builblox|trackblox|roblox|chatgpt|argent|rentable|million|milliard|gratuit|money|prompt)/.test(t)) keywords.push(i); });
   const TRIG = [['home', /^builblox\.?com|^builbloxcom/], ['trackblox', /^trackblox/], ['filter', /^(filtre|filtres|filter|derniers)/], ['topgame', /^(cartonne|explose|marche)/], ['capture', /^(screen|screenshot|capture)/], ['chatgpt', /^chatgpt/], ['paste', /^(colles?|coller|prompt|paste)/], ['ready', /^(pret|ready)/], ['publish', /^(publie|publies|publier|publish)/]];
+  const FREE = [['revenue', /^(genere|rapporte|revenus?|gagne)/], ['gamepasses', /^(gamepass|gamepasses|pass)/], ['geo', /^(pays|countries|geographie)/], ['thumbnail', /^(miniatures?|thumbnails?)/], ['model3d', /^(3d|modeles?)/], ['download', /^(telecharge|telecharger|telecharges|download)/], ['players', /^(joueurs|players)/]];
   const hits = [];
   let last = -1;
-  w.forEach((t, i) => { const k = TRIG.findIndex(([, re], j) => j > last && re.test(t)); if (k >= 0) { hits.push([i, TRIG[k][0]]); last = k; } });
+  w.forEach((t, i) => { const k = TRIG.findIndex(([, re], j) => j > last && re.test(t)); if (k >= 0) { hits.push([i, TRIG[k][0]]); last = k; return; } const fr = FREE.find(([c, re]) => re.test(t) && !hits.some((h) => h[1] === c)); if (fr && (!hits.length || i - hits[hits.length - 1][0] > 4)) hits.push([i, fr[0]]); });
   hits.forEach(([i, clip], n) => {
     const from = Math.max(0, i - 2, n ? hits[n - 1][0] + 1 : 0), to = Math.min(words.length - 1, hits[n + 1] ? hits[n + 1][0] - 3 : i + 8);
     if (to - from >= 2) scenes.push({kind: 'broll', from, to, clip});
