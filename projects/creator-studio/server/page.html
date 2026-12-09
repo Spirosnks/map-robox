@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Builblox · Montage automatique</title>
+<title>Builblox · Studio créateurs</title>
 <style>
   :root { --ink: #0B0D12; --mute: #6B7385; --line: #E6E8EE; --blue: #335FFF; --soft: #F5F7FB; --red: #D92D20; --green: #0A7A45; }
   * { box-sizing: border-box; }
   body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: #fff; }
-  main { max-width: 560px; margin: 0 auto; padding: 40px 20px 64px; }
+  main { margin: 0 auto; padding: 12px 20px 72px; }
   .brand { font-weight: 800; letter-spacing: -0.02em; font-size: 18px; }
   .brand span { color: var(--blue); }
   h1 { font-size: 32px; line-height: 1.15; letter-spacing: -0.03em; margin: 28px 0 8px; }
@@ -55,11 +55,63 @@
   .seg label:has(input:checked) { border-color: var(--blue, #4F74FF); box-shadow: 0 0 0 3px rgba(79,116,255,0.14); }
   .seg label:has(input:focus-visible) { outline: 2px solid var(--blue, #4F74FF); outline-offset: 2px; }
   @media (max-width: 560px) { .seg { grid-template-columns: 1fr; } }
+
+  main { max-width: 1080px; }
+  .top { position: sticky; top: 0; z-index: 5; background: rgba(255,255,255,.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .top > div { max-width: 1080px; margin: 0 auto; padding: 0 20px; height: 60px; display: flex; align-items: center; gap: 24px; }
+  .top nav { display: flex; gap: 4px; margin-left: auto; }
+  .top nav a { padding: 8px 14px; border-radius: 10px; color: var(--mute); font-weight: 600; font-size: 15px; text-decoration: none; white-space: nowrap; }
+  .top nav a:hover { color: var(--ink); background: var(--soft); }
+  .top nav a[aria-current=page] { color: var(--ink); background: var(--soft); }
+  .cols { display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 1fr); gap: 56px; align-items: start; }
+  .side { position: sticky; top: 84px; padding-top: 28px; }
+  .side h2, .view > h2 { font-size: 15px; font-weight: 700; margin: 0 0 12px; }
+  .how { list-style: none; margin: 0 0 28px; padding: 0; display: grid; gap: 10px; }
+  .how li { display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: start; font-size: 15px; color: var(--mute); }
+  .how li b { width: 30px; height: 30px; border-radius: 9px; background: var(--soft); color: var(--ink); display: grid; place-items: center; font-size: 14px; }
+  .how li strong { color: var(--ink); display: block; }
+  .peek { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .peek video { margin: 0; border-radius: 12px; aspect-ratio: 960 / 760; object-fit: cover; border: 1px solid var(--line); background: var(--soft); }
+  .peek + a { display: inline-block; margin-top: 12px; color: var(--blue); font-weight: 600; font-size: 15px; text-decoration: none; }
+  .view > h1 { margin-top: 28px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
+  .chips button { width: auto; height: 38px; margin: 0; padding: 0 14px; border-radius: 19px; background: #fff; color: var(--ink); border: 1.5px solid var(--line); font-size: 14px; font-weight: 600; }
+  .chips button[aria-pressed=true] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 18px; }
+  .card { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: #fff; display: flex; flex-direction: column; }
+  .card .shot { position: relative; aspect-ratio: 960 / 760; background: #0B0D12; }
+  .card .shot img, .card .shot video { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; border-radius: 0; max-height: none; object-fit: cover; }
+  .card.tall .shot img, .card.tall .shot video { object-fit: contain; }
+  .card .shot button { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; border-radius: 0; background: transparent; }
+  .card .shot button::after { content: ""; position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px; border-radius: 50%; background: rgba(11,13,18,.72) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6.5v11l9-5.5z' fill='%23fff'/%3E%3C/svg%3E") center / 30px no-repeat; }
+  .card .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .card h3 { margin: 0; font-size: 16px; letter-spacing: -0.01em; }
+  .card p { margin: 0; font-size: 14px; color: var(--mute); }
+  .card .say { font-size: 13px; color: var(--ink); background: var(--soft); border-radius: 8px; padding: 7px 10px; margin-top: 4px; }
+  .card .say em { font-style: normal; color: var(--mute); }
+  .card a { margin-top: auto; padding-top: 10px; color: var(--blue); font-weight: 600; font-size: 14px; text-decoration: none; }
+  .rows { border-top: 1px solid var(--line); }
+  .rows a { display: flex; align-items: center; gap: 14px; padding: 14px 4px; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
+  .rows a:hover { background: var(--soft); }
+  .rows b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rows small { color: var(--mute); margin-left: auto; white-space: nowrap; }
+  .rows i { font-style: normal; font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 12px; background: var(--soft); color: var(--mute); white-space: nowrap; }
+  .rows i.ok { background: #E7F6EE; color: var(--green); } .rows i.ko { background: #FEF3F2; color: var(--red); } .rows i.run { background: #EEF2FF; color: var(--blue); }
+  .empty { color: var(--mute); padding: 28px 0; }
+  @media (max-width: 860px) { .cols { grid-template-columns: 1fr; gap: 8px; } .side { position: static; } .top > div { gap: 10px; padding: 0 12px; } .top nav a { padding: 8px 9px; font-size: 14px; } .brand small { display: none; } }
 </style>
 </head>
 <body>
+<header class="top"><div>
+  <div class="brand">BUIL<span>BLOX</span><small style="font-weight:600;color:var(--mute);font-size:14px"> · Studio créateurs</small></div>
+  <nav aria-label="Sections">
+    <a href="#studio" data-v="studio">Monter</a>
+    <a href="#brolls" data-v="brolls">B-rolls</a>
+    <a href="#mine" data-v="mine">Mes montages</a>
+  </nav>
+</div></header>
 <main>
-  <div class="brand">BUIL<span>BLOX</span> · Studio créateurs</div>
+<div class="view" id="v-studio"><div class="cols"><div>
 
   <section id="form">
     <h1>Dépose ta vidéo, on la monte.</h1>
@@ -117,6 +169,33 @@
     <div class="msg note" id="dnote" hidden></div>
     <button class="ghost" id="again2">Monter une autre vidéo</button>
   </section>
+</div>
+<aside class="side">
+  <h2>Comment ça marche</h2>
+  <ol class="how">
+    <li><b>1</b><span><strong>Tu envoies ta vidéo</strong>Face caméra, déjà coupée, verticale.</span></li>
+    <li><b>2</b><span><strong>L'IA écoute ce que tu dis</strong>Elle choisit les illustrations, les chiffres et les écrans Builblox qui correspondent.</span></li>
+    <li><b>3</b><span><strong>Tu récupères le montage</strong>Sous-titres, b-rolls et sons en place. Une dizaine de minutes par minute de vidéo.</span></li>
+  </ol>
+  <h2>Les écrans que le montage peut placer</h2>
+  <div class="peek" id="peek"></div>
+  <a href="#brolls">Voir toute la bibliothèque</a>
+</aside>
+</div></div>
+
+<div class="view" id="v-brolls" hidden>
+  <h1>Bibliothèque de b-rolls</h1>
+  <p class="lead">Tous les écrans Builblox et les trailers de jeux que le montage place tout seul. Tu peux aussi les télécharger pour tes propres montages. Sous chaque b-roll : ce qu'il faut dire dans ta vidéo pour qu'il apparaisse.</p>
+  <div class="chips" id="chips" role="group" aria-label="Filtrer par catégorie"></div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<div class="view" id="v-mine" hidden>
+  <h1>Mes montages</h1>
+  <p class="lead">Les vidéos envoyées depuis ce navigateur. Elles restent disponibles 48 heures.</p>
+  <div class="rows" id="rows"></div>
+  <p class="empty" id="none" hidden>Aucun montage pour l'instant. <a href="#studio" style="color:var(--blue);font-weight:600;text-decoration:none">Monter une vidéo</a></p>
+</div>
 </main>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -190,14 +269,62 @@ $('f').addEventListener('submit', (e) => {
   x.onload = () => {
     let j = {}; try { j = JSON.parse(x.responseText); } catch {}
     if (x.status !== 200) { show('form'); $('err').textContent = j.error || "L'envoi a échoué."; $('err').hidden = false; return; }
-    history.replaceState(null, '', `?v=${j.id}`); watch(j.id);
+    history.replaceState(null, '', `?v=${j.id}#studio`); remember(j.id, video.name); watch(j.id);
   };
   x.send(data);
 });
-const reset = () => { history.replaceState(null, '', location.pathname); $('player').removeAttribute('src'); $('f').reset(); $('vname').textContent = 'Choisir une vidéo'; $('mname').textContent = 'Aucune musique'; $('rname').textContent = 'Aucun exemple'; $('refField').hidden = true; $('go').disabled = true; show('form'); };
+const reset = () => { history.replaceState(null, '', location.pathname + '#studio'); $('player').removeAttribute('src'); $('f').reset(); $('vname').textContent = 'Choisir une vidéo'; $('mname').textContent = 'Aucune musique'; $('rname').textContent = 'Aucun exemple'; $('refField').hidden = true; $('go').disabled = true; show('form'); };
 $('again').addEventListener('click', reset); $('again2').addEventListener('click', reset);
 const open = new URLSearchParams(location.search).get('v');
 if (open) watch(open);
+/* views */
+const VIEWS = ['studio', 'brolls', 'mine'];
+function route() {
+  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'studio';
+  VIEWS.forEach((n) => ($('v-' + n).hidden = n !== v));
+  document.querySelectorAll('.top nav a').forEach((a) => a.dataset.v === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  if (v === 'mine') mine();
+  if (v !== 'brolls') document.querySelectorAll('#grid video').forEach((x) => x.pause());
+}
+addEventListener('hashchange', route);
+
+/* library */
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+let LIB = [], group = 'Tout';
+function card(b) {
+  const shot = el('div', {className: 'shot'}, el('img', {src: b.poster, alt: '', loading: 'lazy'}));
+  const play = el('button', {type: 'button'}); play.setAttribute('aria-label', 'Lire : ' + b.title);
+  play.addEventListener('click', () => { const v = el('video', {src: b.video, controls: true, autoplay: true, loop: true, muted: true, playsInline: true}); shot.replaceChildren(v); });
+  shot.append(play);
+  const say = el('div', {className: 'say'}, el('em', {textContent: 'À dire : '}), b.say);
+  const dl = el('a', {href: b.video, textContent: 'Télécharger', download: 'builblox-' + b.id + '.mp4'});
+  return el('article', {className: 'card' + (b.tall ? ' tall' : '')}, shot, el('div', {className: 'body'}, el('h3', {textContent: b.title}), el('p', {textContent: b.text}), say, dl));
+}
+function drawLib() {
+  const groups = ['Tout', ...new Set(LIB.map((b) => b.group))];
+  $('chips').replaceChildren(...groups.map((g) => { const c = el('button', {type: 'button', textContent: g}); c.setAttribute('aria-pressed', g === group); c.addEventListener('click', () => { group = g; drawLib(); }); return c; }));
+  $('grid').replaceChildren(...LIB.filter((b) => group === 'Tout' || b.group === group).map(card));
+}
+fetch('/api/library').then((r) => r.json()).then((l) => {
+  LIB = l; drawLib();
+  $('peek').replaceChildren(...['filter', 'revenue', 'thumbnail', 'model3d'].map((id) => l.find((b) => b.id === id)).filter(Boolean).map((b) => { const v = el('video', {src: b.video, poster: b.poster, muted: true, loop: true, autoplay: true, playsInline: true, preload: 'none'}); v.setAttribute('aria-label', b.title); return v; }));
+}).catch(() => { $('grid').replaceChildren(el('p', {className: 'empty', textContent: 'La bibliothèque ne répond pas. Recharge la page.'})); });
+
+/* my edits, remembered in this browser */
+const KEY = 'bbx_jobs';
+const mem = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
+const remember = (id, name) => { try { localStorage.setItem(KEY, JSON.stringify([{id, name, at: Date.now()}, ...mem().filter((j) => j.id !== id)].slice(0, 30))); } catch {} };
+async function mine() {
+  const list = mem(); $('none').hidden = list.length > 0;
+  const rows = await Promise.all(list.map(async (m) => {
+    let st = ['Expiré', ''];
+    try { const r = await fetch(`/api/jobs/${m.id}`); if (r.ok) { const j = await r.json(); st = j.status === 'done' ? ['Prêt', 'ok'] : j.status === 'error' ? ['Échec', 'ko'] : ['En cours', 'run']; } } catch { st = ['?', '']; }
+    const a = el('a', {href: `?v=${m.id}#studio`}, el('b', {textContent: m.name || 'Vidéo'}), el('i', {className: st[1], textContent: st[0]}), el('small', {textContent: new Date(m.at).toLocaleString('fr-FR', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})}));
+    return a;
+  }));
+  $('rows').replaceChildren(...rows);
+}
+route();
 </script>
 </body>
 </html>
