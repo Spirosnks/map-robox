@@ -59,18 +59,25 @@ const ICONS: Record<string, string[]> = {
   pad: ['M26 34h48a18 18 0 0 1 17 22l-5 22a10 10 0 0 1-18 3l-7-11H39l-7 11a10 10 0 0 1-18-3l-5-22a18 18 0 0 1 17-22z', 'M30 48v14M23 55h14', 'M66 50h.1M76 58h.1'],
   code: ['M36 30 14 50l22 20', 'M64 30l22 20-22 20', 'M10 90 90 10'],
 };
-const Mark: React.FC<{f: number; a: number; b: number; icon: string; small?: string; big: string; hot?: boolean}> = ({f, a, b, icon, small, big, hot}) => {
+const Mark: React.FC<{f: number; a: number; b: number; icon: string; small?: string; big: string; hot?: boolean; bag?: boolean; orbit?: boolean}> = ({f, a, b, icon, small, big, hot, bag, orbit}) => {
   if (f < a || f >= b) return null;
   const o = ci(f, [a, a + 5], [0, 1]) * (1 - ci(f, [b - 5, b], [0, 1]));
   const d = ci(f, [a + 1, a + 20], [1, 0], INOUT), p = sp(f, a + 4, 13, 190);
   return (
     <div style={{position: 'absolute', left: 0, right: 0, top: 84, display: 'flex', flexDirection: 'column', alignItems: 'center', opacity: o, fontFamily: SANS, textShadow: '0 4px 24px rgba(0,0,0,0.9)'}}>
-      {icon === 'bag' ? <Emo c="💰" size={190} style={{position: 'absolute', top: -14, transform: `scale(${sp(f, a + 1, 9, 210)}) rotate(${-8 + 8 * sp(f, a + 1, 9, 120)}deg)`, filter: 'drop-shadow(0 10px 24px rgba(0,0,0,0.7))'}} /> : null}
-      <svg width={170} height={170} viewBox="0 0 100 100" style={{filter: 'drop-shadow(0 4px 14px rgba(0,0,0,0.8))'}}>
+      {orbit ? Array.from({length: 8}, (_, i) => {
+        /* game thumbnails circling the title: far ones small and dim behind it, near ones in front */
+        const th = (i / 8) * Math.PI * 2 + (f - a) * 0.05, grow = sp(f, a + 5 + i * 2, 13, 150), z = Math.sin(th), near = (z + 1) / 2;
+        const x = 540 + 440 * grow * Math.cos(th), y = 215 + 240 * grow * z, size = 150 * (0.58 + 0.42 * near);
+        return <Img key={i} src={staticFile(`thumbs/g0${i}.jpg`)} style={{position: 'absolute', left: x - size / 2, top: y - size / 2, width: size, height: size, objectFit: 'cover', borderRadius: size * 0.17, border: '3px solid rgba(255,255,255,0.9)', boxShadow: '0 14px 34px -8px rgba(0,0,0,0.85)', opacity: grow * (0.5 + 0.5 * near), zIndex: z > 0 ? 3 : 0, transform: `rotate(${Math.cos(th) * 9}deg)`, filter: `brightness(${0.7 + 0.3 * near})`}} />;
+      }) : null}
+      <svg width={170} height={170} viewBox="0 0 100 100" style={{position: 'relative', zIndex: 1, filter: 'drop-shadow(0 4px 14px rgba(0,0,0,0.8))'}}>
         {(ICONS[icon] ?? []).map((path, i) => <path key={i} d={path} fill="none" stroke={icon === 'code' && i === 2 ? RED : '#fff'} strokeWidth={icon === 'code' && i === 2 ? 5 : 3.4} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={icon === 'code' && i === 2 ? ci(f, [a + 22, a + 32], [1, 0], EXPO) : d} />)}
       </svg>
-      {small ? <div style={{fontSize: 56, fontWeight: 700, letterSpacing: '0.02em', textTransform: 'uppercase', color: '#fff', transform: `scaleX(0.74) translateY(${(1 - p) * 20}px)`, opacity: p, marginTop: 14, whiteSpace: 'nowrap'}}>{small}</div> : null}
-      <div style={{fontSize: 100, fontWeight: 700, letterSpacing: '0.01em', textTransform: 'uppercase', color: hot ? RED : SKY, transform: `scaleX(0.74) scale(${0.8 + 0.2 * sp(f, a + 9, 10, 230)})`, opacity: sp(f, a + 9), lineHeight: 1.02, whiteSpace: 'nowrap'}}>{big}</div>
+      {small ? <div style={{fontSize: 56, fontWeight: 700, letterSpacing: '0.02em', textTransform: 'uppercase', color: '#fff', transform: `scaleX(0.74) translateY(${(1 - p) * 20}px)`, opacity: p, marginTop: 14, whiteSpace: 'nowrap', position: 'relative', zIndex: 1}}>{small}</div> : null}
+      <div style={{fontSize: 100, fontWeight: 700, letterSpacing: '0.01em', textTransform: 'uppercase', color: hot ? RED : SKY, transform: `translateX(${bag ? -56 : 0}px) scaleX(0.74) scale(${0.8 + 0.2 * sp(f, a + 9, 10, 230)})`, opacity: sp(f, a + 9), lineHeight: 1.02, whiteSpace: 'nowrap', position: 'relative', zIndex: 1}}>{big}
+        {bag ? <Emo c="💰" size={112} style={{position: 'absolute', left: '100%', top: -8, marginLeft: 14, transformOrigin: '0 60%', transform: `scaleX(1.351) translateY(${-Math.abs(Math.sin((f - a - 16) / 9)) * 12 * ci(f, [a + 16, a + 30], [0, 1])}px) scale(${sp(f, a + 15, 8, 230)}) rotate(${Math.sin((f - a) / 7) * 9}deg)`, filter: 'drop-shadow(0 8px 18px rgba(0,0,0,0.7))'}} /> : null}
+      </div>
     </div>
   );
 };
@@ -391,10 +398,10 @@ export const Short: React.FC = () => {
       {dark > 0.01 ? <AbsoluteFill style={{opacity: dark, background: `radial-gradient(ellipse 70% 40% at 50% 46%, rgba(79,116,255,0.2), rgba(21,22,29,0) 70%), ${BG}`}} /> : null}
       {split < 0.5 && dark < 0.5 ? <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,0.6), rgba(0,0,0,0) 34%)'}} /> : null}
 
-      <Mark f={f} a={3} b={104} icon="bag" small="Les business les plus" big="rentables" />
+      <Mark f={f} a={3} b={104} icon="trend" small="Les business les plus" big="rentables" bag />
       <Mark f={f} a={104} b={145} icon="bolt" small="Le dernier va te" big="choquer" hot />
       <Mark f={f} a={410} b={461} icon="vend" small="N° 2 · Distributeurs" big="automatiques" />
-      <Mark f={f} a={609} b={675} icon="pad" small="N° 3 · Créer des jeux" big="Roblox" />
+      <Mark f={f} a={609} b={675} icon="pad" small="N° 3 · Créer des jeux" big="Roblox" orbit />
       <Mark f={f} a={950} b={1003} icon="code" small="Plus besoin de" big="coder" hot />
 
       <div style={{position: 'absolute', inset: 0, opacity: split > 0.6 ? 1 : 0}}>
