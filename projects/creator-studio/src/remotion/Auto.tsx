@@ -229,7 +229,7 @@ export const SCRIPTS: Record<string, Script> = {
     cam: [[0, 764, 1330, 1.3], [0.4, 520, 1250, 2.4], [0.75, 900, 1250, 2.4], [1, 764, 1450, 1.6]]},
   thumbnail: {tag: ['🖼', 'miniature générée'], tagAt: 0.74, green: true, shots: [['x/th0', 0], ['x/th_think', 0.3], ['x/th_plan', 0.42], ['x/th_gen', 0.6], ['x/th_done', 0.72]], clicks: [0.28, 0.58],
     type: {text: 'Une miniature pour mon jeu Escape Prison : un prisonnier qui court, des gardes, style cartoon', x: 432, y: 176, w: 660, h: 60, a: 0.03, b: 0.24, until: 0.3},
-    cam: [[0, 764, 230, 1.7], [0.28, 800, 240, 1.75], [0.31, 764, 250, 1.3], [0.44, 700, 280, 1.7], [0.58, 640, 330, 1.9], [0.62, 764, 420, 1.4], [0.74, 764, 250, 1.6], [1, 764, 245, 1.72]],
+    cam: [[0, 764, 230, 1.7], [0.28, 800, 240, 1.75], [0.31, 700, 190, 1.9], [0.42, 700, 200, 1.95], [0.44, 620, 260, 1.9], [0.58, 560, 330, 2.0], [0.62, 700, 400, 1.7], [0.72, 700, 420, 1.75], [0.74, 764, 250, 1.6], [1, 764, 245, 1.72]],
     mouse: [[0.2, 900, 420], [0.28, 1085, 290], [0.4, 800, 520], [0.58, 450, 381], [0.7, 700, 560], [1, 760, 520]]},
   model3d: {tag: ['🧌', 'modèle 3D animé'], tagAt: 0.36, green: true, shots: [['x/m0', 0], ['x/g3_done', 0.3]], clicks: [0.28],
     type: {text: 'Un gobelin guerrier vert avec une petite armure en cuir, de grandes oreilles pointues', x: 432, y: 400, w: 660, h: 56, a: 0.03, b: 0.24, until: 0.3},
@@ -242,8 +242,12 @@ export const SCRIPTS: Record<string, Script> = {
     cam: [[0, 764, 330, 1.6], [0.23, 800, 340, 1.7], [0.27, 470, 380, 1.9], [0.4, 470, 300, 2.1], [0.64, 470, 470, 2.1], [0.68, 800, 400, 1.2], [0.8, 984, 410, 1.8], [0.9, 1130, 170, 2.5], [1, 1130, 180, 2.6]],
     mouse: [[0.15, 900, 560], [0.23, 1093, 388], [0.4, 600, 640], [0.66, 434, 563], [0.75, 900, 500], [0.89, 1226, 24], [1, 1200, 60]],
     cycle: {names: seq('moto', 3), x: 689, y: 48, w: 591, h: 752, from: 0.68}},
-  ideas: {tag: ['💡', 'idées de jeux'], tagAt: 0.2, shots: [['x/ideas', 0]], cam: [[0, 764, 380, 1.15], [1, 764, 330, 1.5]]},
-  analysis: {tag: ['🧪', 'analyse de ton idée'], tagAt: 0.2, shots: [['x/analysis', 0]], cam: [[0, 764, 380, 1.15], [1, 764, 330, 1.5]]},
+  ideas: {tag: ['💡', 'idées de jeux'], tagAt: 0.2, shots: [['x/ideas', 0]], clicks: [0.85],
+    type: {text: 'Un jeu où tu élèves des dragons et tu les fais combattre', x: 424, y: 186, w: 640, h: 60, a: 0.1, b: 0.7, until: 2},
+    cam: [[0, 764, 300, 1.2], [0.3, 764, 230, 1.75], [1, 800, 240, 1.85]], mouse: [[0.5, 900, 420], [0.84, 1084, 288], [1, 1084, 288]]},
+  analysis: {tag: ['🧪', 'analyse de ton idée'], tagAt: 0.2, shots: [['x/analysis', 0]], clicks: [0.85],
+    type: {text: 'Un tycoon où tu gères une pizzeria et tu débloques des recettes', x: 424, y: 186, w: 640, h: 60, a: 0.1, b: 0.7, until: 2},
+    cam: [[0, 764, 300, 1.2], [0.3, 764, 230, 1.75], [1, 800, 240, 1.85]], mouse: [[0.5, 900, 420], [0.84, 1084, 288], [1, 1084, 288]]},
   results: {tag: ['✅', 'des jeux créés avec Builblox'], tagAt: 0.1, green: true, shots: GAMES.map(([g], i) => [`x/st_${g}`, i / GAMES.length] as [string, number]),
     cam: GAMES.flatMap((_, i) => [[i / GAMES.length, 984, 400, 1.95], [(i + 0.999) / GAMES.length, 984, 440, 2.12]] as Key[])},
   download: {tag: ['⬇️', 'Télécharger pour Roblox Studio'], tagAt: 0.5, shots: [['x/st_moto', 0]], clicks: [0.5], ring: {u: 0.5, x: 1150, y: 2, w: 132, h: 44},
@@ -263,7 +267,7 @@ const Scripted: React.FC<{f: number; a: number; b: number; sc: Script}> = ({f, a
       {(sc.over ?? []).filter((o) => u >= o.from && (o.until == null || u < o.until)).map((o, i) => <Img key={i} src={staticFile(`cap/${o.img}.jpg`)} style={{position: 'absolute', left: o.x, top: o.y, width: o.w, borderRadius: o.r}} />)}
       {ty && u < ty.until ? <div style={{position: 'absolute', left: ty.x, top: ty.y, width: ty.w, height: ty.h, background: '#fff', fontFamily: SANS, fontSize: ty.size ?? 16, lineHeight: 1.45, color: INK, padding: '4px 2px', boxSizing: 'border-box'}}>{ty.text.slice(0, Math.round(ci(u, [ty.a, ty.b], [0, ty.text.length])))}<span style={{color: BLUE, opacity: f % 16 < 9 ? 1 : 0}}>|</span></div> : null}
       {sc.vid && u >= sc.vid.from ? <div style={{position: 'absolute', left: sc.vid.x, top: sc.vid.y, width: sc.vid.w, height: sc.vid.h, overflow: 'hidden'}}><Sequence from={F(sc.vid.from)} layout="none"><Loop durationInFrames={sc.vid.frames}><OffthreadVideo src={staticFile(sc.vid.src)} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} /></Loop></Sequence></div> : null}
-      {cy && u >= cy.from ? <div style={{position: 'absolute', left: cy.x, top: cy.y, width: cy.w, height: cy.h, overflow: 'hidden', background: '#000'}}>{cy.names.map((n, i) => { const t = (f - F(cy.from)) / 24, k = Math.min(cy.names.length - 1, Math.floor(t)); return i <= k && i >= k - 1 ? <Img key={n} src={staticFile(`cap/${n}.jpg`)} style={{position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: i === k ? ci(t - k, [0, 0.3], [0, 1]) : 1, transform: `scale(${1.02 + 0.05 * (t - i)})`}} /> : null; })}</div> : null}
+      {cy && u >= cy.from ? <div style={{position: 'absolute', left: cy.x, top: cy.y, width: cy.w, height: cy.h, overflow: 'hidden', background: '#000'}}>{cy.names.map((n, i) => { const t = (f - F(cy.from)) / 24, k = Math.min(cy.names.length - 1, Math.floor(t)); return i <= k && i >= k - 1 ? <Img key={n} src={staticFile(`cap/${n}.jpg`)} style={{position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: i === k && k > 0 ? ci(t - k, [0, 0.3], [0, 1]) : 1, transform: `scale(${1.02 + 0.05 * (t - i)})`}} /> : null; })}</div> : null}
       {sc.pills ? sc.pills.map((x, i) => u >= sc.pills![0].u ? <div key={i} style={{position: 'absolute', left: x.x, top: x.y, width: x.w, height: x.h, borderRadius: 14, background: pill === x ? '#335FFF' : '#3B4252', color: '#fff', fontFamily: SANS, fontSize: 13, fontWeight: 500, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${pill === x ? 1 + 0.12 * (1 - ci(f, [F(x.u), F(x.u) + 8], [0, 1])) : 1})`}}>{x.label}</div> : null) : null}
       {sc.ring && u >= sc.ring.u ? <div style={{position: 'absolute', left: sc.ring.x, top: sc.ring.y, width: sc.ring.w, height: sc.ring.h, borderRadius: 10, border: `3px solid ${BLUE}`, opacity: sp(f, F(sc.ring.u), 12, 200), transform: `scale(${1.25 - 0.25 * sp(f, F(sc.ring.u), 12, 200)})`}} /> : null}
       {m ? <Mouse x={m.x} y={m.y} f={f} click={click} /> : null}
