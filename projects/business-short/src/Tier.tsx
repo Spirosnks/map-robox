@@ -1,7 +1,8 @@
 import React from 'react';
 import {Img, staticFile} from 'remotion';
 import {WORDS} from './words_tier';
-import {AMBER, BLUE, Big, Box, Brand, CARD, Cap, Cfg, Corner, EDGE, EXPO, Emo, GREEN, INK, In, Logo, MUTE, Mark, RED, Rec, Roblox, SANS, SERIF, SKY, Shell, Stage, Stamp, Tag, ci, nb, sp} from './Kit';
+import {Devices} from './Devices';
+import {AMBER, BLUE, Big, Box, Brand, CARD, Cap, Cfg, Corner, EDGE, EXPO, Emo, GREEN, INK, In, Logo, MUTE, Mark, RED, Rec, Roblox, Roll, SANS, SERIF, SKY, Shell, Stage, Stamp, Tag, ci, nb, sp} from './Kit';
 
 /* « Nul, bien, parfait : créer un jeu Roblox en 2026 » — ChatGPT, Claude, Builblox */
 export const TIER_DUR = 1055;
@@ -51,20 +52,6 @@ const Hook: React.FC<{f: number}> = ({f}) => {
 };
 
 const CODE = ['local Players = game:GetService("Players")', '', 'local function onJoin(player)', '  giveCoins(player, 100)', 'end', '', 'Players.PlayerAdded:Connect(onJoin)'];
-const Device: React.FC<{f: number; at: number; w: number; h: number; label: string; r?: number; base?: boolean}> = ({f, at, w, h, label, r = 22, base}) => {
-  const p = sp(f, at, 10, 220);
-  return (
-    <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, opacity: Math.min(1, p * 2.5), transform: `translateY(${(1 - p) * 40}px) scale(${0.8 + 0.2 * p})`}}>
-      <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', height: 230}}>
-        <div style={{width: w, height: h, borderRadius: r, border: '5px solid #fff', background: `linear-gradient(160deg, ${BLUE}, #2A3FA8)`, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 20px 50px -16px rgba(79,116,255,0.7)', boxSizing: 'border-box'}}><Img src={staticFile('cap/bb-icon-white.png')} style={{height: Math.min(w, h) * 0.34}} /></div>
-        {base ? <div style={{width: w + 50, height: 12, borderRadius: '0 0 12px 12px', background: '#fff'}} /> : null}
-      </div>
-      <div style={{fontFamily: SANS, fontSize: 28, fontWeight: 700, color: '#fff'}}>{label}</div>
-      <div style={{width: 36, height: 36, borderRadius: 18, background: GREEN, color: INK, fontFamily: SANS, fontSize: 24, fontWeight: 700, textAlign: 'center', lineHeight: '36px', transform: `scale(${sp(f, at + 6, 9, 260)})`}}>✓</div>
-    </div>
-  );
-};
-
 const panel = (f: number) => {
   if (f < 222) return (
     <>
@@ -74,7 +61,7 @@ const panel = (f: number) => {
           <div style={{display: 'flex', alignItems: 'center', gap: 12, fontSize: 28, fontWeight: 700}}><Logo b="chatgpt" size={44} flat />ChatGPT</div>
           <In f={f} at={132} hold style={{marginTop: 16, marginLeft: 'auto', width: 'fit-content', padding: '12px 20px', borderRadius: 22, background: BLUE, fontSize: 27, fontWeight: 600}}>J'ai une idée de jeu Roblox…</In>
           {['Conseil 1 · pense au gameplay', 'Conseil 2 · choisis un thème', 'Conseil 3 · apprends Roblox Studio'].map((t, i) => <In key={i} f={f} at={160 + i * 10} hold style={{marginTop: 10, width: 'fit-content', padding: '11px 18px', borderRadius: 18, background: '#2B2D38', fontSize: 25, fontWeight: 500, color: '#D5D8E4'}}>{t}</In>)}
-          <div style={{position: 'absolute', right: 20, top: -24}}><Stamp f={f} at={202}>toujours pas de jeu</Stamp></div>
+          <div style={{position: 'absolute', right: -26, top: -30}}><Stamp f={f} at={202}>toujours pas de jeu</Stamp></div>
         </Box></In>
         <In f={f} at={202} out={221}><Tag light={false}><Emo c="🎮" size={28} /> jeux créés : <b style={{color: RED}}>0</b></Tag></In>
       </Stage>
@@ -125,7 +112,7 @@ const panel = (f: number) => {
       <Tabs f={f} cur={2} />
       <Stage top={190}>
         <In f={f} at={542} out={671}><Big cap={<><Logo b="builblox" size={30} flat /> Leur IA a analysé</>} w={700} size={120}>
-          <span style={{display: 'inline-block', transform: `scale(${1 + 0.07 * ci(f, [586, 590, 600], [0, 1, 0], EXPO)})`}}>{nb(ci(f, [556, 586], [0, 400000], EXPO))} +</span>
+          <span style={{display: 'inline-block', transform: `scale(${1 + 0.07 * ci(f, [586, 590, 600], [0, 1, 0], EXPO)})`}}><Roll text="400 000" f={f} at={554} gap={1.5} dur={22} /> +</span>
           <div style={{fontSize: 34, fontWeight: 700, letterSpacing: '-0.02em', color: '#fff', marginTop: 2}}>jeux viraux</div>
         </Big></In>
         <In f={f} at={560} out={671} style={{width: 700, overflow: 'hidden', borderRadius: 18, height: 92}}>
@@ -154,18 +141,11 @@ const panel = (f: number) => {
   if (f < 1000) return (
     <>
       <Tabs f={f} cur={2} />
-      <Stage top={170} scale={1.12}>
-        <In f={f} at={842} out={999}><Cap style={{display: 'flex', alignItems: 'center', gap: 10}}><Logo b="builblox" size={30} flat /> Builblox marche sur</Cap></In>
-        <div style={{display: 'flex', gap: 54, alignItems: 'flex-start', height: 330, opacity: 1 - 0.55 * ci(f, [950, 962], [0, 1])}}>
-          <Device f={f} at={880} w={112} h={214} label="Téléphone" r={24} />
-          <Device f={f} at={900} w={190} h={230} label="Tablette" />
-          <Device f={f} at={920} w={280} h={180} label="PC" r={16} base />
-        </div>
-        <div style={{display: 'flex', alignItems: 'center', gap: 14, height: 64}}>
-          <In f={f} at={950} hold style={{display: 'flex', alignItems: 'center', gap: 12}}><Cap>Les autres</Cap><Logo b="chatgpt" size={54} flat /><Logo b="claude" size={54} flat /></In>
-          <Stamp f={f} at={978}>PC obligatoire</Stamp>
-        </div>
-      </Stage>
+      <Devices f={f} t={[878, 898, 918]} dim={ci(f, [950, 962], [0, 1])} />
+      <div style={{position: 'absolute', left: 0, right: 0, top: 690, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 16}}>
+        <In f={f} at={952} hold style={{display: 'flex', alignItems: 'center', gap: 14}}><Cap style={{fontSize: 26, color: '#fff'}}>Les autres</Cap><Logo b="chatgpt" size={64} flat /><Logo b="claude" size={64} flat /></In>
+        <Stamp f={f} at={978}>PC obligatoire</Stamp>
+      </div>
     </>
   );
   const typed = 'Roblox'.slice(0, Math.max(0, Math.round((f - 1004) / 2.2)));

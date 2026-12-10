@@ -1,6 +1,6 @@
 import React from 'react';
 import {Img, staticFile} from 'remotion';
-import {Big, EXPO, Emo, GREEN, In, MUTE, Roblox, Row, SKY, Stage, Tag, Url, WW, Win, ci, nb, sp} from './Kit';
+import {Big, EXPO, Emo, Roll, GREEN, In, MUTE, Roblox, Row, SKY, Stage, Tag, Url, WW, Win, ci, nb, sp} from './Kit';
 
 /* scenes the Roblox shorts share */
 export const Paid: React.FC<{f: number; at: number; out: number; a: number; b: number; verb?: string}> = ({f, at, out, a, b, verb = 'te paie'}) => (
@@ -13,7 +13,7 @@ export const Paid: React.FC<{f: number; at: number; out: number; a: number; b: n
 export const Billion: React.FC<{f: number; at: number; out: number; c0: number; c1: number; tag: number}> = ({f, at, out, c0, c1, tag}) => (
   <Stage>
     <In f={f} at={at} out={out}><Big cap={<><Roblox size={22} color={MUTE} /> Roblox a reversé · en 1 an</>} size={136}>
-      <span style={{display: 'inline-block', transform: `scale(${1 + 0.08 * ci(f, [c1, c1 + 4, c1 + 14], [0, 1, 0], EXPO)})`}}>{ci(f, [c0, c1], [0, 1.7], EXPO).toFixed(1).replace('.', ',')} Md $</span>
+      <span style={{display: 'inline-block', transform: `scale(${1 + 0.08 * ci(f, [c1, c1 + 4, c1 + 14], [0, 1, 0], EXPO)})`}}><Roll text="1,7" f={f} at={c0 - 14} gap={5} dur={c1 - c0 + 6} /> Md $</span>
     </Big></In>
     <In f={f} at={tag} out={out}><Tag><Emo c="🎮" size={28} /> aux créateurs de jeux</Tag></In>
   </Stage>

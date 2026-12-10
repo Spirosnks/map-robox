@@ -45,7 +45,7 @@ const full = (f: number) => (
     <Mark f={f} a={692} b={740} icon="check" small="Plus aucune" big="excuse" hot />
     <Mark f={f} a={806} b={852} icon="coin" small="Tu peux gagner" big="de l'argent" emo="💰" />
     <Mark f={f} a={950} b={985} icon="bolt" small="Franchement, c'est une" big="dinguerie" emo="🤯" />
-    <Mark f={f} a={1113} b={1168} icon="ban" small="Ce site devrait être" big="interdit" hot />
+    <Mark f={f} a={1113} b={1168} icon="ban" small="Ce site devrait être" big="interdit" hot emo="🚫" />
     <Mark f={f} a={1170} b={1212} icon="bell" small="Abonne-toi pour la" big="partie 2" />
   </>
 );

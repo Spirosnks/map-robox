@@ -21,13 +21,30 @@ export const In: React.FC<{f: number; at: number; out?: number; children: React.
   if (f < at && hold) return <div style={{...style, visibility: 'hidden'}}>{children}</div>;
   if (f < at || f >= out) return null;
   const p = sp(f, at, 15, 200), o = ci(f, [out - 5, out], [0, 1], IN);
-  return <div style={{...style, opacity: Math.min(1, p * 2.2) * (1 - o), transform: `${style?.transform ?? ''} translateY(${(1 - p) * y - o * 14}px) scale(${0.94 + 0.06 * p})`}}>{children}</div>;
+  return <div style={{...style, opacity: Math.min(1, p * 2.2) * (1 - o), filter: p < 0.98 ? `blur(${(1 - Math.min(1, p)) * 12}px)` : undefined, transform: `${style?.transform ?? ''} translateY(${(1 - p) * y - o * 14}px) scale(${0.9 + 0.1 * p})`}}>{children}</div>;
 };
-export const Box: React.FC<{children: React.ReactNode; style?: React.CSSProperties; light?: boolean}> = ({children, style, light}) => (
-  <div style={{borderRadius: 26, background: light ? '#fff' : CARD, border: `1.5px solid ${light ? '#fff' : EDGE}`, color: light ? INK : '#fff', boxShadow: '0 24px 60px -24px rgba(0,0,0,0.8)', fontFamily: SANS, boxSizing: 'border-box', ...style}}>{children}</div>
+export const Beam: React.FC<{r?: number; color?: string; speed?: number; w?: number}> = ({r = 26, color = SKY, speed = 4, w = 2.5}) => {
+  const f = useCurrentFrame();
+  return <div style={{position: 'absolute', inset: 0, borderRadius: r, padding: w, background: `conic-gradient(from ${f * speed}deg, rgba(255,255,255,0) 0deg, rgba(255,255,255,0) 240deg, ${color} 315deg, #fff 350deg, rgba(255,255,255,0) 360deg)`, WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)', WebkitMaskComposite: 'xor', maskComposite: 'exclude', pointerEvents: 'none', boxSizing: 'border-box'} as React.CSSProperties} />;
+};
+export const Box: React.FC<{children: React.ReactNode; style?: React.CSSProperties; light?: boolean; beam?: string | false}> = ({children, style, light, beam}) => (
+  <div style={{position: 'relative', borderRadius: 26, background: light ? 'linear-gradient(180deg, #FFFFFF, #EEF1FA)' : 'linear-gradient(180deg, #2B2D3B 0%, #1A1B24 100%)', border: `1.5px solid ${light ? '#fff' : 'rgba(255,255,255,0.09)'}`, color: light ? INK : '#fff', boxShadow: light ? '0 30px 80px -24px rgba(79,116,255,0.55), inset 0 -3px 0 rgba(11,13,18,0.06)' : '0 30px 80px -28px rgba(79,116,255,0.5), 0 24px 60px -24px rgba(0,0,0,0.9), inset 0 1.5px 0 rgba(255,255,255,0.13)', fontFamily: SANS, boxSizing: 'border-box', ...style}}>
+    {children}
+    {beam === false ? null : <Beam r={Number(style?.borderRadius ?? 26)} color={beam || (light ? BLUE : SKY)} />}
+  </div>
+);
+/* digits that roll into place, column by column (adapted from 21st.dev Number Ticker) */
+export const Roll: React.FC<{text: string; f: number; at: number; gap?: number; dur?: number}> = ({text, f, at, gap = 2, dur = 24}) => (
+  <span style={{display: 'inline-flex', height: '1.1em', overflow: 'hidden', verticalAlign: 'bottom', lineHeight: 1.1}}>
+    {Array.from(text).map((ch, i) => {
+      if (!/\d/.test(ch)) return <span key={i} style={{whiteSpace: 'pre', opacity: ci(f, [at, at + 6], [0, 1])}}>{ch}</span>;
+      const d = Number(ch), p = ci(f, [at + i * gap, at + i * gap + dur], [0, 1], EXPO), n = 10 + d;
+      return <span key={i} style={{display: 'inline-flex', flexDirection: 'column', transform: `translateY(${-p * n * 1.1}em)`, filter: p < 0.9 ? `blur(${(1 - p) * 3}px)` : undefined}}>{Array.from({length: n + 1}, (_, k) => <span key={k} style={{height: '1.1em'}}>{k % 10}</span>)}</span>;
+    })}
+  </span>
 );
 export const Tag: React.FC<{children: React.ReactNode; style?: React.CSSProperties; light?: boolean}> = ({children, style, light = true}) => (
-  <div style={{display: 'inline-flex', alignItems: 'center', gap: 10, height: 50, padding: '0 22px', borderRadius: 25, background: light ? '#fff' : CARD, color: light ? INK : '#fff', border: light ? undefined : `1.5px solid ${EDGE}`, fontFamily: SANS, fontSize: 25, fontWeight: 600, whiteSpace: 'nowrap', ...style}}>{children}</div>
+  <div style={{display: 'inline-flex', alignItems: 'center', gap: 10, height: 50, padding: '0 22px', borderRadius: 25, boxShadow: light ? '0 10px 30px -10px rgba(79,116,255,0.7), inset 0 -2px 0 rgba(11,13,18,0.08)' : 'inset 0 1.5px 0 rgba(255,255,255,0.12)', background: light ? 'linear-gradient(180deg,#fff,#E9EDFA)' : 'linear-gradient(180deg,#2B2D3B,#1D1E28)', color: light ? INK : '#fff', border: light ? undefined : `1.5px solid ${EDGE}`, fontFamily: SANS, fontSize: 25, fontWeight: 600, whiteSpace: 'nowrap', ...style}}>{children}</div>
 );
 export const Cap: React.FC<{children: React.ReactNode; style?: React.CSSProperties}> = ({children, style}) => <div style={{fontFamily: SANS, fontSize: 21, fontWeight: 600, letterSpacing: '0.14em', textTransform: 'uppercase', color: MUTE, ...style}}>{children}</div>;
 /* a stamp that slams in, slightly tilted */
@@ -47,10 +64,10 @@ export const Roblox: React.FC<{size: number; color?: string}> = ({size, color = 
 /* real brand marks, on an app-icon tile */
 export type Brand = 'chatgpt' | 'claude' | 'builblox' | 'tiktok' | 'roblox';
 export const Logo: React.FC<{b: Brand; size: number; style?: React.CSSProperties; flat?: boolean}> = ({b, size, style, flat}) => {
-  const bg = b === 'builblox' ? BLUE : b === 'tiktok' || b === 'roblox' ? INK : '#fff', r = size * 0.235, k = size * (b === 'builblox' ? 0.56 : 0.6);
+  const bg = b === 'tiktok' || b === 'roblox' ? INK : '#fff', r = size * 0.235, k = size * 0.6;
   const inner = b === 'chatgpt' ? <Img src={staticFile('cap/openai.svg')} style={{width: k, height: k}} />
     : b === 'claude' ? <Img src={staticFile('cap/claude.svg')} style={{width: k, height: k}} />
-    : b === 'builblox' ? <Img src={staticFile('cap/bb-icon-white.png')} style={{height: k, width: 'auto'}} />
+    : b === 'builblox' ? <Img src={staticFile('cap/bb-app.png')} style={{width: size, height: size, borderRadius: r}} />
     : b === 'tiktok' ? <Img src={staticFile('cap/tiktok.svg')} style={{width: k, height: k, filter: 'invert(1)'}} />
     : <Roblox size={k} />;
   return <div style={{width: size, height: size, borderRadius: r, background: bg, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, boxShadow: flat ? undefined : '0 14px 36px -10px rgba(0,0,0,0.75), 0 0 0 1.5px rgba(255,255,255,0.12)', ...style}}>{inner}</div>;
@@ -84,7 +101,7 @@ export const Mark: React.FC<{f: number; a: number; b: number; icon?: string; log
         </svg>
       )}
       {small ? <div style={{fontSize: 56, fontWeight: 700, letterSpacing: '0.02em', textTransform: 'uppercase', color: '#fff', transform: `scaleX(0.74) translateY(${(1 - p) * 20}px)`, opacity: p, marginTop: 14, whiteSpace: 'nowrap'}}>{small}</div> : null}
-      <div style={{fontSize: 100, fontWeight: 700, letterSpacing: '0.01em', textTransform: 'uppercase', color: color ?? (hot ? RED : SKY), transform: `translateX(${emo ? -56 : 0}px) scaleX(0.74) scale(${0.8 + 0.2 * sp(f, a + 9, 10, 230)})`, opacity: sp(f, a + 9), lineHeight: 1.02, whiteSpace: 'nowrap', position: 'relative', marginTop: small ? 0 : 14}}>{big}
+      <div style={{fontSize: 100, fontWeight: 700, letterSpacing: '0.01em', textTransform: 'uppercase', color: color ?? (hot ? RED : SKY), transform: `translateX(${emo ? -56 : 0}px) scaleX(0.74) scale(${0.8 + 0.2 * sp(f, a + 9, 10, 230)})`, lineHeight: 1.02, whiteSpace: 'nowrap', position: 'relative', marginTop: small ? 0 : 14, filter: `drop-shadow(0 0 26px ${hot ? 'rgba(255,122,107,0.55)' : 'rgba(157,180,255,0.5)'})`}}>{Array.from(big).map((ch, i) => { const q = sp(f, a + 8 + i * 1.1, 12, 220); return <span key={i} style={{display: 'inline-block', whiteSpace: 'pre', opacity: Math.min(1, q * 2), filter: q < 0.95 ? `blur(${(1 - Math.min(1, q)) * 10}px)` : undefined, transform: `translateY(${(1 - q) * 34}px)`}}>{ch}</span>; })}
         {emo ? <Emo c={emo} size={112} style={{position: 'absolute', left: '100%', top: -8, marginLeft: 14, transformOrigin: '0 60%', transform: `scaleX(1.351) translateY(${-Math.abs(Math.sin((f - a - 16) / 9)) * 12 * ci(f, [a + 16, a + 30], [0, 1])}px) scale(${sp(f, a + 15, 8, 230)}) rotate(${Math.sin((f - a) / 7) * 9}deg)`, filter: 'drop-shadow(0 8px 18px rgba(0,0,0,0.7))'}} /> : null}
       </div>
       {sub ? <div style={{fontSize: 40, fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', color: '#fff', transform: 'scaleX(0.78)', opacity: sp(f, a + 16), marginTop: 12, whiteSpace: 'nowrap'}}>{sub}</div> : null}
@@ -125,7 +142,7 @@ export const Subs: React.FC<{f: number; y: number; list: Chunk[]; hot: RegExp}> 
 
 /* a row in a list card, and a big counter card */
 export const Row: React.FC<{f: number; at: number; emo?: string; label: string; val: string; color?: string; w?: number}> = ({f, at, emo, label, val, color = GREEN, w = 520}) => (
-  <In f={f} at={at} hold style={{display: 'flex', alignItems: 'center', gap: 16, width: w, height: 72, padding: '0 22px', borderRadius: 18, background: CARD, border: `1.5px solid ${EDGE}`, fontFamily: SANS, boxSizing: 'border-box'}}>
+  <In f={f} at={at} hold style={{display: 'flex', alignItems: 'center', gap: 16, width: w, height: 72, padding: '0 22px', borderRadius: 18, background: 'linear-gradient(180deg, #2B2D3B, #1B1C25)', border: '1.5px solid rgba(255,255,255,0.09)', boxShadow: 'inset 0 1.5px 0 rgba(255,255,255,0.12), 0 18px 40px -20px rgba(0,0,0,0.9)', fontFamily: SANS, boxSizing: 'border-box'}}>
     {emo ? <Emo c={emo} size={36} /> : null}<span style={{fontSize: 30, fontWeight: 600, color: '#fff', flex: 1, whiteSpace: 'nowrap'}}>{label}</span><span style={{fontSize: 31, fontWeight: 700, color, whiteSpace: 'nowrap'}}>{val}</span>
   </In>
 );
@@ -232,7 +249,7 @@ export const Spot: React.FC<{f: number; at: number; out: number; thumb: string; 
   );
 };
 
-export type Cfg = {src: string; dur: number; words: W[]; hot: RegExp; splits: [number, number][]; sfx: [string, number, number][]; music?: number; subsY?: number};
+export type Cfg = {src: string; dur: number; words: W[]; hot: RegExp; splits: [number, number][]; sfx: [string, number, number][]; subsY?: number; over?: (f: number) => React.ReactNode};
 export const Shell: React.FC<{cfg: Cfg; full: (f: number) => React.ReactNode; panel: (f: number) => React.ReactNode}> = ({cfg, full, panel}) => {
   const f = useCurrentFrame();
   const list = React.useMemo(() => chunks(cfg.words), [cfg.words]);
@@ -245,15 +262,17 @@ export const Shell: React.FC<{cfg: Cfg; full: (f: number) => React.ReactNode; pa
       </AbsoluteFill>
       {split > 0.01 ? (
         <div style={{position: 'absolute', left: 0, right: 0, top: 0, height: seam + 130, background: `linear-gradient(180deg, ${BG} 0, ${BG} ${Math.max(0, seam - 90)}px, rgba(21,22,29,0) ${seam + 130}px)`}}>
-          <div style={{position: 'absolute', left: 90, right: 90, top: seam - 420, height: 440, background: 'radial-gradient(closest-side, rgba(79,116,255,0.26), rgba(79,116,255,0))', opacity: split}} />
+          <div style={{position: 'absolute', left: 0, right: 0, top: 0, height: seam, backgroundImage: 'radial-gradient(rgba(255,255,255,0.13) 1.6px, rgba(255,255,255,0) 1.6px)', backgroundSize: '36px 36px', backgroundPosition: `${f * 0.25}px ${f * 0.12}px`, WebkitMaskImage: 'radial-gradient(ellipse 62% 58% at 50% 48%, #000 20%, rgba(0,0,0,0) 78%)', opacity: split}} />
+          <div style={{position: 'absolute', left: 90 + Math.sin(f / 50) * 70, width: 900, top: seam - 440, height: 460, background: 'radial-gradient(closest-side, rgba(79,116,255,0.32), rgba(79,116,255,0))', opacity: split}} />
+          <div style={{position: 'absolute', left: 420 + Math.cos(f / 64) * 160, width: 520, top: 40, height: 360, background: 'radial-gradient(closest-side, rgba(157,180,255,0.16), rgba(157,180,255,0))', opacity: split}} />
         </div>
       ) : null}
       {split < 0.5 ? <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,0.72), rgba(0,0,0,0) 36%)'}} /> : null}
       <div style={{position: 'absolute', inset: 0, opacity: split < 0.4 ? 1 : 0}}>{full(f)}</div>
       <div style={{position: 'absolute', inset: 0, opacity: split > 0.6 ? Math.min(1, (split - 0.6) * 4) : 0}}>{panel(f)}</div>
+      {cfg.over ? cfg.over(f) : null}
       <Subs f={f} y={split > 0.5 ? SEAM + 30 : cfg.subsY ?? 1340} list={list} hot={cfg.hot} />
-      <Audio src={staticFile('src/music.wav')} volume={cfg.music ?? 0.09} loop />
-      {cfg.sfx.map(([n, at, v], i) => <Sequence key={i} from={at} durationInFrames={45} layout="none"><Audio src={staticFile(`sfx/${n}.wav`)} volume={v * 0.6} /></Sequence>)}
+      {cfg.sfx.map(([n, at, v], i) => <Sequence key={i} from={at} durationInFrames={n === 's_alarm' ? 60 : 45} layout="none"><Audio src={staticFile(`sfx/${n}.wav`)} volume={v * 0.6} /></Sequence>)}
     </AbsoluteFill>
   );
 };
