@@ -1,16 +1,22 @@
-intro	[warm, clear, friendly] Bienvenue sur Builblox. En deux minutes, tu vas connaître chaque outil de la plateforme.
-t1	On commence par TrackBlox. Il suit plus de quatre cent mille jeux Roblox. En haut à gauche, ouvre le filtre Date, choisis « trente derniers jours », et tu vois tous les nouveaux jeux qui marchent en ce moment.
-t2	Clique sur un jeu pour voir ses joueurs en direct, et sa courbe sur trente jours.
-t3	Sa fiche complète te montre tout : les visites, les favoris, les notes.
-t4	Et surtout, combien le jeu génère chaque mois.
-t5	Plus bas, tu as tous ses Game Pass, avec leurs prix. C'est là que tu vois ce qui se vend.
-t6	La carte te dit dans quels pays se trouvent ses joueurs.
-t7	Et la prévision t'indique si le jeu monte, ou s'il s'essouffle.
-c1	Deuxième outil : Créer un jeu. Décris ton idée dans le cadre de prompt, puis envoie. Builblox prépare un plan. Tu le valides, et il construit le jeu entier : la map, les scripts, l'interface.
-c2	Voilà le genre de jeux qui en sortent. Si un détail ne te plaît pas, demande une modification dans le chat.
-c3	Quand il est prêt, télécharge-le pour Roblox Studio, et publie-le.
-m1	Troisième outil : les miniatures. Décris l'image que tu veux, et Builblox te propose plusieurs versions, prêtes à mettre sur ton jeu.
-d1	Quatrième outil : les modèles trois D. Une phrase, et tu obtiens un personnage en trois D, avec ses animations : la marche, la course, l'attaque.
-i1	Pas d'idée ? L'outil Idées de jeux t'aide à trouver un concept.
-a1	Et l'outil Analyse te donne un avis sur ton idée, avant de la construire.
-outro	Voilà, tu connais tout Builblox. À toi de créer.
+intro	[warm, clear, friendly] Voici comment utiliser Builblox, outil par outil.
+t1a	On commence par TrackBlox. En haut à gauche, clique sur Date, et choisis trente derniers jours.
+t1b	La liste se recharge : tu vois tous les nouveaux jeux qui marchent en ce moment. Fais défiler pour les parcourir.
+t2	Clique sur un jeu pour voir ses joueurs connectés en direct.
+t3	Fais défiler sa fiche : tu y trouves ses visites, ses favoris et ses notes.
+t4	Ici, tu vois combien le jeu génère par mois.
+t5	Plus bas, tous ses Game Pass, avec leur prix.
+t6	La carte te montre dans quels pays sont ses joueurs.
+t7	Et la prévision te dit si le jeu monte, ou s'il s'essouffle.
+c1a	Pour créer un jeu, écris ton idée dans le cadre de prompt, puis envoie.
+c1b	Builblox te répond avec un plan complet du jeu.
+c1c	Si le plan te convient, clique sur Générer le jeu.
+c1d	Ton jeu apparaît dans le studio, à droite.
+c1e	Il te reste à cliquer sur Télécharger pour Roblox Studio, puis à publier.
+m1a	Pour une miniature, décris l'image que tu veux, puis envoie.
+m1b	Builblox te propose une idée. Clique sur Générer.
+m1c	Tu reçois deux versions. Choisis celle que tu préfères.
+d1a	Pour un modèle trois D, décris ton personnage, puis envoie.
+d1b	Tu l'obtiens en trois D, avec ses animations : attendre, marcher, courir, attaquer.
+i1	Dans Idées de jeux, tape un thème pour voir si ton idée existe déjà.
+a1	Et dans Analyse, écris ton idée pour savoir si elle vaut le coup.
+outro	Voilà, tu connais tous les outils. À toi de créer.
