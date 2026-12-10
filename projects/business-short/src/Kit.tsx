@@ -88,6 +88,11 @@ const ICONS: Record<string, string[]> = {
   bell: ['M24 70V46a26 26 0 0 1 52 0v24l8 10H16z', 'M42 86a8 8 0 0 0 16 0', 'M50 12v8'],
   check: ['M50 10a40 40 0 1 0 .1 0z', 'M32 52l12 12 24-28'],
 };
+/* fast punch-in for an opening title: big and blurred, lands in ~6 frames with a small overshoot */
+export const punch = (f: number, a = 0): React.CSSProperties => {
+  const bl = ci(f, [a, a + 5], [16, 0]);
+  return {opacity: ci(f, [a, a + 3], [0, 1]), transform: `scale(${ci(f, [a, a + 5, a + 9], [1.5, 0.95, 1])})`, transformOrigin: '50% 30%', filter: bl > 0.1 ? `blur(${bl}px)` : undefined};
+};
 export const Mark: React.FC<{f: number; a: number; b: number; icon?: string; logo?: Brand; small?: string; big: string; hot?: boolean; emo?: string; sub?: string; color?: string; now?: boolean}> = ({f: f0, a, b, icon, logo, small, big, hot, emo, sub, color, now}) => {
   if (f0 < a || f0 >= b) return null;
   const f = now ? f0 + 60 : f0;
@@ -95,7 +100,7 @@ export const Mark: React.FC<{f: number; a: number; b: number; icon?: string; log
   const d = ci(f, [a + 1, a + 20], [1, 0], INOUT), p = sp(f, a + 4, 13, 190);
   const red = (i: number) => (icon === 'code' && i === 2) || (icon === 'ban');
   return (
-    <div style={{position: 'absolute', left: 0, right: 0, top: 84, display: 'flex', flexDirection: 'column', alignItems: 'center', opacity: o, fontFamily: SANS, textShadow: '0 4px 24px rgba(0,0,0,0.9)'}}>
+    <div style={{position: 'absolute', left: 0, right: 0, top: 84, display: 'flex', flexDirection: 'column', alignItems: 'center', opacity: o, fontFamily: SANS, textShadow: '0 4px 24px rgba(0,0,0,0.9)', ...(now ? {...punch(f0, a), opacity: o * (punch(f0, a).opacity as number)} : {})}}>
       {logo ? <Logo b={logo} size={168} style={{transform: `scale(${sp(f, a, 10, 220)}) rotate(${(1 - sp(f, a, 12, 160)) * -14}deg)`}} /> : (
         <svg width={170} height={170} viewBox="0 0 100 100" style={{filter: 'drop-shadow(0 4px 14px rgba(0,0,0,0.8))'}}>
           {(ICONS[icon ?? 'bolt'] ?? []).map((path, i) => <path key={i} d={path} fill="none" stroke={red(i) ? RED : '#fff'} strokeWidth={red(i) ? 5 : 3.4} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={icon === 'code' && i === 2 ? ci(f, [a + 14, a + 24], [1, 0], EXPO) : d} />)}

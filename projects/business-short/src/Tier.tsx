@@ -2,7 +2,7 @@ import React from 'react';
 import {Img, staticFile} from 'remotion';
 import {WORDS} from './words_tier';
 import {Devices} from './Devices';
-import {AMBER, BLUE, Big, Box, Brand, CARD, Cap, Cfg, Corner, EDGE, EXPO, Emo, GREEN, INK, In, Logo, MUTE, Mark, RED, Rec, Roblox, Roll, SANS, SERIF, SKY, Shell, Stage, Stamp, Tag, ci, nb, sp} from './Kit';
+import {AMBER, BLUE, Big, Box, Brand, CARD, Cap, Cfg, Corner, EDGE, EXPO, Emo, GREEN, INK, In, Logo, MUTE, Mark, RED, Rec, Roblox, Roll, SANS, SERIF, SKY, Shell, Stage, Stamp, Tag, ci, nb, punch, sp} from './Kit';
 
 /* « Nul, bien, parfait : créer un jeu Roblox en 2026 » — ChatGPT, Claude, Builblox */
 export const TIER_DUR = 1055;
@@ -11,7 +11,7 @@ const cfg: Cfg = {
   src: 'src/tier.mp4', dur: TIER_DUR, words: WORDS as any,
   hot: /^(nul|bien|parfait|Roblox|ChatGPT|Claude|Builblox|conseils|jeu|code|bloqué|explosent|viraux|cartonnent|idée|minutes|coder|téléphone|tablette|PC|lien|400)[.,?!»]*$/i,
   splits: [[124, 222], [252, 392], [426, 795], [838, 1055]],
-  sfx: [['s_pop', 2, 0.26], ['s_pop', 14, 0.26], ['s_chime', 27, 0.22], ['s_thump', 103, 0.26], ['s_swish2', 124, 0.2], ['s_pop', 132, 0.2], ['s_pop', 160, 0.18], ['s_pop', 170, 0.18], ['s_pop', 180, 0.18], ['s_thump', 202, 0.3],
+  sfx: [['s_alert', 0, 0.5], ['s_pop', 2, 0.2], ['s_pop', 14, 0.26], ['s_chime', 27, 0.22], ['s_thump', 103, 0.26], ['s_swish2', 124, 0.2], ['s_pop', 132, 0.2], ['s_pop', 160, 0.18], ['s_pop', 170, 0.18], ['s_pop', 180, 0.18], ['s_thump', 202, 0.3],
     ['s_swish3', 222, 0.18], ['s_pop', 227, 0.24], ['s_swish1', 252, 0.2], ['s_ding', 290, 0.16], ['s_thump', 331, 0.26], ['s_thump', 370, 0.3], ['s_swish2', 392, 0.18], ['s_chime', 398, 0.24], ['s_swish3', 426, 0.2], ['s_tap', 454, 0.26], ['s_pop', 482, 0.22], ['s_ding', 506, 0.18],
     ['s_swish1', 540, 0.18], ['s_chime', 586, 0.2], ['s_pop', 640, 0.2], ['s_swish2', 672, 0.2], ['s_tap', 706, 0.26], ['s_chime', 732, 0.22], ['s_tap', 776, 0.3], ['s_swish3', 795, 0.2], ['s_thump', 812, 0.24], ['s_swish1', 838, 0.2],
     ['s_pop', 882, 0.24], ['s_pop', 902, 0.24], ['s_pop', 922, 0.24], ['s_thump', 978, 0.28], ['s_swish2', 1000, 0.18], ['s_tap', 1022, 0.26], ['s_ding', 1040, 0.18]],
@@ -32,7 +32,7 @@ const Hook: React.FC<{f: number}> = ({f}) => {
   if (f >= 100) return null;
   const o = 1 - ci(f, [94, 100], [0, 1]);
   return (
-    <div style={{position: 'absolute', left: 0, right: 0, top: 96, opacity: o, fontFamily: SANS, textShadow: '0 4px 24px rgba(0,0,0,0.9)'}}>
+    <div style={{position: 'absolute', left: 0, right: 0, top: 96, fontFamily: SANS, textShadow: '0 4px 24px rgba(0,0,0,0.9)', ...punch(f), opacity: o * (punch(f).opacity as number)}}>
       <div style={{display: 'flex', justifyContent: 'center', gap: 64}}>
         {TIERS.map(([b, l, c], i) => {
           const at = [2, 14, 27][i], p = 1, hit = ci(f, [at, at + 3, at + 12], [0, 1, 0]);

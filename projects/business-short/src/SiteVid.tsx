@@ -9,7 +9,7 @@ const cfg: Cfg = {
   src: 'src/site.mp4', dur: SITE_DUR, words: WORDS as any,
   hot: /^(site|gagne|Roblox|TrackBlox|builblox\.com|jours|explosent|joueurs|actifs|10K|pire|côté|prompt|IA|entier|minutes|excuse|l'argent|rémunère|Pass|dinguerie|1,7|milliard|interdit|Abonne-toi|2)[.,?!»]*$/i,
   splits: [[110, 436], [508, 690], [852, 946], [985, 1110]],
-  sfx: [['s_chime', 67, 0.2], ['s_swish2', 110, 0.2], ['s_swish3', 140, 0.16], ['s_tap', 218, 0.3], ['s_swish1', 279, 0.18], ['s_pop', 329, 0.22], ['s_pop', 361, 0.22], ['s_ding', 410, 0.18], ['s_swish2', 436, 0.18], ['s_thump', 448, 0.26],
+  sfx: [['s_alert', 0, 0.5], ['s_chime', 67, 0.2], ['s_swish2', 110, 0.2], ['s_swish3', 140, 0.16], ['s_tap', 218, 0.3], ['s_swish1', 279, 0.18], ['s_pop', 329, 0.22], ['s_pop', 361, 0.22], ['s_ding', 410, 0.18], ['s_swish2', 436, 0.18], ['s_thump', 448, 0.26],
     ['s_swish3', 508, 0.2], ['s_tap', 606, 0.26], ['s_chime', 640, 0.22], ['s_swish1', 690, 0.18], ['s_thump', 693, 0.26], ['s_chime', 815, 0.2], ['s_swish2', 852, 0.2], ['s_pop', 899, 0.22], ['s_pop', 926, 0.22], ['s_swish3', 946, 0.18], ['s_pop', 966, 0.24],
     ['s_swish1', 985, 0.2], ['s_chime', 1062, 0.22], ['s_swish2', 1110, 0.18], ['s_thump', 1152, 0.3], ['s_ding', 1191, 0.18]],
 };

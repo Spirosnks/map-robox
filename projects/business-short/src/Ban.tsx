@@ -1,7 +1,7 @@
 import React from 'react';
 import {WORDS} from './words_ban';
 import {Img, staticFile} from 'remotion';
-import {BLUE, Beam, Big, Box, Cap, Cfg, Chat, Corner, EXPO, Emo, GREEN, In, Logo, Mark, RED, Rec, Roblox, Roll, Row, SANS, SKY, Shell, Spot, Stage, Tag, ci, nb, sp} from './Kit';
+import {BLUE, Beam, Big, Box, Cap, Cfg, Chat, Corner, EXPO, Emo, GREEN, In, Logo, Mark, RED, Rec, Roblox, Roll, Row, SANS, SKY, Shell, Spot, Stage, Tag, ci, nb, punch, sp} from './Kit';
 import {Billion, Home, Paid, Site} from './Common';
 
 /* « Je vais me faire bannir de Roblox si je vous partage cette méthode » */
@@ -10,7 +10,7 @@ const cfg: Cfg = {
   src: 'src/ban.mp4', dur: BAN_DUR, words: WORDS as any,
   hot: /^(bannir|bannissent|Roblox|d'argent|populaire|euros|pass|longtemps|gratuitement|facile|builblox\.com|TrackBlox|jours|explosent|joueurs|9K|screen|ChatGPT|similaire|prompt|Builblox|prêt|publies|créateurs|TikTok|perce|milliers|paie|1,7|milliard|vite)[.,?!»]*$/i,
   splits: [[200, 460], [583, 1250], [1296, 1690]],
-  sfx: [['s_alarm', 2, 0.5], ['s_slam', 21, 0.6], ['s_alarm', 1694, 0.42], ['s_slam', 1722, 0.6], ['s_swish1', 80, 0.18], ['s_swish2', 200, 0.2], ['s_pop', 206, 0.22], ['s_pop', 226, 0.22], ['s_chime', 303, 0.2], ['s_thump', 350, 0.28], ['s_pop', 409, 0.22], ['s_pop', 433, 0.22], ['s_swish3', 460, 0.18], ['s_chime', 502, 0.2], ['s_pop', 556, 0.22],
+  sfx: [['s_alert', 0, 0.5], ['s_alarm', 5, 0.45], ['s_slam', 21, 0.6], ['s_alarm', 1694, 0.42], ['s_slam', 1722, 0.6], ['s_swish1', 80, 0.18], ['s_swish2', 200, 0.2], ['s_pop', 206, 0.22], ['s_pop', 226, 0.22], ['s_chime', 303, 0.2], ['s_thump', 350, 0.28], ['s_pop', 409, 0.22], ['s_pop', 433, 0.22], ['s_swish3', 460, 0.18], ['s_chime', 502, 0.2], ['s_pop', 556, 0.22],
     ['s_swish1', 583, 0.2], ['s_swish2', 648, 0.16], ['s_tap', 729, 0.3], ['s_swish3', 799, 0.18], ['s_pop', 851, 0.22], ['s_pop', 883, 0.22], ['s_ding', 931, 0.18], ['s_thump', 969, 0.26], ['s_swish1', 985, 0.18], ['s_tap', 1052, 0.3], ['s_swish2', 1076, 0.18], ['s_pop', 1086, 0.24], ['s_swish3', 1135, 0.18], ['s_chime', 1160, 0.22],
     ['s_pop', 1196, 0.22], ['s_pop', 1204, 0.22], ['s_pop', 1212, 0.22], ['s_tap', 1238, 0.3], ['s_swish1', 1250, 0.18], ['s_swish2', 1296, 0.2], ['s_pop', 1313, 0.22], ['s_pop', 1321, 0.22], ['s_pop', 1329, 0.22], ['s_chime', 1362, 0.2], ['s_swish3', 1378, 0.18], ['s_ding', 1410, 0.18], ['s_chime', 1440, 0.2],
     ['s_swish1', 1460, 0.18], ['s_pop', 1505, 0.22], ['s_pop', 1538, 0.22], ['s_swish2', 1556, 0.18], ['s_chime', 1640, 0.22]],
@@ -30,7 +30,7 @@ const Alert: React.FC<{f: number; a: number; b: number; hit: number; small: stri
     );
   };
   return (
-    <div style={{position: 'absolute', inset: 0, opacity: o, fontFamily: SANS}}>
+    <div style={{position: 'absolute', inset: 0, fontFamily: SANS, ...(now ? punch(f, a) : {}), opacity: o * (now ? (punch(f, a).opacity as number) : 1)}}>
       {siren(true)}{siren(false)}
       <div style={{position: 'absolute', left: 210, top: 62, width: 660, height: 226, transform: `translate(${shake}px, ${-shake * 0.4}px) scale(${0.8 + 0.2 * p})`, opacity: Math.min(1, p * 2)}}>
         {[0, 1, 2, 3, 4].map((i) => <Img key={i} src={staticFile(`thumbs/g0${[0, 3, 1, 5, 2][i]}.jpg`)} style={{position: 'absolute', left: i * 124, top: [18, 0, 26, 4, 20][i] + Math.sin(f / 22 + i) * 5, width: 164, height: 164, objectFit: 'cover', borderRadius: 30, border: '3px solid rgba(255,255,255,0.9)', boxShadow: '0 16px 36px -10px rgba(0,0,0,0.85)', transform: `rotate(${[-7, 5, -3, 6, -6][i]}deg)`, filter: k >= 0 ? 'grayscale(1) brightness(0.5)' : 'brightness(0.92)'}} />)}
