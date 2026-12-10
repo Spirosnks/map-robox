@@ -440,7 +440,7 @@ export const Stars: React.FC<{n: number; size?: number; at?: number}> = ({n, siz
 };
 export type Review = {name: string; since: string; n: number; img: string; text: string};
 export const ReviewCard: React.FC<{r: Review; at: number; w?: number; tilt?: number}> = ({r, at, w = 936, tilt = 0}) => (
-  <div style={{width: w, boxSizing: 'border-box', borderRadius: 40, background: '#fff', padding: '30px 34px 32px', boxShadow: '0 40px 90px rgba(0,8,60,.5), inset 0 0 0 1.5px rgba(255,255,255,.9)', fontFamily: FONT, transform: `rotate(${tilt}deg)`}}>
+  <div style={{width: w, boxSizing: 'border-box', borderRadius: 40, background: '#fff', padding: '30px 34px 32px', boxShadow: '0 30px 80px rgba(20,40,160,.28), 0 0 0 1.5px rgba(58,99,255,.14)', fontFamily: FONT, transform: `rotate(${tilt}deg)`}}>
     <div style={{display: 'flex', alignItems: 'center', gap: 20}}>
       <Img src={staticFile(r.img)} style={{width: 78, height: 78, borderRadius: 39, objectFit: 'cover'}} />
       <div style={{flex: 1}}><div style={{fontSize: 34, fontWeight: 600, color: '#0B0D14', letterSpacing: '-0.03em'}}>{r.name}</div><div style={{fontSize: 24, color: '#737A8E'}}>{r.since}</div></div>
