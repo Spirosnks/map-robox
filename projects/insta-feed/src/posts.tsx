@@ -379,7 +379,7 @@ export const Reel: React.FC = () => {
           <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(7,8,12,.88) 0%, rgba(7,8,12,.5) 26%, rgba(7,8,12,0) 46%, rgba(7,8,12,0) 76%, rgba(7,8,12,.75) 100%)'}} />
         </AbsoluteFill>
       ) : null}
-      {open > 0 ? <div style={{position: 'absolute', left: 72, right: 72, top: 210, opacity: open}}><Words2 at={6} size={124} align="left" text={'This game\nstarted as\none sentence.'} /></div> : null}
+      {open > 0 ? <div style={{position: 'absolute', left: 72, right: 72, top: 310, opacity: open}}><Words2 at={6} size={124} align="left" text={'This game\nstarted as\none sentence.'} /></div> : null}
       {f >= A - 4 && out < 1 ? (
         <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', opacity: 1 - out, transform: `scale(${1 - out * 0.12}) translateY(${-out * 80}px)`, filter: `blur(${out * 14}px)`}}>
           <Words2 at={A + 2} size={96} text="This sentence." />
@@ -388,9 +388,9 @@ export const Reel: React.FC = () => {
       ) : null}
       {f >= B && fin < 1 ? (
         <AbsoluteFill style={{opacity: 1 - fin}}>
-          <div key={gi} style={{position: 'absolute', left: 72, right: 72, top: 200}}><Words2 at={g0 + 2} size={120} align="left" text={MORE[gi][1]} /></div>
-          <div style={{position: 'absolute', left: 150, top: 440, transform: `scale(${0.88 + 0.12 * gp}) rotate(${(gi % 2 ? 2 : -2) * (1.6 - 0.6 * gp)}deg) translateY(${(1 - gp) * 120}px)`, opacity: Math.min(1, gp * 2)}}>
-            <Sequence from={g0} layout="none"><VFrame key={gi} src={MORE[gi][0]} w={780} h={1300} r={64}>
+          <div key={gi} style={{position: 'absolute', left: 72, right: 72, top: 300}}><Words2 at={g0 + 2} size={120} align="left" text={MORE[gi][1]} /></div>
+          <div style={{position: 'absolute', left: 150, top: 600, transform: `scale(${0.88 + 0.12 * gp}) rotate(${(gi % 2 ? 2 : -2) * (1.6 - 0.6 * gp)}deg) translateY(${(1 - gp) * 120}px)`, opacity: Math.min(1, gp * 2)}}>
+            <Sequence from={g0} layout="none"><VFrame key={gi} src={MORE[gi][0]} w={780} h={1080} r={64}>
               <div style={{position: 'absolute', left: 24, bottom: 24}}><Tag style={{background: 'rgba(12,14,22,.72)'}}><span style={{width: 12, height: 12, borderRadius: 6, background: '#4ADE80'}} />{MORE[gi][2]}</Tag></div>
             </VFrame></Sequence>
           </div>
@@ -421,14 +421,14 @@ export const Reel3D: React.FC = () => {
       <Aurora shape="dome" power={1 + kick * 0.3} lift={-8 + kick * 4} />
       {fin < 1 ? (
         <AbsoluteFill style={{opacity: 1 - fin}}>
-          <div key={Math.min(on, 3)} style={{position: 'absolute', left: 72, right: 72, top: 170}}><Words2 at={ANIMS[Math.min(on, 3)][1]} size={128} align="left" text={LINES[on]} /></div>
-          <div style={{position: 'absolute', left: 120, top: 520 - pin * 40, transform: `scale(${0.86 + 0.14 * gp + kick * 0.015 - pin * 0.06})`, opacity: Math.min(1, gp * 2)}}>
-            <VFrame src="clips/goblin.mp4" w={840} h={1000} r={64} />
+          <div key={Math.min(on, 3)} style={{position: 'absolute', left: 72, right: 72, top: 300}}><Words2 at={ANIMS[Math.min(on, 3)][1]} size={128} align="left" text={LINES[on]} /></div>
+          <div style={{position: 'absolute', left: 120, top: 630 - pin * 40, transform: `scale(${0.86 + 0.14 * gp + kick * 0.015 - pin * 0.06})`, opacity: Math.min(1, gp * 2)}}>
+            <VFrame src="clips/goblin.mp4" w={840} h={860} r={64} />
           </div>
-          <div style={{position: 'absolute', left: 0, right: 0, top: 1590, display: 'flex', justifyContent: 'center', gap: 16, opacity: 1 - pin}}>
+          <div style={{position: 'absolute', left: 0, right: 0, top: 1550, display: 'flex', justifyContent: 'center', gap: 16, opacity: 1 - pin}}>
             {ANIMS.map(([c], i) => <Tag key={c} style={{height: 72, padding: '0 30px', fontSize: 34, ...(i === on ? {background: BLUE, boxShadow: '0 10px 40px rgba(58,99,255,.7)', transform: `scale(${1 + kick * 0.08})`} : {background: 'rgba(12,14,22,.78)'})}}>{c}</Tag>)}
           </div>
-          <div style={{position: 'absolute', left: 70, top: 1360 + (1 - pin) * 500, opacity: Math.min(1, pin * 1.5)}}><Prompt w={940} size={46} lines={2} chip="3D model" text={text} typed={interpolate(f, [T0 + 4, SEND - 8], [0, text.length], clamp)} press={press} /></div>
+          <div style={{position: 'absolute', left: 70, top: 1380 + (1 - pin) * 500, opacity: Math.min(1, pin * 1.5)}}><Prompt w={940} size={46} lines={2} chip="3D model" text={text} typed={interpolate(f, [T0 + 4, SEND - 8], [0, text.length], clamp)} press={press} /></div>
         </AbsoluteFill>
       ) : null}
       <Outro p={fin} line="Type it. Meet it." />
@@ -450,15 +450,15 @@ export const ReelTrack: React.FC = () => {
       {intro > 0 ? <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', opacity: intro, transform: `scale(${1 + (1 - intro) * 0.1})`, filter: `blur(${(1 - intro) * 14}px)`}}><Words2 at={6} size={128} text={'Every hit game\nwas tiny\n30 days ago.'} /></AbsoluteFill> : null}
       {f >= A - 6 && fin < 1 ? (
         <AbsoluteFill style={{opacity: 1 - fin}}>
-          <div style={{position: 'absolute', left: 72, right: 72, top: 200}}>
+          <div style={{position: 'absolute', left: 72, right: 72, top: 290}}>
             <Rise at={A}><Tag><Icon name="chart" size={28} />TrackBlox</Tag></Rise>
             <div style={{marginTop: 28}}><Words2 at={A + 2} size={104} align="left" text={'See them\nwhile they’re small.'} /></div>
             <div style={{marginTop: 50}}><Filters at={A + 8} size={40} /></div>
           </div>
-          <div style={{position: 'absolute', left: 72, top: 800}}>
+          <div style={{position: 'absolute', left: 72, top: 850}}>
             {GAMES.map((g, i) => <Rise key={g.name} at={A + 32 + i * 10} y={70} style={{marginBottom: 24}}><GameCard g={g} at={A + 32 + i * 10} i={i} /></Rise>)}
           </div>
-          <div style={{position: 'absolute', left: 72, right: 72, top: 1570}}><Words2 at={A + 110} size={112} align="left" text="Find it first." /></div>
+          <div style={{position: 'absolute', left: 72, right: 72, top: 1500}}><Words2 at={A + 110} size={112} align="left" text="Find it first." /></div>
         </AbsoluteFill>
       ) : null}
       <Outro p={fin} line="Then build your own." />
