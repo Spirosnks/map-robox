@@ -1,6 +1,6 @@
 import React from 'react';
 import {WORDS} from './words_ban';
-import {Img, staticFile} from 'remotion';
+import {Img, OffthreadVideo, Sequence, staticFile} from 'remotion';
 import {BLUE, Beam, Big, Box, Cap, Cfg, Chat, Corner, EXPO, Emo, GREEN, In, Logo, Mark, RED, Rec, Roblox, Roll, Row, SANS, SKY, Shell, Spot, Stage, Tag, ci, nb, punch, sp} from './Kit';
 import {Billion, Home, Landing, Paid, Site} from './Common';
 
@@ -54,13 +54,23 @@ const Alert: React.FC<{f: number; a: number; b: number; hit: number; small: stri
   );
 };
 const IDEA = 'Un jeu où tu élèves des animaux, tu les vends et tu agrandis ta ferme. Map colorée, boutique et classement.';
-const Pass: React.FC<{f: number; at: number; emo: string; name: string; price: string}> = ({f, at, emo, name, price}) => (
-  <In f={f} at={at} hold><Box style={{width: 190, padding: '20px 0 18px', textAlign: 'center'}}>
-    <Emo c={emo} size={76} />
-    <div style={{fontSize: 28, fontWeight: 700, marginTop: 10}}>{name}</div>
-    <div style={{fontSize: 26, fontWeight: 700, color: GREEN, marginTop: 4}}>{price} R$</div>
+const Pass: React.FC<{f: number; at: number; img: string; name: string; price: string}> = ({f, at, img, name, price}) => (
+  <In f={f} at={at} hold><Box style={{width: 216, padding: 12, textAlign: 'center'}}>
+    <div style={{width: 192, height: 192, borderRadius: 18, overflow: 'hidden', background: '#F2F4F8'}}><Img src={staticFile(`cap/gp_${img}.jpg`)} style={{width: '100%', height: '100%', transform: `scale(${1 + 0.05 * sp(f, at + 4, 14, 120)})`}} /></div>
+    <div style={{fontSize: 27, fontWeight: 700, marginTop: 10, whiteSpace: 'nowrap'}}>{name}</div>
+    <div style={{display: 'inline-flex', alignItems: 'center', height: 36, padding: '0 14px', borderRadius: 18, background: '#FFF4D6', color: '#B86E00', fontSize: 23, fontWeight: 700, marginTop: 6}}>{price} R$</div>
   </Box></In>
 );
+/* plain creator videos, no cards */
+const Clip: React.FC<{f: number; at: number; out: number; src: string; from: number; rot: number; big?: boolean}> = ({f, at, out, src, from, rot, big}) => {
+  if (f < at || f >= out) return <div style={{width: big ? 262 : 232, height: big ? 466 : 412, visibility: 'hidden'}} />;
+  const p = sp(f, at, 13, 190), w = big ? 262 : 232, h = big ? 466 : 412;
+  return (
+    <div style={{width: w, height: h, borderRadius: 28, overflow: 'hidden', border: '3px solid rgba(255,255,255,0.9)', boxShadow: '0 30px 70px -24px #000', opacity: Math.min(1, p * 2) * (1 - ci(f, [out - 5, out], [0, 1])), transform: `translateY(${(1 - p) * 60}px) rotate(${rot * p}deg) scale(${0.9 + 0.1 * p})`}}>
+      <Sequence from={at} layout="none"><OffthreadVideo src={staticFile(`src/${src}.mp4`)} muted startFrom={Math.round(from * 30)} style={{width: w, height: h, objectFit: 'cover'}} /></Sequence>
+    </div>
+  );
+};
 
 const panel = (f: number) => {
   if (f < 286) return (
@@ -121,25 +131,21 @@ const panel = (f: number) => {
       <Stage>
         <In f={f} at={1193} out={1249}><Cap>Tu rajoutes des Game Pass</Cap></In>
         <div style={{display: 'flex', gap: 18}}>
-          <Pass f={f} at={1196} emo="👑" name="VIP" price="399" />
-          <Pass f={f} at={1204} emo="💰" name="x2 Cash" price="199" />
-          <Pass f={f} at={1212} emo="🚀" name="Turbo" price="99" />
+          <Pass f={f} at={1196} img="vip" name="VIP" price="749" />
+          <Pass f={f} at={1204} img="pets" name="House Pets" price="599" />
+          <Pass f={f} at={1212} img="vehicle" name="Vehicle Pack" price="599" />
         </div>
         <In f={f} at={1226} out={1249} style={{display: 'flex', alignItems: 'center', gap: 12, padding: '16px 28px', borderRadius: 20, background: pub ? '#12B76A' : BLUE, color: '#fff', fontFamily: SANS, fontSize: 32, fontWeight: 700}}><Roblox size={34} />{pub ? 'Publié sur Roblox ✓' : 'Publier sur Roblox'}</In>
       </Stage>
     );
   }
   if (f < 1378) return (
-    <Stage>
-      <In f={f} at={1298} out={1377}><Cap>Fais tester ton jeu à des créateurs</Cap></In>
-      <div style={{display: 'flex', gap: 18}}>
-        {['😎', '🧑‍💻', '🎬'].map((e, i) => <In key={i} f={f} at={1311 + i * 8} hold><Box style={{width: 190, padding: '20px 0 18px', textAlign: 'center'}}>
-          <div style={{width: 96, height: 96, borderRadius: 48, background: ['#3B4BC8', '#7A3FC8', '#C83F6B'][i], margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'center'}}><Emo c={e} size={62} /></div>
-          <div style={{fontSize: 25, fontWeight: 700, marginTop: 12}}>Créateur</div>
-          <div style={{fontSize: 21, fontWeight: 600, color: GREEN, marginTop: 2, opacity: sp(f, 1334 + i * 6)}}>teste ton jeu ✓</div>
-        </Box></In>)}
+    <Stage scale={1} top={140}>
+      <div style={{display: 'flex', alignItems: 'center', gap: 26}}>
+        <Clip f={f} at={1311} out={1378} src="talk" from={6} rot={-5} />
+        <Clip f={f} at={1317} out={1378} src="tier" from={3} rot={0} big />
+        <Clip f={f} at={1323} out={1378} src="site" from={20} rot={5} />
       </div>
-      <In f={f} at={1358} out={1377}><Tag><Logo b="tiktok" size={34} flat /> ils en parlent sur TikTok</Tag></In>
     </Stage>
   );
   if (f < 1460) return (
