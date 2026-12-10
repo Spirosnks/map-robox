@@ -4,3 +4,7 @@ out
 vo/*.wav
 vo/*.mp3
 vo/*.json
+__pycache__
+vo3/*/*.wav
+vo3/*/*.mp3
+vo3/*/*.json
