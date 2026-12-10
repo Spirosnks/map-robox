@@ -1,7 +1,7 @@
 import React from 'react';
-import {AbsoluteFill, Audio, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Audio, Img, Loop, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {Aurora, BLUE, CREAM, FONT, Fonts, Foot, Frame, Glass, H, Icon, INK, Logo, Mark, P, Pill, Prompt, Rise, SERIF, SKY, Sfx, Tag, Typing, Bed, VFrame, clamp, ease, pop} from './kit';
-import {BuildCard, Chips, ExportCard, GAMES, GameCard, TenSeconds, ThumbTest, TrendCard, Updates, prog} from './blocks';
+import {Bento, PublishFlow, BuildCard, Chips, ExportCard, GAMES, GameCard, TenSeconds, ThumbTest, TrendCard, Updates, prog} from './blocks';
 
 const Pad: React.FC<{children: React.ReactNode; style?: React.CSSProperties}> = ({children, style}) => <AbsoluteFill style={{padding: '150px 72px 150px', ...style}}>{children}</AbsoluteFill>;
 const float = (f: number, a = 10, s = 40, o = 0) => Math.sin(f / s + o) * a;
@@ -164,33 +164,45 @@ const Model: React.FC = () => {
   );
 };
 
-/* 9 · words only, on paper */
-const Words: React.FC = () => (
-  <AbsoluteFill style={{background: CREAM}}>
-    <AbsoluteFill style={{justifyContent: 'center', padding: '0 72px'}}>
-      <Rise at={0}><div style={{width: 150, height: 150, borderRadius: 44, overflow: 'hidden', position: 'relative', marginBottom: 60, boxShadow: '0 30px 60px rgba(40,70,220,.35)'}}><Aurora shape="flood" /><AbsoluteFill style={{alignItems: 'center', justifyContent: 'center'}}><Mark h={78} /></AbsoluteFill></div></Rise>
-      <Rise at={6}><H size={118} color="#111218">{'Roblox creators\ndon\'t code\nanymore. '}<span style={{color: BLUE}}>They describe.</span></H></Rise>
+/* 9 · the claim, set large over the glow: "code" is struck out and the answer is typed into a prompt */
+const Words: React.FC = () => {
+  const f = useCurrentFrame(); const strike = prog(f, 30, 14); const t = 'They describe.';
+  return (
+    <AbsoluteFill>
+      <Aurora shape="flood" />
+      <AbsoluteFill style={{background: 'radial-gradient(120% 80% at 50% 0%, rgba(7,8,12,.55), rgba(7,8,12,0) 70%)'}} />
+      <AbsoluteFill style={{justifyContent: 'center', padding: '0 72px 60px'}}>
+        <Rise at={0}><Mark h={70} style={{marginBottom: 54}} /></Rise>
+        <Words2 at={4} size={118} align="left" text={'Roblox creators\ndon’t'} />
+        <Rise at={18}><H size={118}><span style={{position: 'relative', display: 'inline-block', color: `rgba(255,255,255,${1 - strike * 0.55})`}}>code<span style={{position: 'absolute', left: -8, top: '54%', height: 12, borderRadius: 6, background: '#fff', width: `calc(${strike * 100}% + ${strike * 16}px)`, boxShadow: '0 0 30px rgba(255,255,255,.8)'}} /></span> anymore.</H></Rise>
+        <Rise at={44} y={70} style={{marginTop: 64}}>
+          <div style={{display: 'inline-flex', alignItems: 'center', gap: 26, height: 150, padding: '0 22px 0 46px', borderRadius: 75, background: '#fff', boxShadow: '0 40px 110px rgba(0,10,70,.55)', fontFamily: FONT}}>
+            <div style={{fontSize: 92, fontWeight: 600, letterSpacing: '-0.045em', color: BLUE, minWidth: 560}}>{t.slice(0, Math.floor(interpolate(f, [52, 84], [0, t.length], clamp)))}<span style={{display: 'inline-block', width: 6, height: 86, background: BLUE, verticalAlign: '-12%', marginLeft: 4, opacity: f < 84 || Math.floor(f / 14) % 2 === 0 ? 1 : 0}} /></div>
+            <div style={{width: 108, height: 108, borderRadius: 54, background: BLUE, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 14px 40px rgba(58,99,255,.6)'}}><Icon name="arrow" size={56} stroke={2.4} /></div>
+          </div>
+        </Rise>
+      </AbsoluteFill>
+      <Foot />
     </AbsoluteFill>
-    <Foot dark />
-  </AbsoluteFill>
-);
+  );
+};
 
-/* 10 · the hand-off, drawn: the finished game and its download button */
+/* 10 · the hand-off: an orb whose ring fills, three steps, then the game is live */
 const Publish: React.FC = () => (
   <AbsoluteFill>
-    <Aurora shape="dome" lift={-14} />
-    <Pad><Rise at={0}><Tag><Icon name="down" size={28} />Export</Tag></Rise><Rise at={6}><H size={104} style={{marginTop: 34}}>{'Download.\nPublish to Roblox.'}</H></Rise></Pad>
-    <Rise at={14} y={90} style={{position: 'absolute', left: 72, top: 610}}><ExportCard at={20} /></Rise>
+    <Aurora shape="dome" lift={-22} />
+    <Pad><Rise at={0}><H size={112}>{'Download.\nPublish to Roblox.'}</H></Rise></Pad>
+    <Rise at={8} y={80} style={{position: 'absolute', left: 72, top: 450}}><PublishFlow at={14} /></Rise>
     <Foot />
   </AbsoluteFill>
 );
 
-/* 11 · the build, drawn: four parts of a game filling up */
+/* 11 · the build as a bento: a sentence, beams, four tiles each making one part of the game */
 const Build: React.FC = () => (
   <AbsoluteFill>
-    <Aurora shape="rise" lift={6} />
+    <Aurora shape="rise" lift={4} />
     <Pad><Rise at={0}><H size={108}>{'One sentence in.\nA whole game out.'}</H></Rise></Pad>
-    <Rise at={10} y={90} style={{position: 'absolute', left: 72, top: 500}}><BuildCard at={16} /></Rise>
+    <Rise at={8} y={70} style={{position: 'absolute', left: 72, top: 444}}><Bento at={12} /></Rise>
     <Foot top />
   </AbsoluteFill>
 );
@@ -202,7 +214,7 @@ const DECKS: Record<string, {tag: string; cover: string; coverSub: string; end: 
   carousel: {tag: 'The guide', cover: 'Build your\nRoblox game\nin 4 steps.', coverSub: 'Without writing a single line of code.', end: 'Your turn.', steps: [
     {title: 'Find an idea\nthat already works', sub: 'TrackBlox shows you the games taking off right now.', block: () => <>{GAMES.slice(0, 2).map((g, i) => <Rise key={g.name} at={20 + i * 8} style={{marginBottom: 20}}><GameCard g={g} at={20 + i * 8} i={i} /></Rise>)}</>},
     {title: 'Describe your game\nin one sentence', sub: 'No code. Just write the way you talk.', block: (f) => <Prompt w={936} size={44} lines={3} text={SNOW} typed={interpolate(f, [24, 90], [0, SNOW.length], clamp)} />},
-    {title: 'AI plans it\nand builds it', sub: 'Map, scripts, interface, sounds: all generated for you.', block: () => <BuildCard at={18} />},
+    {title: 'AI plans it\nand builds it', sub: 'Map, scripts, interface, sounds: all generated for you.', block: () => <div style={{marginTop: -40, transform: 'scale(.86)', transformOrigin: 'top left', width: 1088}}><Bento at={18} w={1088} /></div>},
     {title: 'Download and\npublish to Roblox', sub: 'One file, ready for Roblox Studio.', block: () => <ExportCard at={18} />},
   ]},
   viral: {tag: 'Playbook', cover: '4 ways to make\na Roblox game\ngo viral.', coverSub: 'What the games that blow up have in common.', end: 'Now build yours.', steps: [
@@ -217,7 +229,7 @@ const Slide: React.FC<{deck: string; i: number}> = ({deck, i}) => {
   const count = `${i + 1} / 6`;
   if (i === 0) return (
     <AbsoluteFill><Aurora shape={deck === 'viral' ? 'corner' : 'rise'} />
-      <Pad><Rise at={0}><Tag><Icon name="spark" size={28} />{D.tag}</Tag></Rise><Rise at={6}><H size={deck === 'viral' ? 124 : 136} style={{marginTop: 40}}>{D.cover}</H></Rise><Rise at={14}><P size={42} style={{marginTop: 40}} color="rgba(255,255,255,.85)">{D.coverSub}</P></Rise></Pad>
+      <Pad><Rise at={0}><Tag><Mark h={24} />{D.tag}</Tag></Rise><Rise at={6}><H size={deck === 'viral' ? 124 : 136} style={{marginTop: 40}}>{D.cover}</H></Rise><Rise at={14}><P size={42} style={{marginTop: 40}} color="rgba(255,255,255,.85)">{D.coverSub}</P></Rise></Pad>
       {deck === 'viral' ? <div style={{position: 'absolute', left: 72, bottom: 170, display: 'flex', gap: 18}}>{[1, 2, 3, 4].map((n) => <Rise key={n} at={18 + n * 4}><Glass w={132} r={40} tint={0.16}><div style={{fontFamily: FONT, fontSize: 70, fontWeight: 600, color: '#fff', letterSpacing: '-0.04em'}}>{n}</div></Glass></Rise>)}</div> : null}
       <div style={{position: 'absolute', right: 72, bottom: 150}}><Glass w={150} r={75} tint={0.16}><div style={{transform: 'rotate(90deg)'}}><Icon name="arrow" size={64} stroke={1.8} /></div></Glass></div>
       <Foot right={count} />
@@ -249,24 +261,25 @@ const Slide: React.FC<{deck: string; i: number}> = ({deck, i}) => {
 
 export const POSTS: Record<string, React.FC> = {
   'post-1-brand': Brand, 'post-2-prompt': Ask, 'post-3-your-game': Idea, 'post-4-trackblox': Zoom, 'post-5-no-code': Serif,
-  'post-6-game': Game, 'post-7-thumbnails': Thumbs, 'post-8-3d-model': Model, 'post-9-words': Words, 'post-10-publish': Publish, 'post-11-build': Build,
+  'post-6-game': Game, 'post-7-thumbnails': Thumbs, 'post-9-words': Words, 'post-10-publish': Publish, 'post-11-build': Build,
   ...Object.fromEntries(['carousel', 'viral'].flatMap((d) => [0, 1, 2, 3, 4, 5].map((i) => [`${d}-${i + 1}`, () => <Slide deck={d} i={i} />]))),
 };
-const TYPED: Record<string, [number, number][]> = {'post-1-brand': [[34, 70]], 'post-2-prompt': [[4, 40], [74, 110], [144, 180]], 'carousel-3': [[24, 90]], 'carousel-6': [[16, 50]], 'viral-6': [[16, 50]]};
+const TYPED: Record<string, [number, number][]> = {'post-1-brand': [[34, 70]], 'post-2-prompt': [[4, 40], [74, 110], [144, 180]], 'carousel-3': [[24, 90]], 'post-9-words': [[52, 84]], 'post-11-build': [[16, 46]], 'carousel-6': [[16, 50]], 'viral-6': [[16, 50]]};
 const HITS: Record<string, [number, string, number][]> = {
   'post-3-your-game': [[2, 's_swish1', 0.35], [28, 's_thump', 0.4], [36, 's_pop', 0.35], [44, 's_pop', 0.3], [52, 's_pop', 0.25]],
   'post-4-trackblox': [[2, 's_swish1', 0.3], [28, 's_tap', 0.5], [36, 's_pop', 0.35], [44, 's_pop', 0.32], [52, 's_pop', 0.3], [92, 's_chime', 0.35]],
   'post-6-game': [[2, 's_swish1', 0.35], [14, 's_thump', 0.4], [70, 's_pop', 0.35], [140, 's_pop', 0.35]],
   'post-7-thumbnails': [[2, 's_swish1', 0.3], [18, 's_pop', 0.35], [26, 's_pop', 0.3], [50, 's_tap', 0.5], [56, 's_chime', 0.35]],
   'post-8-3d-model': [[2, 's_swish1', 0.35], [12, 's_thump', 0.4], [36, 's_pop', 0.35], [78, 's_pop', 0.35], [120, 's_pop', 0.35], [168, 's_chime', 0.4]],
-  'post-10-publish': [[2, 's_swish1', 0.3], [16, 's_thump', 0.35], [32, 's_pop', 0.25], [39, 's_pop', 0.25], [46, 's_pop', 0.25], [53, 's_pop', 0.25], [74, 's_tap', 0.55], [82, 's_chime', 0.4]],
-  'post-11-build': [[2, 's_swish1', 0.3], [12, 's_thump', 0.35], [62, 's_ding', 0.3], [82, 's_ding', 0.3], [102, 's_ding', 0.3], [122, 's_chime', 0.42]],
+  'post-9-words': [[2, 's_swish1', 0.3], [30, 's_swish2', 0.4], [44, 's_pop', 0.35], [88, 's_chime', 0.4]],
+  'post-10-publish': [[2, 's_swish1', 0.3], [10, 's_thump', 0.35], [76, 's_chime', 0.4], [80, 's_ding', 0.3], [94, 's_ding', 0.3], [108, 's_ding', 0.3], [124, 's_pop', 0.45]],
+  'post-11-build': [[2, 's_swish1', 0.3], [48, 'enter', 0.6], [52, 's_swish2', 0.35], [98, 's_ding', 0.3], [114, 's_ding', 0.3], [130, 's_ding', 0.3], [146, 's_chime', 0.42]],
 };
-const OWN_BED: Record<string, string> = {'post-2-prompt': 'bed_b', 'post-4-trackblox': 'bed_b', 'post-7-thumbnails': 'bed_b', 'post-10-publish': 'bed_b'};
+const OWN_BED: Record<string, string> = {'post-1-brand': 'bed_1', 'post-2-prompt': 'bed_2', 'post-3-your-game': 'bed_3', 'post-4-trackblox': 'bed_4', 'post-6-game': 'bed_5', 'post-7-thumbnails': 'bed_6', 'post-9-words': 'bed_7', 'post-10-publish': 'bed_8', 'post-11-build': 'bed_9'};
 export const Post: React.FC<{id: string}> = ({id}) => {
   const C = POSTS[id]; const {durationInFrames} = useVideoConfig();
   return (
-    <AbsoluteFill style={{background: INK}}><Fonts /><Bed len={durationInFrames} name={OWN_BED[id] ?? 'bed_a'} />
+    <AbsoluteFill style={{background: INK}}><Fonts /><Bed len={durationInFrames} name={OWN_BED[id] ?? 'bed_1'} />
       {(HITS[id] ?? [[2, 's_swish1', 0.35], [14, 's_pop', 0.35]]).map(([at, n, v], i) => <Sfx key={i} at={at} name={n} vol={v} />)}
       {(TYPED[id] ?? []).map(([a, b], i) => <Typing key={i} from={a} to={b} />)}
       <C />
@@ -344,7 +357,7 @@ export const Reel3D: React.FC = () => {
   const press = interpolate(f, [SEND - 6, SEND, SEND + 8], [0, 1, 0], clamp);
   const fin = interpolate(f, [END, END + 14], [0, 1], {...clamp, easing: ease});
   return (
-    <AbsoluteFill style={{background: INK}}><Fonts /><Bed len={300} name="bed_a" vol={0.55} />
+    <AbsoluteFill style={{background: INK}}><Fonts /><Bed len={300} name="bed_10" vol={0.55} />
       <Sfx at={2} name="s_thump" vol={0.45} />{ANIMS.slice(1, 4).map(([n, a]) => <Sfx key={n} at={a} name="s_pop" vol={0.38} />)}
       <Sfx at={T0 - 6} name="s_swish2" vol={0.4} /><Typing from={T0 + 4} to={SEND - 8} /><Sfx at={SEND - 3} name="enter" vol={0.7} /><Sfx at={SEND + 2} name="s_chime" vol={0.45} />
       <Sfx at={END - 2} name="s_swish3" vol={0.45} /><Sfx at={END + 8} name="s_chime" vol={0.5} />
@@ -449,3 +462,32 @@ const TopSlide: React.FC<{i: number}> = ({i}) => {
   );
 };
 [0, 1, 2, 3, 4, 5, 6].forEach((i) => { POSTS[`top5-${i + 1}`] = () => <TopSlide i={i} />; });
+
+/* the profile as it would look: stills stay still, motion posts and reels play in the grid, then the page scrolls */
+const GRID: [string, 'v' | 'i', string][] = [['reel-1', 'v', 'reel'], ['top5', 'i', 'car'], ['reel-2', 'v', 'reel'], ['post-4', 'v', 'reel'], ['post-3', 'v', 'reel'], ['post-11', 'v', 'reel'], ['reel-3', 'v', 'reel'], ['post-5', 'i', ''], ['post-2', 'v', 'reel'], ['ways', 'i', 'car'], ['post-7', 'v', 'reel'], ['post-6', 'v', 'reel'], ['post-9', 'v', 'reel'], ['post-10', 'v', 'reel'], ['steps', 'i', 'car']];
+export const Profile: React.FC = () => {
+  const f = useCurrentFrame(); const TW = 356, TH = 445, G = 6;
+  const y = interpolate(f, [110, 250], [0, -1010], {...clamp, easing: ease});
+  const ink = '#0c0d10';
+  return (
+    <AbsoluteFill style={{background: '#fff', fontFamily: 'system-ui, -apple-system, Helvetica, Arial, sans-serif', color: ink}}><Fonts />
+      <div style={{transform: `translateY(${y}px)`}}>
+        <div style={{height: 150, padding: '70px 44px 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 58, fontWeight: 700, letterSpacing: '-0.02em'}}>builblox<svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke={ink} strokeWidth="2" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg></div>
+        <div style={{display: 'flex', alignItems: 'center', padding: '30px 44px 0', gap: 60}}>
+          <div style={{width: 230, height: 230, borderRadius: '50%', padding: 8, boxSizing: 'border-box', background: `linear-gradient(140deg, ${SKY}, ${BLUE}, #7B5CFF)`}}><div style={{width: '100%', height: '100%', borderRadius: '50%', border: '7px solid #fff', boxSizing: 'border-box', background: INK, display: 'flex', alignItems: 'center', justifyContent: 'center'}}><Mark h={96} /></div></div>
+          <div style={{flex: 1, display: 'flex', justifyContent: 'space-around', textAlign: 'center', fontSize: 38}}>{[['15', 'posts'], ['—', 'followers'], ['—', 'following']].map(([a, b]) => <div key={b}><div style={{fontSize: 50, fontWeight: 700}}>{a}</div>{b}</div>)}</div>
+        </div>
+        <div style={{padding: '30px 44px 0', fontSize: 40, lineHeight: 1.35}}><b>Builblox</b><br />Describe a game. We build the rest.<br />Build Roblox games by chatting with AI. No code.<br /><span style={{color: BLUE, fontWeight: 600}}>builblox.com</span></div>
+        <div style={{display: 'flex', gap: 16, padding: '36px 44px 40px'}}><div style={{flex: 1, height: 92, borderRadius: 22, background: BLUE, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 38, fontWeight: 600}}>Follow</div><div style={{flex: 1, height: 92, borderRadius: 22, background: '#EFEFF2', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 38, fontWeight: 600}}>Message</div></div>
+        <div style={{display: 'grid', gridTemplateColumns: `repeat(3, ${TW}px)`, gap: G}}>
+          {GRID.map(([n, k, b]) => (
+            <div key={n} style={{width: TW, height: TH, position: 'relative', overflow: 'hidden', background: INK}}>
+              {k === 'v' ? <Loop durationInFrames={n.startsWith('reel') ? 290 : 208}><OffthreadVideo src={staticFile(`mock/${n}.mp4`)} muted style={{width: '100%', height: '100%', objectFit: 'cover', display: 'block'}} /></Loop> : <Img src={staticFile(`mock/${n}.jpg`)} style={{width: '100%', height: '100%', objectFit: 'cover', display: 'block'}} />}
+              {b ? <svg width="44" height="44" viewBox="0 0 24 24" style={{position: 'absolute', right: 14, top: 14, filter: 'drop-shadow(0 2px 6px rgba(0,0,0,.5))'}}>{b === 'reel' ? <><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="#fff" strokeWidth="2" /><path d="m10 8.5 5.5 3.5-5.500 3.500Z" fill="#fff" /></> : <><rect x="7" y="3" width="14" height="14" rx="3" fill="#fff" /><path d="M4 8v10a3 3 0 0 0 3 3h10" fill="none" stroke="#fff" strokeWidth="2" /></>}</svg> : null}
+            </div>
+          ))}
+        </div>
+      </div>
+    </AbsoluteFill>
+  );
+};

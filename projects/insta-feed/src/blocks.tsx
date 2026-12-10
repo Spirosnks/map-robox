@@ -76,7 +76,7 @@ export const BuildCard: React.FC<{at: number; w?: number; title?: string}> = ({a
   return (
     <Panel w={w} pad={40}>
       <div style={{display: 'flex', alignItems: 'center', gap: 22, marginBottom: 30}}>
-        <div style={{width: 76, height: 76, borderRadius: 24, background: `linear-gradient(140deg, ${SKY}, ${BLUE})`, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 12px 40px rgba(58,99,255,.6)'}}><Icon name="spark" size={42} stroke={1.9} /></div>
+        <div style={{width: 76, height: 76, borderRadius: 24, background: `linear-gradient(140deg, ${SKY}, ${BLUE})`, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 12px 40px rgba(58,99,255,.6)'}}><Img src={staticFile('icon-white.png')} style={{height: 40, display: 'block'}} /></div>
         <div style={{fontSize: 40, fontWeight: 600, color: '#fff', letterSpacing: '-0.035em', flex: 1}}>{total >= 1 ? 'Your game is ready' : title}</div>
         <div style={{fontSize: 40, fontWeight: 600, color: total >= 1 ? GREEN : SKY, fontVariantNumeric: 'tabular-nums'}}>{Math.round(total * 100)}%</div>
       </div>
@@ -198,6 +198,113 @@ export const Chips: React.FC<{items: string[]; on: number; at: number}> = ({item
     <div style={{display: 'flex', gap: 14, justifyContent: 'center', fontFamily: FONT}}>
       {items.map((c, i) => { const p = prog(f, at + i * 4, 18);
         return <div key={c} style={{opacity: p, transform: `translateY(${(1 - p) * 30}px)`, height: 68, padding: '0 28px', borderRadius: 999, display: 'flex', alignItems: 'center', fontSize: 30, fontWeight: 500, color: '#fff', background: i === on ? BLUE : 'rgba(12,14,22,.72)', boxShadow: i === on ? '0 10px 40px rgba(58,99,255,.7), inset 0 1.5px 0 rgba(255,255,255,.4)' : 'inset 0 0 0 1.5px rgba(255,255,255,.18)'}}>{c}</div>; })}
+    </div>
+  );
+};
+
+/* ── v4 pieces, after 21st.dev's Animated Beam, Border Beam and Bento Grid ── */
+const MarkImg: React.FC<{h: number; dark?: boolean; o?: number}> = ({h, dark, o = 1}) => <Img src={staticFile(dark ? 'icon-black.png' : 'icon-white.png')} style={{height: h, display: 'block', opacity: o}} />;
+
+/* a line with a pulse of light travelling along it */
+export const Beam: React.FC<{d: string; w: number; h: number; id: string; speed?: number; delay?: number; on?: number}> = ({d, w, h, id, speed = 0.022, delay = 0, on = 1}) => {
+  const f = useCurrentFrame(); const t = ((Math.max(0, f - delay) * speed) % 1.4);
+  return (
+    <svg width={w} height={h} style={{position: 'absolute', left: 0, top: 0, overflow: 'visible', opacity: on}}>
+      <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={SKY} /><stop offset="1" stopColor="#fff" /></linearGradient></defs>
+      <path d={d} fill="none" stroke="rgba(255,255,255,.14)" strokeWidth="3" />
+      <path d={d} fill="none" stroke={`url(#${id})`} strokeWidth="5" strokeLinecap="round" pathLength={1} strokeDasharray="0.22 2" strokeDashoffset={0.22 - t} style={{filter: `drop-shadow(0 0 10px ${SKY})`}} />
+    </svg>
+  );
+};
+
+const Tile: React.FC<{w: number; h: number; label: string; p: number; done: number; children: React.ReactNode}> = ({w, h, label, p, done, children}) => (
+  <div style={{width: w, height: h, borderRadius: 40, boxSizing: 'border-box', padding: 28, position: 'relative', overflow: 'hidden', fontFamily: FONT, opacity: Math.min(1, p * 3), transform: `translateY(${(1 - Math.min(1, p * 3)) * 40}px)`,
+    background: 'linear-gradient(180deg, rgba(26,30,48,.94), rgba(10,12,20,.94))', boxShadow: `inset 0 1.5px 0 rgba(255,255,255,.22), inset 0 0 0 1.5px ${done > 0.5 ? 'rgba(74,222,128,.45)' : 'rgba(255,255,255,.1)'}, 0 30px 80px rgba(0,6,40,.5)`}}>
+    <div style={{position: 'absolute', left: -60, right: -60, bottom: -120, height: 220, borderRadius: '50%', background: done > 0.5 ? GREEN : BLUE, opacity: 0.22, filter: 'blur(50px)'}} />
+    <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', position: 'relative'}}><div style={{fontSize: 34, fontWeight: 600, color: '#fff', letterSpacing: '-0.03em'}}>{label}</div><Done p={done} size={46} /></div>
+    <div style={{position: 'absolute', left: 28, right: 28, top: 92, bottom: 26}}>{children}</div>
+  </div>
+);
+const IsoMap: React.FC<{p: number}> = ({p}) => {
+  const cells: React.ReactNode[] = []; const tw = 68, th = 34, ox = 200, oy = -14;
+  const tall: Record<string, [number, string]> = {'1,1': [36, BLUE], '3,0': [54, SKY], '2,3': [26, GREEN], '4,2': [42, BLUE], '0,3': [20, GREEN], '3,3': [30, SKY]};
+  for (let s = 0; s <= 8; s++) for (let i = 0; i <= 4; i++) { const j = s - i; if (j < 0 || j > 4) continue;
+    const k = (i * 5 + j) / 25, a = Math.min(1, Math.max(0, (p - k * 0.7) * 5)); const x = ox + (i - j) * tw / 2, y = oy + (i + j) * th / 2; const t = tall[`${i},${j}`];
+    const hgt = t ? t[0] * a : 0, c = t ? t[1] : 'rgba(143,180,255,.16)';
+    cells.push(<g key={`${i}-${j}`} opacity={a}>
+      {t ? <><polygon points={`${x - tw / 2},${y + th / 2 - hgt} ${x},${y + th - hgt} ${x},${y + th} ${x - tw / 2},${y + th / 2}`} fill={c} opacity=".55" /><polygon points={`${x + tw / 2},${y + th / 2 - hgt} ${x},${y + th - hgt} ${x},${y + th} ${x + tw / 2},${y + th / 2}`} fill={c} opacity=".8" /></> : null}
+      <polygon points={`${x},${y - hgt} ${x + tw / 2},${y + th / 2 - hgt} ${x},${y + th - hgt} ${x - tw / 2},${y + th / 2 - hgt}`} fill={c} stroke="rgba(255,255,255,.28)" strokeWidth="1.2" />
+    </g>); }
+  return <svg width="400" height="170" viewBox="0 0 400 170" style={{overflow: 'visible'}}>{cells}</svg>;
+};
+const CodeLines: React.FC<{p: number}> = ({p}) => {
+  const rows: [number, [string, number][]][] = [[0, [[SKY, 110], ['rgba(255,255,255,.5)', 150]]], [1, [['#C4A1FF', 80], ['rgba(255,255,255,.5)', 90], [GREEN, 70]]], [2, [['rgba(255,255,255,.5)', 200], ['#FFD27A', 60]]], [1, [[SKY, 60], ['rgba(255,255,255,.5)', 130]]], [0, [['#C4A1FF', 54]]]];
+  return <div>{rows.map(([ind, bars], i) => { const a = Math.min(1, Math.max(0, p * 5.5 - i)); return (
+    <div key={i} style={{display: 'flex', alignItems: 'center', gap: 10, height: 32}}><div style={{width: 26, fontSize: 18, color: 'rgba(255,255,255,.3)', fontFamily: 'monospace'}}>{i + 1}</div><div style={{width: ind * 26}} />
+      {bars.map(([c, w], k) => <div key={k} style={{height: 14, borderRadius: 7, background: c, width: w * Math.min(1, Math.max(0, a * bars.length - k))}} />)}</div>); })}</div>;
+};
+const Hud: React.FC<{p: number}> = ({p}) => { const a = (k: number) => Math.min(1, Math.max(0, p * 4 - k)); return (
+  <div style={{fontFamily: FONT}}>
+    <div style={{display: 'flex', justifyContent: 'space-between', opacity: a(0)}}><div style={{display: 'flex', alignItems: 'center', gap: 10, height: 46, padding: '0 16px', borderRadius: 23, background: 'rgba(255,255,255,.1)', fontSize: 24, fontWeight: 600, color: '#fff'}}><span style={{width: 22, height: 22, borderRadius: 11, background: '#FFD27A'}} />Coins</div><div style={{display: 'flex', gap: 6, alignItems: 'center'}}>{[0, 1, 2].map((k) => <span key={k} style={{width: 22, height: 22, borderRadius: 7, background: k < 2 ? '#FF6B81' : 'rgba(255,255,255,.16)'}} />)}</div></div>
+    <div style={{display: 'flex', gap: 12, marginTop: 16}}><div style={{flex: 1, height: 58, borderRadius: 18, background: `linear-gradient(180deg, #5A80FF, ${BLUE})`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26, fontWeight: 600, color: '#fff', opacity: a(1), transform: `scale(${0.8 + 0.2 * a(1)})`}}>Play</div><div style={{flex: 1, height: 58, borderRadius: 18, boxShadow: 'inset 0 0 0 2px rgba(255,255,255,.25)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26, fontWeight: 600, color: '#fff', opacity: a(2), transform: `scale(${0.8 + 0.2 * a(2)})`}}>Shop</div></div>
+    <div style={{marginTop: 18, height: 12, borderRadius: 6, background: 'rgba(255,255,255,.1)'}}><div style={{width: `${a(3) * 64}%`, height: '100%', borderRadius: 6, background: GREEN}} /></div>
+  </div>); };
+const Wave: React.FC<{p: number}> = ({p}) => { const f = useCurrentFrame(); return (
+  <div style={{display: 'flex', alignItems: 'center', gap: 7, height: 150}}>{Array.from({length: 26}).map((_, i) => { const live = 0.35 + 0.65 * Math.abs(Math.sin(f / 6 + i * 0.9) * Math.cos(f / 11 + i * 0.37)), env = Math.sin(((i + 0.5) / 26) * Math.PI); const a = Math.min(1, Math.max(0, p * 30 - i));
+    return <div key={i} style={{flex: 1, height: `${(18 + 82 * live * env) * a}%`, borderRadius: 6, background: `linear-gradient(180deg, ${SKY}, ${BLUE})`}} />; })}</div>); };
+
+/* a sentence at the top, beams running down into four tiles that each build one part of the game */
+export const Bento: React.FC<{at: number; w?: number; text?: string}> = ({at, w = 936, text = 'A pizzeria tycoon with chefs and ovens'}) => {
+  const f = useCurrentFrame(); const tw = (w - 24) / 2, th = 286;
+  const typed = Math.floor(interpolate(f, [at + 4, at + 34], [0, text.length], clamp)), sent = prog(f, at + 36, 8);
+  const ps = [0, 1, 2, 3].map((i) => prog(f, at + 42 + i * 16, 44)), dn = [0, 1, 2, 3].map((i) => prog(f, at + 42 + i * 16 + 44, 10));
+  const xs = [tw / 2, w - tw / 2];
+  return (
+    <div style={{width: w, position: 'relative', fontFamily: FONT}}>
+      <div style={{margin: '0 auto', width: 780, height: 96, borderRadius: 48, boxSizing: 'border-box', padding: '0 14px 0 30px', display: 'flex', alignItems: 'center', gap: 18, background: '#fff', boxShadow: '0 30px 80px rgba(0,10,70,.5)', position: 'relative', zIndex: 2}}>
+        <MarkImg h={34} dark o={0.85} /><div style={{flex: 1, fontSize: 34, fontWeight: 500, color: '#15161D', letterSpacing: '-0.02em', whiteSpace: 'nowrap'}}>{text.slice(0, typed)}{typed < text.length ? <span style={{display: 'inline-block', width: 3, height: 34, background: BLUE, verticalAlign: '-14%', marginLeft: 2}} /> : null}</div>
+        <div style={{width: 68, height: 68, borderRadius: 34, background: BLUE, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: `0 0 0 ${Math.sin(sent * Math.PI) * 16}px rgba(58,99,255,.3)`}}><Icon name="arrow" size={34} stroke={2.4} /></div>
+      </div>
+      <div style={{position: 'relative', height: 84}}>{xs.map((x, i) => <Beam key={i} id={'bm' + at + i} w={w} h={84} d={`M${w / 2},0 C${w / 2},56 ${x},26 ${x},84`} delay={at + 38 + i * 9} on={sent} />)}</div>
+      <div style={{display: 'grid', gridTemplateColumns: `${tw}px ${tw}px`, gap: 24}}>
+        <Tile w={tw} h={th} label="Map" p={ps[0]} done={dn[0]}><IsoMap p={ps[0]} /></Tile>
+        <Tile w={tw} h={th} label="Scripts" p={ps[1]} done={dn[1]}><CodeLines p={ps[1]} /></Tile>
+        <Tile w={tw} h={th} label="Interface" p={ps[2]} done={dn[2]}><Hud p={ps[2]} /></Tile>
+        <Tile w={tw} h={th} label="Sounds" p={ps[3]} done={dn[3]}><Wave p={ps[3]} /></Tile>
+      </div>
+    </div>
+  );
+};
+
+/* the download as an orb with a ring that fills, then three steps lighting up to "Live on Roblox" */
+export const PublishFlow: React.FC<{at: number; w?: number}> = ({at, w = 936}) => {
+  const f = useCurrentFrame(); const p = prog(f, at + 8, 54), done = prog(f, at + 62, 10); const R = 158, C = 2 * Math.PI * R;
+  const steps = ['Download', 'Open in Studio', 'Publish'].map((s, i) => [s, prog(f, at + 66 + i * 14, 12)] as const);
+  const live = prog(f, at + 110, 16), pulse = (f - at - 110) % 50 / 50;
+  return (
+    <div style={{width: w, fontFamily: FONT, display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
+      <div style={{width: 360, height: 360, position: 'relative', transform: `scale(${1 + Math.sin(done * Math.PI) * 0.06})`}}>
+        <div style={{position: 'absolute', inset: 28, borderRadius: '50%', background: 'linear-gradient(160deg, rgba(255,255,255,.26), rgba(255,255,255,.05) 50%, rgba(10,14,40,.3))', boxShadow: `inset 0 2px 0 rgba(255,255,255,.6), inset 0 0 0 1.5px rgba(255,255,255,.18), inset 0 -40px 80px ${done > 0.5 ? 'rgba(74,222,128,.3)' : 'rgba(120,160,255,.25)'}, 0 40px 100px rgba(0,6,40,.55)`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center'}}>
+          <div style={{transform: `translateY(${done > 0.5 ? 0 : Math.sin(f / 5) * 6}px)`}}><Icon name={done > 0.5 ? 'check' : 'down'} size={120} stroke={1.9} color={done > 0.5 ? GREEN : '#fff'} /></div>
+          <div style={{fontSize: 34, fontWeight: 600, color: done > 0.5 ? GREEN : '#fff', marginTop: 4, fontVariantNumeric: 'tabular-nums'}}>{Math.round(p * 100)}%</div>
+        </div>
+        <svg width="360" height="360" style={{position: 'absolute', inset: 0, transform: 'rotate(-90deg)'}}>
+          <circle cx="180" cy="180" r={R} fill="none" stroke="rgba(255,255,255,.12)" strokeWidth="10" />
+          <circle cx="180" cy="180" r={R} fill="none" stroke={done > 0.5 ? GREEN : SKY} strokeWidth="10" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - p)} style={{filter: `drop-shadow(0 0 14px ${done > 0.5 ? GREEN : SKY})`}} />
+        </svg>
+      </div>
+      <div style={{display: 'flex', alignItems: 'center', marginTop: 56, width: w}}>
+        {steps.map(([s, q], i) => (
+          <React.Fragment key={s}>
+            {i ? <div style={{flex: 1, height: 6, borderRadius: 3, background: 'rgba(255,255,255,.14)', margin: '0 10px', overflow: 'hidden'}}><div style={{width: `${q * 100}%`, height: '100%', background: GREEN}} /></div> : null}
+            <div style={{display: 'flex', alignItems: 'center', gap: 12, height: 84, padding: '0 26px 0 18px', borderRadius: 42, fontSize: 31, fontWeight: 600, letterSpacing: '-0.02em', color: q > 0.5 ? '#fff' : 'rgba(255,255,255,.45)', background: 'rgba(12,14,22,.8)', boxShadow: `inset 0 0 0 1.5px ${q > 0.5 ? 'rgba(74,222,128,.5)' : 'rgba(255,255,255,.14)'}`, whiteSpace: 'nowrap'}}><Done p={q} size={48} />{s}</div>
+          </React.Fragment>
+        ))}
+      </div>
+      <div style={{marginTop: 54, position: 'relative', opacity: live, transform: `scale(${0.8 + 0.2 * live})`}}>
+        {live > 0.9 ? <div style={{position: 'absolute', inset: -pulse * 30, borderRadius: 999, boxShadow: `0 0 0 3px rgba(74,222,128,${0.6 * (1 - pulse)})`}} /> : null}
+        <div style={{display: 'flex', alignItems: 'center', gap: 18, height: 108, padding: '0 46px', borderRadius: 54, background: GREEN, color: '#07220F', fontSize: 44, fontWeight: 600, letterSpacing: '-0.03em', boxShadow: '0 20px 70px rgba(74,222,128,.5)'}}><span style={{width: 18, height: 18, borderRadius: 9, background: '#07220F'}} />Live on Roblox</div>
+      </div>
     </div>
   );
 };
