@@ -46,9 +46,24 @@ export const Spark: React.FC<{pts: number[]; w: number; h: number; draw?: number
 /* a game on the rise: real thumbnail, live players, monthly revenue, 30-day growth */
 export type GameData = {img: string; name: string; players: number; rev: number; growth: number; pts: number[]};
 export const GAMES: GameData[] = [
-  {img: 'img/tbc_1.jpg', name: 'Snipe For Animals', players: 154464, rev: 217.9, growth: 685, pts: [2, 3, 3, 5, 6, 9, 14, 22, 37, 58]},
-  {img: 'img/tbc_2.jpg', name: 'One Block Horrors', players: 76239, rev: 115.3, growth: 901, pts: [1, 2, 2, 3, 6, 8, 15, 28, 44, 62]},
-  {img: 'img/tbc_3.jpg', name: 'Throw An Egg Into Space', players: 37766, rev: 53.3, growth: 215, pts: [8, 9, 12, 13, 17, 20, 24, 31, 36, 40]},
+  {img: 'img/gm_1.jpg', name: 'Snipe For Animals', players: 165657, rev: 234.9, growth: 746, pts: [2, 3, 3, 5, 6, 9, 14, 22, 37, 58]},
+  {img: 'img/gm_2.jpg', name: 'One Block Horrors But Gun', players: 76239, rev: 115.3, growth: 901, pts: [1, 2, 2, 3, 6, 8, 15, 28, 44, 62]},
+  {img: 'img/gm_4.jpg', name: 'Throw An Egg Into Space', players: 45488, rev: 64.6, growth: 281, pts: [8, 9, 12, 13, 17, 20, 24, 31, 36, 40]},
+];
+export const GAMES_B: GameData[] = [
+  {img: 'img/gm_3.jpg', name: 'Road to Area 51', players: 52421, rev: 81.9, growth: 621, pts: [1, 2, 3, 4, 7, 11, 18, 27, 41, 55]},
+  {img: 'img/gm_5.jpg', name: 'untitled monkey game', players: 34137, rev: 57.9, growth: 81, pts: [10, 12, 13, 17, 19, 24, 27, 30, 36, 39]},
+  {img: 'img/gm_17.jpg', name: 'Jupiter Incident: 2011', players: 13239, rev: 22.1, growth: 400, pts: [1, 1, 2, 4, 5, 9, 13, 21, 30, 44]},
+];
+export const GAMES_C: GameData[] = [
+  {img: 'img/gm_9.jpg', name: 'Survive the Liminal Train', players: 22337, rev: 30.3, growth: 83, pts: [6, 7, 9, 10, 14, 17, 22, 26, 33, 38]},
+  {img: 'img/gm_21.jpg', name: 'Block PVP', players: 10362, rev: 16.4, growth: 294, pts: [2, 3, 3, 5, 8, 11, 16, 25, 34, 46]},
+  {img: 'img/gm_23.jpg', name: 'Cross Country', players: 10142, rev: 16.9, growth: 169, pts: [4, 5, 6, 8, 10, 14, 19, 26, 33, 41]},
+];
+export const GAMES_D: GameData[] = [
+  {img: 'img/gm_6.jpg', name: 'Build an AI dog go brrrrr', players: 24958, rev: 38.9, growth: 54, pts: [9, 10, 13, 14, 18, 20, 25, 28, 33, 37]},
+  {img: 'img/gm_8.jpg', name: 'Steal with Spider Arms', players: 24495, rev: 31.3, growth: 52, pts: [8, 10, 11, 15, 17, 21, 24, 29, 32, 36]},
+  {img: 'img/gm_13.jpg', name: 'Realistic Bike Crashes', players: 18506, rev: 28.0, growth: 70, pts: [7, 8, 10, 12, 16, 18, 23, 27, 32, 38]},
 ];
 export const GameCard: React.FC<{g: GameData; at: number; w?: number; i?: number; light?: boolean}> = ({g, at, w = 936, i = 0, light}) => {
   const f = useCurrentFrame(); const p = prog(f, at + 6, 44); const fg = light ? '#0B0D14' : '#fff', mt = light ? 'rgba(11,13,20,.55)' : mute, gr = light ? '#12A150' : GREEN;
@@ -114,8 +129,8 @@ export const ExportCard: React.FC<{at: number; w?: number; img?: string}> = ({at
 };
 
 /* a 30-day player curve taking off */
-export const TrendCard: React.FC<{at: number; w?: number}> = ({at, w = 936}) => {
-  const f = useCurrentFrame(); const p = prog(f, at + 8, 60); const g = GAMES[0];
+export const TrendCard: React.FC<{at: number; w?: number; g?: GameData}> = ({at, w = 936, g = GAMES[0]}) => {
+  const f = useCurrentFrame(); const p = prog(f, at + 8, 60);
   return (
     <Panel w={w} pad={40}>
       <div style={{display: 'flex', alignItems: 'center', gap: 20}}>

@@ -8,6 +8,6 @@ export const Root: React.FC = () => (
     <Composition id="reel-1-games" component={Reel} width={1080} height={1920} fps={30} durationInFrames={376} />
     <Composition id="reel-2-3d-model" component={Reel3D} width={1080} height={1920} fps={30} durationInFrames={300} />
     <Composition id="reel-3-trackblox" component={ReelTrack} width={1080} height={1920} fps={30} durationInFrames={340} />
-    <Composition id="profile-mockup" component={Profile} width={1080} height={1920} fps={30} durationInFrames={370} />
+    <Composition id="profile-mockup" component={Profile} width={1080} height={1920} fps={30} durationInFrames={290} />
   </>
 );
