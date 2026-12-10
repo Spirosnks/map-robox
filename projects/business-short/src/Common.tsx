@@ -13,7 +13,7 @@ export const Paid: React.FC<{f: number; at: number; out: number; a: number; b: n
 export const Billion: React.FC<{f: number; at: number; out: number; c0: number; c1: number; tag: number}> = ({f, at, out, c0, c1, tag}) => (
   <Stage>
     <In f={f} at={at} out={out}><Big cap={<><Roblox size={22} color={MUTE} /> Roblox a reversé · en 1 an</>} size={136}>
-      <span style={{display: 'inline-block', transform: `scale(${1 + 0.08 * ci(f, [c1, c1 + 4, c1 + 14], [0, 1, 0], EXPO)})`}}><Roll text="1,7" f={f} at={c0 - 14} gap={5} dur={c1 - c0 + 6} /> Md $</span>
+      <span style={{display: 'inline-block', transform: `scale(${1 + 0.08 * ci(f, [c1, c1 + 4, c1 + 14], [0, 1, 0], EXPO)})`}}><Roll text="1,7" f={f} at={at + 2} gap={6} dur={c1 - at - 10} /> Md $</span>
     </Big></In>
     <In f={f} at={tag} out={out}><Tag><Emo c="🎮" size={28} /> aux créateurs de jeux</Tag></In>
   </Stage>

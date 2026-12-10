@@ -9,9 +9,9 @@ export const TIER_DUR = 1055;
 const TIERS: [Brand, string, string][] = [['chatgpt', 'Nul', RED], ['claude', 'Bien', AMBER], ['builblox', 'Parfait', SKY]];
 const cfg: Cfg = {
   src: 'src/tier.mp4', dur: TIER_DUR, words: WORDS as any,
-  hot: /^(nul|bien|parfait|Roblox|ChatGPT|Claude|Builblox|Buildblocks|conseils|jeu|code|bloqué|explosent|viraux|cartonnent|idée|minutes|coder|téléphone|tablette|PC|lien|400)[.,?!»]*$/i,
+  hot: /^(nul|bien|parfait|Roblox|ChatGPT|Claude|Builblox|conseils|jeu|code|bloqué|explosent|viraux|cartonnent|idée|minutes|coder|téléphone|tablette|PC|lien|400)[.,?!»]*$/i,
   splits: [[124, 222], [252, 392], [426, 795], [838, 1055]],
-  sfx: [['s_pop', 2, 0.26], ['s_pop', 14, 0.26], ['s_chime', 27, 0.22], ['s_swish1', 43, 0.18], ['s_thump', 103, 0.26], ['s_swish2', 124, 0.2], ['s_pop', 132, 0.2], ['s_pop', 160, 0.18], ['s_pop', 170, 0.18], ['s_pop', 180, 0.18], ['s_thump', 202, 0.3],
+  sfx: [['s_pop', 2, 0.26], ['s_pop', 14, 0.26], ['s_chime', 27, 0.22], ['s_thump', 103, 0.26], ['s_swish2', 124, 0.2], ['s_pop', 132, 0.2], ['s_pop', 160, 0.18], ['s_pop', 170, 0.18], ['s_pop', 180, 0.18], ['s_thump', 202, 0.3],
     ['s_swish3', 222, 0.18], ['s_pop', 227, 0.24], ['s_swish1', 252, 0.2], ['s_ding', 290, 0.16], ['s_thump', 331, 0.26], ['s_thump', 370, 0.3], ['s_swish2', 392, 0.18], ['s_chime', 398, 0.24], ['s_swish3', 426, 0.2], ['s_tap', 454, 0.26], ['s_pop', 482, 0.22], ['s_ding', 506, 0.18],
     ['s_swish1', 540, 0.18], ['s_chime', 586, 0.2], ['s_pop', 640, 0.2], ['s_swish2', 672, 0.2], ['s_tap', 706, 0.26], ['s_chime', 732, 0.22], ['s_tap', 776, 0.3], ['s_swish3', 795, 0.2], ['s_thump', 812, 0.24], ['s_swish1', 838, 0.2],
     ['s_pop', 882, 0.24], ['s_pop', 902, 0.24], ['s_pop', 922, 0.24], ['s_thump', 978, 0.28], ['s_swish2', 1000, 0.18], ['s_tap', 1022, 0.26], ['s_ding', 1040, 0.18]],
@@ -44,7 +44,7 @@ const Hook: React.FC<{f: number}> = ({f}) => {
           );
         })}
       </div>
-      <div style={{display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 18, marginTop: 30, opacity: sp(f, 43), transform: `translateY(${(1 - sp(f, 43, 14, 180)) * 20}px) scaleX(0.8)`}}>
+      <div style={{display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 18, marginTop: 30, opacity: sp(f, 0, 14, 200), transform: `translateY(${(1 - sp(f, 0, 14, 180)) * 20}px) scaleX(0.8) scale(${1 + 0.06 * ci(f, [43, 47, 58], [0, 1, 0])})`}}>
         <Roblox size={46} /><span style={{fontSize: 52, fontWeight: 700, letterSpacing: '0.03em', textTransform: 'uppercase', color: '#fff', whiteSpace: 'nowrap'}}>Créer un jeu Roblox · <span style={{color: SKY}}>2026</span></span>
       </div>
     </div>

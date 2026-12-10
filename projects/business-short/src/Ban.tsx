@@ -8,7 +8,7 @@ import {Billion, Home, Paid, Site} from './Common';
 export const BAN_DUR = 1740;
 const cfg: Cfg = {
   src: 'src/ban.mp4', dur: BAN_DUR, words: WORDS as any,
-  hot: /^(bannir|bannissent|Roblox|d'argent|populaire|euros|pass|longtemps|gratuitement|facile|buildblocks\.com|Trackblox|jours|explosent|joueurs|9K|screen|ChatGPT|similaire|prompt|Buildblocks|prêt|publies|créateurs|TikTok|perce|milliers|paie|1,7|milliard|vite)[.,?!»]*$/i,
+  hot: /^(bannir|bannissent|Roblox|d'argent|populaire|euros|pass|longtemps|gratuitement|facile|builblox\.com|TrackBlox|jours|explosent|joueurs|9K|screen|ChatGPT|similaire|prompt|Builblox|prêt|publies|créateurs|TikTok|perce|milliers|paie|1,7|milliard|vite)[.,?!»]*$/i,
   splits: [[200, 460], [583, 1250], [1296, 1690]],
   sfx: [['s_alarm', 6, 0.5], ['s_slam', 21, 0.6], ['s_alarm', 1694, 0.42], ['s_slam', 1722, 0.6], ['s_swish1', 80, 0.18], ['s_swish2', 200, 0.2], ['s_pop', 206, 0.22], ['s_pop', 226, 0.22], ['s_chime', 303, 0.2], ['s_thump', 350, 0.28], ['s_pop', 409, 0.22], ['s_pop', 433, 0.22], ['s_swish3', 460, 0.18], ['s_chime', 502, 0.2], ['s_pop', 556, 0.22],
     ['s_swish1', 583, 0.2], ['s_swish2', 648, 0.16], ['s_tap', 729, 0.3], ['s_swish3', 799, 0.18], ['s_pop', 851, 0.22], ['s_pop', 883, 0.22], ['s_ding', 931, 0.18], ['s_thump', 969, 0.26], ['s_swish1', 985, 0.18], ['s_tap', 1052, 0.3], ['s_swish2', 1076, 0.18], ['s_pop', 1086, 0.24], ['s_swish3', 1135, 0.18], ['s_chime', 1160, 0.22],
