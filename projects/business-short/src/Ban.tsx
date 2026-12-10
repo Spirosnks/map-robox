@@ -2,7 +2,7 @@ import React from 'react';
 import {WORDS} from './words_ban';
 import {Img, staticFile} from 'remotion';
 import {BLUE, Beam, Big, Box, Cap, Cfg, Chat, Corner, EXPO, Emo, GREEN, In, Logo, Mark, RED, Rec, Roblox, Roll, Row, SANS, SKY, Shell, Spot, Stage, Tag, ci, nb, punch, sp} from './Kit';
-import {Billion, Home, Paid, Site} from './Common';
+import {Billion, Home, Landing, Paid, Site} from './Common';
 
 /* « Je vais me faire bannir de Roblox si je vous partage cette méthode » */
 export const BAN_DUR = 1740;
@@ -92,7 +92,7 @@ const panel = (f: number) => {
   if (f < 799) return (
     <>
       <Site f={f} at={600} out={799} />
-      <Home f={f} at={588} out={652} />
+      <Landing f={f} at={588} out={652} />
       <Rec f={f} at={648} out={799} name="00-filtre-30-jours" />
       <Corner f={f} at={665} out={712}><Emo c="📈" size={28} /> TrackBlox</Corner>
       <Corner f={f} at={716} out={760}><Emo c="🗓" size={28} /> filtre : 30 derniers jours</Corner>
@@ -101,7 +101,7 @@ const panel = (f: number) => {
   );
   if (f < 985) return (
     <>
-      <Spot f={f} at={801} out={985} thumb="cap/gm_1.jpg" flash={969} rows={[[851, '🗓', 'Sorti il y a', '25 jours'], [883, '👥', 'Joueurs actifs', '6 000'], [931, '💰', 'Il génère', '9 K / mois']]} />
+      <Spot f={f} at={801} out={985} thumb="cap/gm_hammer.png" name="Hammer Million Nails" flash={969} rows={[[851, '🗓', 'Sorti il y a', '25 jours'], [883, '👥', 'Joueurs actifs', '6 000'], [931, '💰', 'Il génère', '9 K / mois']]} />
       <Corner f={f} at={969} out={985}><Emo c="📸" size={28} /> screen du jeu</Corner>
     </>
   );

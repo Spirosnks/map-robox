@@ -1,7 +1,7 @@
 import React from 'react';
 import {WORDS} from './words_site';
 import {Cfg, Corner, Emo, Mark, Rec, Shell, Spot} from './Kit';
-import {Billion, Home, Paid, Site} from './Common';
+import {Billion, Home, Landing, Paid, Site} from './Common';
 
 /* « Tu savais que sur ce site tu peux voir combien gagne n'importe quel jeu Roblox ? » */
 export const SITE_DUR = 1212;
@@ -17,14 +17,14 @@ const panel = (f: number) => {
   if (f < 279) return (
     <>
       <Site f={f} at={116} out={279} />
-      <Home f={f} at={112} out={144} />
+      <Landing f={f} at={112} out={144} />
       <Rec f={f} at={140} out={279} name="00-filtre-30-jours" from={0.15} />
       <Corner f={f} at={127} out={186}><Emo c="📈" size={28} /> TrackBlox</Corner>
       <Corner f={f} at={191} out={236}><Emo c="🗓" size={28} /> filtre : 30 derniers jours</Corner>
       <Corner f={f} at={240} out={279}><Emo c="🔥" size={28} /> les jeux qui explosent</Corner>
     </>
   );
-  if (f < 436) return <Spot f={f} at={281} out={436} thumb="cap/gm_13.jpg" rows={[[329, '🗓', 'Sorti il y a', '22 jours'], [361, '👥', 'Joueurs actifs', '7 000'], [410, '💰', 'Il génère', '10 K / mois']]} />;
+  if (f < 436) return <Spot f={f} at={281} out={436} thumb="cap/gm_train.png" name="Realistic Train Crashing" rows={[[329, '🗓', 'Sorti il y a', '22 jours'], [361, '👥', 'Joueurs actifs', '7 000'], [410, '💰', 'Il génère', '10 K / mois']]} />;
   if (f < 690) return (
     <>
       <Site f={f} at={510} out={690} />

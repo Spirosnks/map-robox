@@ -234,12 +234,12 @@ export const Chat: React.FC<{f: number; a: number; b: number; shot: string; ask:
 };
 
 /* a spotted game: its thumbnail and the three figures the speaker gives */
-export const Spot: React.FC<{f: number; at: number; out: number; thumb: string; rows: [number, string, string, string][]; flash?: number}> = ({f, at, out, thumb, rows, flash = 99999}) => {
+export const Spot: React.FC<{f: number; at: number; out: number; thumb: string; rows: [number, string, string, string][]; flash?: number; name?: string}> = ({f, at, out, thumb, rows, flash = 99999, name}) => {
   if (f < at || f >= out) return null;
   const fl = ci(f, [flash, flash + 3, flash + 12], [0, 1, 0]);
   return (
     <Stage scale={1.3} top={150}>
-      <In f={f} at={at} out={out}><Cap>Celui-là, par exemple</Cap></In>
+      <In f={f} at={at} out={out} style={{textAlign: 'center'}}><Cap>Celui-là, par exemple</Cap>{name ? <div style={{fontFamily: SANS, color: '#fff', fontSize: 44, fontWeight: 700, letterSpacing: '-0.03em', marginTop: 6, whiteSpace: 'nowrap'}}>{name}</div> : null}</In>
       <In f={f} at={at} out={out} style={{display: 'flex', gap: 20, alignItems: 'stretch'}}>
         <div style={{position: 'relative', width: 270, height: 250, borderRadius: 26, overflow: 'hidden', border: `3px solid ${f >= flash ? BLUE : 'rgba(255,255,255,0.9)'}`, boxShadow: '0 24px 60px -20px #000'}}>
           <Img src={staticFile(thumb)} style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${1.04 + (f - at) * 0.0008})`}} />

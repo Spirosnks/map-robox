@@ -30,5 +30,15 @@ export const Home: React.FC<{f: number; at: number; out: number}> = ({f, at, out
     </Win>
   );
 };
+/* the public landing page of builblox.com, filling the window */
+export const Landing: React.FC<{f: number; at: number; out: number}> = ({f, at, out}) => {
+  if (f < at || f >= out) return null;
+  const s = (WW / 1280) * ci(f, [at, out], [1.0, 1.07]);
+  return (
+    <Win f={f} at={at} out={out}>
+      <Img src={staticFile('cap/lp.jpg')} style={{position: 'absolute', left: (WW - 1280 * s) / 2, top: 0, width: 1280 * s, height: 940 * s}} />
+    </Win>
+  );
+};
 export const Site: React.FC<{f: number; at: number; out: number}> = ({f, at, out}) => (f >= at && f < out ? <Url f={f} at={at} text="builblox.com" type /> : null);
 export {SKY, sp, nb};
