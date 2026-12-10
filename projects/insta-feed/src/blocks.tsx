@@ -329,14 +329,121 @@ const MiniApp: React.FC<{k: number; cols: number; at: number}> = ({k, cols, at})
     </div>
   );
 };
+/* the Builblox app as it is laid out on each screen size: chat on top, prompt box at the bottom, studio and download on the right */
+const UIC = {line: '#E3E7F0', ink: '#0B0D14', mut: '#737A8E', bub: '#EDF0F7'};
+const Seg: React.FC<{k: number; items: string[]; on: number; grow?: boolean}> = ({k, items, on, grow}) => (
+  <div style={{display: 'flex', flex: grow ? 1 : 'none', background: '#EEF0F5', borderRadius: 12 * k, padding: 3 * k}}>
+    {items.map((t, i) => <div key={t} style={{flex: grow ? 1 : 'none', textAlign: 'center', padding: `${6 * k}px ${14 * k}px`, borderRadius: 10 * k, fontSize: 13 * k, fontWeight: 600, color: i === on ? UIC.ink : UIC.mut, background: i === on ? '#fff' : 'transparent', boxShadow: i === on ? '0 1px 4px rgba(10,20,60,.14)' : 'none'}}>{t}</div>)}
+  </div>
+);
+const Round: React.FC<{k: number; children?: React.ReactNode; bg?: string; d?: number}> = ({k, children, bg = '#fff', d = 32}) => <div style={{width: d * k, height: d * k, borderRadius: d * k, background: bg, border: bg === '#fff' ? `${1.2 * k}px solid ${UIC.line}` : 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none'}}>{children}</div>;
+const ChatCol: React.FC<{k: number; at: number; preview?: boolean}> = ({k, at, preview}) => {
+  const f = useCurrentFrame(); const a = prog(f, at + 4, 14), b = prog(f, at + 22, 16), c = prog(f, at + 34, 18);
+  return (
+    <div style={{flex: 1, display: 'flex', flexDirection: 'column', padding: `${12 * k}px ${14 * k}px ${12 * k}px`, minHeight: 0}}>
+      <div style={{alignSelf: 'flex-end', maxWidth: '88%', background: UIC.bub, borderRadius: 16 * k, padding: `${10 * k}px ${13 * k}px`, fontSize: 13.5 * k, lineHeight: 1.4, color: UIC.ink, opacity: a, transform: `translateY(${(1 - a) * 14}px)`}}>Make me a Christmas snowmobile game: I'm Santa and every gift I grab trails behind me.</div>
+      <div style={{display: 'flex', alignItems: 'center', gap: 8 * k, marginTop: 14 * k, opacity: b}}><Img src={staticFile('logo-black.png')} style={{height: 15 * k}} /><span style={{fontSize: 11.5 * k, fontWeight: 600, color: '#12A150'}}>✓ Done</span></div>
+      <div style={{fontSize: 13.5 * k, lineHeight: 1.42, color: UIC.ink, marginTop: 6 * k, opacity: b}}>Your game “Santa's Snowmobile” is ready: rivals, a timer, a boost and a jump. Have fun!</div>
+      {preview ? <div style={{marginTop: 10 * k, borderRadius: 14 * k, overflow: 'hidden', position: 'relative', opacity: c, transform: `translateY(${(1 - c) * 16}px)`, flex: '0 1 auto', minHeight: 0}}><Img src={staticFile('img/game_moto.jpg')} style={{width: '100%', height: '100%', objectFit: 'cover', display: 'block'}} /></div> : null}
+      <div style={{flex: 1}} />
+      <div style={{border: `${1.4 * k}px solid #C6D2FA`, borderRadius: 18 * k, padding: `${11 * k}px ${12 * k}px ${9 * k}px`, background: '#fff', boxShadow: '0 8px 24px rgba(58,99,255,.14)', marginTop: 10 * k}}>
+        <div style={{fontSize: 13 * k, color: UIC.mut}}>Ask for a change, an addition, a new level…</div>
+        <div style={{display: 'flex', alignItems: 'center', gap: 8 * k, marginTop: 12 * k}}>
+          <div style={{border: `${1.2 * k}px solid ${UIC.line}`, borderRadius: 999, padding: `${4 * k}px ${11 * k}px`, fontSize: 12 * k, fontWeight: 600, color: UIC.ink}}>Build ⌄</div><div style={{flex: 1}} />
+          <Round k={k} d={28}><div style={{width: 6 * k, height: 11 * k, borderRadius: 3 * k, background: UIC.ink}} /></Round>
+          <div style={{width: 30 * k, height: 30 * k, borderRadius: 10 * k, background: BLUE, display: 'flex', alignItems: 'center', justifyContent: 'center'}}><Icon name="arrow" size={17 * k} stroke={2.4} /></div>
+        </div>
+      </div>
+    </div>
+  );
+};
+const Side: React.FC<{k: number; w: number}> = ({k, w}) => (
+  <div style={{width: w * k, flex: 'none', borderRight: `${1.2 * k}px solid ${UIC.line}`, background: '#FAFBFE', padding: `${14 * k}px ${12 * k}px`, display: 'flex', flexDirection: 'column', boxSizing: 'border-box'}}>
+    <Img src={staticFile('logo-black.png')} style={{height: 17 * k, alignSelf: 'flex-start', marginBottom: 16 * k}} />
+    {['Create a game', 'TrackBlox', 'Thumbnails', '3D models', 'Game ideas', 'Analysis'].map((t, i) => <div key={t} style={{display: 'flex', alignItems: 'center', gap: 8 * k, padding: `${7 * k}px ${8 * k}px`, borderRadius: 9 * k, fontSize: 12.5 * k, fontWeight: i ? 500 : 700, color: i ? UIC.mut : UIC.ink, background: i ? 'transparent' : '#EEF1FB'}}><div style={{width: 11 * k, height: 11 * k, borderRadius: 3.5 * k, border: `${1.6 * k}px solid ${i ? '#A9B0C2' : BLUE}`}} />{t}</div>)}
+    <div style={{flex: 1}} />
+    <div style={{display: 'flex', alignItems: 'center', gap: 8 * k}}><div style={{width: 24 * k, height: 24 * k, borderRadius: 12 * k, background: BLUE}} /><div style={{fontSize: 11.5 * k, fontWeight: 600, color: UIC.ink}}>You<div style={{fontWeight: 400, color: UIC.mut, fontSize: 10 * k}}>Pro plan</div></div></div>
+  </div>
+);
+const Back: React.FC<{k: number}> = ({k}) => <div style={{transform: 'rotate(-90deg)', flex: 'none'}}><Icon name="arrow" size={17 * k} stroke={2} color={UIC.ink} /></div>;
+const AppUI: React.FC<{kind: 'phone' | 'tablet' | 'laptop'; k: number; at: number}> = ({kind, k, at}) => {
+  const f = useCurrentFrame(); const grid = {backgroundImage: 'linear-gradient(#F1F3F8 1px, transparent 1px), linear-gradient(90deg, #F1F3F8 1px, transparent 1px)', backgroundSize: `${22 * k}px ${22 * k}px`};
+  const bar = {display: 'flex', alignItems: 'center', gap: 10 * k, padding: `${9 * k}px ${12 * k}px`, borderBottom: `${1.2 * k}px solid ${UIC.line}`, background: '#fff'} as React.CSSProperties;
+  const hist = <div style={{border: `${1.2 * k}px solid ${UIC.line}`, borderRadius: 999, padding: `${6 * k}px ${12 * k}px`, fontSize: 12 * k, fontWeight: 600, color: UIC.ink, background: '#fff'}}>History</div>;
+  const root = {width: '100%', height: '100%', background: '#fff', fontFamily: FONT, display: 'flex', overflow: 'hidden', letterSpacing: '-0.01em'} as React.CSSProperties;
+  if (kind === 'phone') return (
+    <div style={{...root, flexDirection: 'column'}}>
+      <div style={bar}><Back k={k} /><Seg k={k} items={['Chat', 'Studio']} on={0} grow /><Round k={k}><div style={{width: 12 * k, height: 12 * k, borderRadius: 6 * k, border: `${1.6 * k}px solid ${UIC.ink}`}} /></Round></div>
+      <div style={{flex: 1, display: 'flex', minHeight: 0, ...grid}}><ChatCol k={k} at={at} preview /></div>
+      <div style={{display: 'flex', justifyContent: 'space-around', padding: `${8 * k}px 0 ${12 * k}px`, borderTop: `${1.2 * k}px solid ${UIC.line}`, background: '#fff'}}>{['Create', 'TrackBlox', 'Thumbnails', 'Ideas', 'Menu'].map((t, i) => <div key={t} style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 * k, fontSize: 9.5 * k, fontWeight: i ? 500 : 700, color: i ? UIC.mut : BLUE}}><div style={{width: 15 * k, height: 15 * k, borderRadius: 5 * k, border: `${1.7 * k}px solid ${i ? '#A9B0C2' : BLUE}`}} />{t}</div>)}</div>
+    </div>
+  );
+  if (kind === 'tablet') return (
+    <div style={root}><Side k={k} w={168} />
+      <div style={{flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0}}>
+        <div style={bar}><Back k={k} /><Seg k={k} items={['Chat', 'Studio']} on={0} grow />{hist}</div>
+        <div style={{flex: 1, display: 'flex', minHeight: 0, ...grid}}><ChatCol k={k} at={at} preview /></div>
+      </div>
+    </div>
+  );
+  const g = prog(f, at + 34, 20);
+  return (
+    <div style={root}><Side k={k} w={132} />
+      <div style={{width: 262 * k, flex: 'none', display: 'flex', flexDirection: 'column', borderRight: `${1.2 * k}px solid ${UIC.line}`}}>
+        <div style={bar}><Back k={k} /><span style={{fontSize: 12.5 * k, fontWeight: 600, color: UIC.ink}}>Home</span></div>
+        <div style={{flex: 1, display: 'flex', minHeight: 0, ...grid}}><ChatCol k={k} at={at} /></div>
+      </div>
+      <div style={{flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0}}>
+        <div style={{...bar, padding: `${7 * k}px ${10 * k}px`}}><Seg k={k} items={['Scene', 'Code']} on={0} /><div style={{flex: 1}} /><div style={{display: 'flex', alignItems: 'center', gap: 6 * k, background: BLUE, color: '#fff', borderRadius: 10 * k, padding: `${7 * k}px ${12 * k}px`, fontSize: 12 * k, fontWeight: 600, boxShadow: '0 6px 16px rgba(58,99,255,.4)'}}><Icon name="down" size={14 * k} stroke={2.4} />Download for Roblox Studio</div></div>
+        <div style={{flex: 1, position: 'relative', background: '#C9D6EE', minHeight: 0}}><Img src={staticFile('img/game_moto.jpg')} style={{position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: g}} /></div>
+      </div>
+    </div>
+  );
+};
+
+/* TrackBlox's date filter, opened, with "Last 30 days" picked */
+export const DateFilter: React.FC<{at: number; w?: number}> = ({at, w = 936}) => {
+  const f = useCurrentFrame(); const open = prog(f, at + 6, 16), pick = prog(f, at + 30, 12);
+  const rows = ['All time', 'Last 7 days', 'Last 30 days', 'Last 90 days'];
+  return (
+    <div style={{width: w, fontFamily: FONT}}>
+      <div style={{display: 'flex', gap: 16}}>
+        <div style={{display: 'flex', alignItems: 'center', gap: 14, height: 84, padding: '0 30px', borderRadius: 26, background: '#fff', color: '#0B0D14', fontSize: 34, fontWeight: 600, boxShadow: '0 20px 50px rgba(0,10,70,.45)'}}><div style={{width: 26, height: 26, borderRadius: 8, border: `3.5px solid ${BLUE}`}} />Date: <span style={{color: BLUE}}>{pick > 0.5 ? 'Last 30 days' : 'All time'}</span></div>
+        {['Players', 'Revenue'].map((t) => <div key={t} style={{display: 'flex', alignItems: 'center', height: 84, padding: '0 30px', borderRadius: 26, background: 'rgba(255,255,255,.1)', border: '1.5px solid rgba(255,255,255,.2)', color: 'rgba(255,255,255,.75)', fontSize: 34, fontWeight: 500}}>{t}</div>)}
+      </div>
+      <div style={{marginTop: 18, width: 560, borderRadius: 34, background: '#fff', padding: 14, boxShadow: '0 40px 90px rgba(0,10,70,.55)', opacity: open, transform: `translateY(${(1 - open) * -20}px) scale(${0.96 + open * 0.04})`, transformOrigin: 'top left'}}>
+        {rows.map((t, i) => { const on = i === 2 && pick > 0; return <div key={t} style={{display: 'flex', alignItems: 'center', height: 88, padding: '0 26px', borderRadius: 22, fontSize: 36, fontWeight: on ? 600 : 500, color: on ? '#fff' : '#0B0D14', background: on ? `rgba(58,99,255,${pick})` : 'transparent'}}><span style={{flex: 1}}>{t}</span>{on ? <Icon name="check" size={38} stroke={2.6} /> : null}</div>; })}
+      </div>
+    </div>
+  );
+};
+
+/* five stars and a review card, with the words customers left on builblox.com */
+export const Stars: React.FC<{n: number; size?: number; at?: number}> = ({n, size = 34, at = 0}) => {
+  const f = useCurrentFrame();
+  return <div style={{display: 'flex', gap: size * 0.12}}>{[0, 1, 2, 3, 4].map((i) => { const p = prog(f, at + i * 3, 10); return <svg key={i} width={size} height={size} viewBox="0 0 24 24" style={{transform: `scale(${0.4 + p * 0.6})`, opacity: p}}><path fill={i < n ? '#FFC531' : '#D9DDE8'} d="M12 2.2l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.1l-5.9 3.1 1.2-6.5L2.5 9.1l6.6-.9z" /></svg>; })}</div>;
+};
+export type Review = {name: string; since: string; n: number; img: string; text: string};
+export const ReviewCard: React.FC<{r: Review; at: number; w?: number; tilt?: number}> = ({r, at, w = 936, tilt = 0}) => (
+  <div style={{width: w, boxSizing: 'border-box', borderRadius: 40, background: '#fff', padding: '30px 34px 32px', boxShadow: '0 40px 90px rgba(0,8,60,.5), inset 0 0 0 1.5px rgba(255,255,255,.9)', fontFamily: FONT, transform: `rotate(${tilt}deg)`}}>
+    <div style={{display: 'flex', alignItems: 'center', gap: 20}}>
+      <Img src={staticFile(r.img)} style={{width: 78, height: 78, borderRadius: 39, objectFit: 'cover'}} />
+      <div style={{flex: 1}}><div style={{fontSize: 34, fontWeight: 600, color: '#0B0D14', letterSpacing: '-0.03em'}}>{r.name}</div><div style={{fontSize: 24, color: '#737A8E'}}>{r.since}</div></div>
+      <div style={{display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 8}}><Stars n={r.n} at={at + 8} /><div style={{fontSize: 22, fontWeight: 600, color: '#12A150'}}>✓ Verified review</div></div>
+    </div>
+    <div style={{fontSize: 33, lineHeight: 1.32, color: '#15161D', letterSpacing: '-0.02em', marginTop: 20, fontWeight: 500}}>{r.text}</div>
+  </div>
+);
+
 export const Device: React.FC<{kind: 'phone' | 'tablet' | 'laptop'; s?: number; at?: number}> = ({kind, s = 1, at = 0}) => {
   const bez = 'linear-gradient(160deg, #3A3F52, #12141C)'; const sh = '0 50px 120px rgba(0,6,50,.6), inset 0 0 0 2px rgba(255,255,255,.22)';
-  if (kind === 'phone') return (<div style={{width: 400 * s, height: 800 * s, borderRadius: 64 * s, padding: 14 * s, boxSizing: 'border-box', background: bez, boxShadow: sh, position: 'relative'}}><div style={{width: '100%', height: '100%', borderRadius: 52 * s, overflow: 'hidden'}}><div style={{height: 30 * s, background: '#F6F8FF'}} /><div style={{height: `calc(100% - ${30 * s}px)`}}><MiniApp k={s * 1.02} cols={2} at={at} /></div></div><div style={{position: 'absolute', left: '50%', top: 24 * s, width: 110 * s, height: 28 * s, marginLeft: -55 * s, borderRadius: 14 * s, background: '#0B0D14'}} /></div>);
-  if (kind === 'tablet') return (<div style={{width: 900 * s, height: 640 * s, borderRadius: 48 * s, padding: 20 * s, boxSizing: 'border-box', background: bez, boxShadow: sh}}><div style={{width: '100%', height: '100%', borderRadius: 30 * s, overflow: 'hidden'}}><MiniApp k={s * 1.25} cols={3} at={at} /></div></div>);
+  if (kind === 'phone') return (<div style={{width: 400 * s, height: 800 * s, borderRadius: 64 * s, padding: 14 * s, boxSizing: 'border-box', background: bez, boxShadow: sh, position: 'relative'}}><div style={{width: '100%', height: '100%', borderRadius: 52 * s, overflow: 'hidden'}}><div style={{height: 30 * s, background: '#fff'}} /><div style={{height: `calc(100% - ${30 * s}px)`}}><AppUI kind="phone" k={s * 1.02} at={at} /></div></div><div style={{position: 'absolute', left: '50%', top: 24 * s, width: 110 * s, height: 28 * s, marginLeft: -55 * s, borderRadius: 14 * s, background: '#0B0D14'}} /></div>);
+  if (kind === 'tablet') return (<div style={{width: 900 * s, height: 640 * s, borderRadius: 48 * s, padding: 20 * s, boxSizing: 'border-box', background: bez, boxShadow: sh}}><div style={{width: '100%', height: '100%', borderRadius: 30 * s, overflow: 'hidden'}}><AppUI kind="tablet" k={s * 1.12} at={at} /></div></div>);
   return (
     <div style={{width: 920 * s}}>
-      <div style={{margin: '0 auto', width: 800 * s, height: 520 * s, borderRadius: `${30 * s}px ${30 * s}px 0 0`, padding: `${16 * s}px ${16 * s}px ${10 * s}px`, boxSizing: 'border-box', background: bez, boxShadow: sh}}><div style={{width: '100%', height: '100%', borderRadius: 16 * s, overflow: 'hidden'}}><MiniApp k={s * 1.1} cols={3} at={at} /></div></div>
+      <div style={{margin: '0 auto', width: 800 * s, height: 520 * s, borderRadius: `${30 * s}px ${30 * s}px 0 0`, padding: `${16 * s}px ${16 * s}px ${10 * s}px`, boxSizing: 'border-box', background: bez, boxShadow: sh}}><div style={{width: '100%', height: '100%', borderRadius: 16 * s, overflow: 'hidden'}}><AppUI kind="laptop" k={s * 0.95} at={at} /></div></div>
       <div style={{height: 30 * s, borderRadius: `${6 * s}px ${6 * s}px ${30 * s}px ${30 * s}px`, background: 'linear-gradient(180deg, #C9CEDD, #7C8296)', position: 'relative', boxShadow: '0 40px 80px rgba(0,6,50,.5)'}}><div style={{position: 'absolute', left: '50%', top: 0, width: 150 * s, height: 10 * s, marginLeft: -75 * s, borderRadius: `0 0 ${10 * s}px ${10 * s}px`, background: '#5E6477'}} /></div>
     </div>
   );
 };
+

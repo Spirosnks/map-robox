@@ -1,7 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Audio, Img, Loop, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {Aurora, BLUE, CREAM, FONT, Fonts, Foot, Frame, Glass, H, Icon, INK, Logo, Mark, P, Pill, Prompt, Rise, SERIF, SKY, Sfx, Tag, Typing, Bed, VFrame, clamp, ease, pop} from './kit';
-import {Bento, Device, PublishFlow, BuildCard, Chips, ExportCard, GAMES, GameCard, TenSeconds, ThumbTest, TrendCard, Updates, prog} from './blocks';
+import {Bento, Device, DateFilter, ReviewCard, Stars, PublishFlow, BuildCard, Chips, ExportCard, GAMES, GameCard, TenSeconds, ThumbTest, TrendCard, Updates, prog} from './blocks';
 
 const Pad: React.FC<{children: React.ReactNode; style?: React.CSSProperties}> = ({children, style}) => <AbsoluteFill style={{padding: '150px 72px 150px', ...style}}>{children}</AbsoluteFill>;
 const float = (f: number, a = 10, s = 40, o = 0) => Math.sin(f / s + o) * a;
@@ -235,6 +235,13 @@ const DECKS: Record<string, {tag: string; cover: string; coverSub: string; end: 
     {title: 'On your computer.', sub: 'Then open the game in Roblox Studio and publish it.', block: () => <div style={{marginLeft: 8, marginTop: -70}}><Device kind="laptop" at={16} /></div>},
     {title: 'With zero coding\nexperience.', sub: 'If you can describe a game, you can make one.', block: () => <div style={{marginTop: 10}}><Chips items={['No code', 'Any age', 'Any idea']} on={0} at={18} /><div style={{marginTop: 40, marginLeft: 131, transform: 'scale(.72)', transformOrigin: 'top left', width: 936}}><Bento at={22} /></div></div>},
   ]},
+  find: {tag: 'Step by step', cover: 'How to find\na viral\nRoblox game.', coverSub: '5 steps. About 5 minutes.', end: 'Your turn.', coverArt: () => <div style={{position: 'absolute', left: 72, bottom: 170, display: 'flex', gap: 16}}>{[1, 2, 3, 4, 5].map((n) => <Rise key={n} at={18 + n * 4}><Glass w={116} r={36} tint={0.16}><div style={{fontFamily: FONT, fontSize: 62, fontWeight: 600, color: '#fff', letterSpacing: '-0.04em'}}>{n}</div></Glass></Rise>)}</div>, steps: [
+    {title: 'Open TrackBlox.', sub: 'It tracks 400,000+ Roblox games: players, revenue and growth.', block: () => <Rise at={18}><Prompt w={860} text="Search 400,000+ Roblox games" typed={99} lines={1} /></Rise>},
+    {title: 'Set Date to\nLast 30 days.', sub: 'The old giants disappear. Only new games stay.', block: () => <DateFilter at={18} />},
+    {title: 'Scroll what\nloaded.', sub: 'Every game here is new and already pulling players.', block: () => <div style={{transform: 'scale(.9)', transformOrigin: 'top left'}}>{GAMES.map((g, i) => <Rise key={g.name} at={20 + i * 8} style={{marginBottom: 18}}><GameCard g={g} at={20 + i * 8} i={i} /></Rise>)}</div>},
+    {title: 'Open the one\nthat climbs.', sub: 'Check its live players, monthly revenue and game passes.', block: () => <div style={{transform: 'scale(.88)', transformOrigin: 'top left'}}><TrendCard at={18} /></div>},
+    {title: 'Build your\nown version.', sub: 'Describe your twist. Builblox builds the game.', block: () => <div style={{marginLeft: 100, transform: 'scale(.78)', transformOrigin: 'top left', width: 936}}><Bento at={18} /></div>},
+  ]},
 };
 const Slide: React.FC<{deck: string; i: number}> = ({deck, i}) => {
   const f = useCurrentFrame(); const D = DECKS[deck]; const L = !!D.light, last = D.steps.length + 1;
@@ -277,8 +284,42 @@ const Slide: React.FC<{deck: string; i: number}> = ({deck, i}) => {
 
 export const POSTS: Record<string, React.FC> = {
   'post-1-brand': Brand, 'post-2-prompt': Ask, 'post-3-your-game': Idea, 'post-4-trackblox': Zoom, 'post-5-no-code': Serif,
-  'post-6-game': Game, 'post-7-thumbnails': Thumbs, 'post-9-words': Words, 'post-10-publish': Publish, 'post-11-build': Build,
+  'post-6-game': Game, 'post-7-thumbnails': Thumbs, 'post-9-words': Words, 'post-10-publish': Publish, 'post-11-build': Build, 'post-12-reviews': () => <Reviews />, 'post-13-creators': () => <Creators />,
   ...Object.fromEntries(['carousel', 'viral', 'what', 'who'].flatMap((d) => [0, 1, 2, 3, 4, 5].map((i) => [`${d}-${i + 1}`, () => <Slide deck={d} i={i} />]))),
+  ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map((i) => [`find-${i + 1}`, () => <Slide deck="find" i={i} />])),
+};
+const REVIEWS = [
+  {name: 'ZeqhixDev', since: 'Customer for 1 week', n: 5, img: 'img/rev/r1.jpg', text: "I just wanted to make a game for my friends. It's at 58,000 visits and earned its first Robux last Tuesday. I still can't believe it."},
+  {name: 'kaelthebuilder', since: 'Customer for 1 month', n: 4, img: 'img/rev/r4.jpg', text: 'Not perfect on the first try, but I ask it to change one thing and it changes exactly that thing.'},
+  {name: 'Skyzo', since: 'Customer for 2 months', n: 5, img: 'img/rev/r15.jpg', text: "Four games published, two really took off. One is at 74,000 visits and pays for itself. I hadn't shipped anything in three years."},
+];
+const Reviews: React.FC = () => (
+  <AbsoluteFill><Aurora shape="rise" lift={10} />
+    <AbsoluteFill style={{padding: '84px 72px 0'}}>
+      <Rise at={0}><Tag><Mark h={24} />Reviews</Tag></Rise>
+      <Rise at={6}><H size={100} style={{marginTop: 30}}>{'They say it better\nthan we do.'}</H></Rise>
+      <Rise at={14}><div style={{display: 'flex', alignItems: 'center', gap: 18, marginTop: 26, fontFamily: FONT, fontSize: 30, color: 'rgba(255,255,255,.8)'}}><Stars n={5} size={38} at={16} />Verified reviews from builblox.com</div></Rise>
+    </AbsoluteFill>
+    {REVIEWS.map((r, i) => <Rise key={r.name} at={24 + i * 12} y={90} style={{position: 'absolute', left: 72 + [0, 26, 0][i], top: 470 + [0, 284, 524][i]}}><ReviewCard r={r} at={24 + i * 12} w={910} tilt={[-1.2, 1, -0.8][i]} /></Rise>)}
+  </AbsoluteFill>
+);
+const Creators: React.FC = () => {
+  const f = useCurrentFrame(); const n = Math.round(interpolate(f, [8, 80], [61000, 89203], {...clamp, easing: ease}));
+  return (
+    <AbsoluteFill><Aurora shape="lrise" base="#F6F8FF" lift={10} />
+      <AbsoluteFill style={{padding: '150px 72px 0'}}>
+        <Rise at={0}><Tag dark><Mark h={24} dark />Community</Tag></Rise>
+        <Rise at={6}><div style={{fontFamily: FONT, fontSize: 236, fontWeight: 600, letterSpacing: '-0.06em', lineHeight: 1, color: '#0B0D14', marginTop: 50, fontVariantNumeric: 'tabular-nums'}}>{n.toLocaleString('en-US')}<span style={{color: BLUE}}>+</span></div></Rise>
+        <Rise at={14}><H size={80} color="#0B0D14" style={{marginTop: 26}}>{'creators already build\ntheir Roblox games here.'}</H></Rise>
+        <Rise at={24}><div style={{display: 'flex', alignItems: 'center', marginTop: 56}}>
+          {['r1', 'r4', 'r6', 'r15'].map((r, i) => <Img key={r} src={staticFile(`img/rev/${r}.jpg`)} style={{width: 108, height: 108, borderRadius: 54, border: '6px solid #fff', marginLeft: i ? -30 : 0, objectFit: 'cover', boxShadow: '0 10px 30px rgba(0,10,70,.25)'}} />)}
+          <div style={{marginLeft: 26}}><Stars n={5} size={40} at={30} /><div style={{fontFamily: FONT, fontSize: 28, color: 'rgba(11,13,20,.66)', marginTop: 8}}>Verified reviews on builblox.com</div></div>
+        </div></Rise>
+      </AbsoluteFill>
+      <Rise at={34} y={60} style={{position: 'absolute', left: 72, bottom: 150}}><Pill size={40} glow>Join them · builblox.com</Pill></Rise>
+      <Foot right="builblox.com" />
+    </AbsoluteFill>
+  );
 };
 const TYPED: Record<string, [number, number][]> = {'post-1-brand': [[34, 70]], 'post-2-prompt': [[4, 40], [74, 110], [144, 180]], 'carousel-3': [[24, 90]], 'post-9-words': [[52, 84]], 'post-11-build': [[16, 46]], 'carousel-6': [[16, 50]], 'viral-6': [[16, 50]], 'what-6': [[16, 50]], 'who-6': [[16, 50]], 'what-1': [[24, 60]]};
 const HITS: Record<string, [number, string, number][]> = {
@@ -291,7 +332,7 @@ const HITS: Record<string, [number, string, number][]> = {
   'post-10-publish': [[2, 's_swish1', 0.3], [10, 's_thump', 0.35], [76, 's_chime', 0.4], [80, 's_ding', 0.3], [94, 's_ding', 0.3], [108, 's_ding', 0.3], [124, 's_pop', 0.45]],
   'post-11-build': [[2, 's_swish1', 0.3], [48, 'enter', 0.6], [52, 's_swish2', 0.35], [98, 's_ding', 0.3], [114, 's_ding', 0.3], [130, 's_ding', 0.3], [146, 's_chime', 0.42]],
 };
-const OWN_BED: Record<string, string> = {'post-1-brand': 'bed_1', 'post-2-prompt': 'bed_2', 'post-3-your-game': 'bed_3', 'post-4-trackblox': 'bed_4', 'post-6-game': 'bed_5', 'post-7-thumbnails': 'bed_6', 'post-9-words': 'bed_7', 'post-10-publish': 'bed_8', 'post-11-build': 'bed_9'};
+const OWN_BED: Record<string, string> = {'post-13-creators': 'bed_6', 'post-12-reviews': 'bed_3', 'post-1-brand': 'bed_1', 'post-2-prompt': 'bed_2', 'post-3-your-game': 'bed_3', 'post-4-trackblox': 'bed_4', 'post-6-game': 'bed_5', 'post-7-thumbnails': 'bed_6', 'post-9-words': 'bed_7', 'post-10-publish': 'bed_8', 'post-11-build': 'bed_9'};
 export const Post: React.FC<{id: string}> = ({id}) => {
   const C = POSTS[id]; const {durationInFrames} = useVideoConfig();
   return (
@@ -480,10 +521,10 @@ const TopSlide: React.FC<{i: number}> = ({i}) => {
 [0, 1, 2, 3, 4, 5, 6].forEach((i) => { POSTS[`top5-${i + 1}`] = () => <TopSlide i={i} />; });
 
 /* the profile as it would look: stills stay still, motion posts and reels play in the grid, then the page scrolls */
-const GRID: [string, 'v' | 'i', string][] = [['reel-1', 'v', 'reel'], ['post-2', 'v', 'reel'], ['reel-2', 'v', 'reel'], ['post-4', 'v', 'reel'], ['top5', 'i', 'car'], ['post-9', 'v', 'reel'], ['post-3', 'v', 'reel'], ['post-5', 'i', ''], ['post-10', 'v', 'reel'], ['post-7', 'v', 'reel'], ['reel-3', 'v', 'reel'], ['ways', 'i', 'car'], ['post-11', 'v', 'reel'], ['post-1', 'v', 'reel'], ['steps', 'i', 'car']];
+const GRID: [string, 'v' | 'i', string][] = [['what', 'i', 'car'], ['reel-1', 'v', 'reel'], ['post-13', 'v', 'reel'], ['who', 'i', 'car'], ['post-2', 'v', 'reel'], ['post-12', 'v', 'reel'], ['post-9', 'v', 'reel'], ['steps', 'i', 'car'], ['post-4', 'v', 'reel'], ['find', 'i', 'car'], ['post-10', 'v', 'reel'], ['reel-3', 'v', 'reel'], ['post-7', 'v', 'reel'], ['top5', 'i', 'car'], ['post-5', 'i', ''], ['reel-2', 'v', 'reel'], ['post-1', 'v', 'reel'], ['ways', 'i', 'car'], ['post-11', 'v', 'reel'], ['post-3', 'v', 'reel'], ['post-6', 'v', 'reel']];
 export const Profile: React.FC = () => {
   const f = useCurrentFrame(); const TW = 356, TH = 445, G = 6;
-  const y = interpolate(f, [110, 250], [0, -1010], {...clamp, easing: ease});
+  const y = interpolate(f, [100, 330], [0, -1912], {...clamp, easing: ease});
   const ink = '#0c0d10';
   return (
     <AbsoluteFill style={{background: '#fff', fontFamily: 'system-ui, -apple-system, Helvetica, Arial, sans-serif', color: ink}}><Fonts />
@@ -491,7 +532,7 @@ export const Profile: React.FC = () => {
         <div style={{height: 150, padding: '70px 44px 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 58, fontWeight: 700, letterSpacing: '-0.02em'}}>builblox<svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke={ink} strokeWidth="2" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg></div>
         <div style={{display: 'flex', alignItems: 'center', padding: '30px 44px 0', gap: 60}}>
           <div style={{width: 230, height: 230, borderRadius: '50%', padding: 8, boxSizing: 'border-box', background: `linear-gradient(140deg, ${SKY}, ${BLUE}, #7B5CFF)`}}><div style={{width: '100%', height: '100%', borderRadius: '50%', border: '7px solid #fff', boxSizing: 'border-box', background: INK, display: 'flex', alignItems: 'center', justifyContent: 'center'}}><Mark h={96} /></div></div>
-          <div style={{flex: 1, display: 'flex', justifyContent: 'space-around', textAlign: 'center', fontSize: 38}}>{[['15', 'posts'], ['—', 'followers'], ['—', 'following']].map(([a, b]) => <div key={b}><div style={{fontSize: 50, fontWeight: 700}}>{a}</div>{b}</div>)}</div>
+          <div style={{flex: 1, display: 'flex', justifyContent: 'space-around', textAlign: 'center', fontSize: 38}}>{[['21', 'posts'], ['—', 'followers'], ['—', 'following']].map(([a, b]) => <div key={b}><div style={{fontSize: 50, fontWeight: 700}}>{a}</div>{b}</div>)}</div>
         </div>
         <div style={{padding: '30px 44px 0', fontSize: 40, lineHeight: 1.35}}><b>Builblox</b><br />Describe a game. We build the rest.<br />Build Roblox games by chatting with AI. No code.<br /><span style={{color: BLUE, fontWeight: 600}}>builblox.com</span></div>
         <div style={{display: 'flex', gap: 16, padding: '36px 44px 40px'}}><div style={{flex: 1, height: 92, borderRadius: 22, background: BLUE, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 38, fontWeight: 600}}>Follow</div><div style={{flex: 1, height: 92, borderRadius: 22, background: '#EFEFF2', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 38, fontWeight: 600}}>Message</div></div>
