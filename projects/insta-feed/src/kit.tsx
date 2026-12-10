@@ -35,6 +35,9 @@ const SHAPES: Record<string, Blob[]> = {
   dome: [[50, 96, 170, 96, '#1230E8', 1, 120], [50, 104, 150, 84, BLUE, 1, 110], [50, 112, 132, 74, SKY, 1, 90], [50, 121, 124, 70, ICE, 0.95, 70], [50, 140, 150, 80, INK, 1, 60], [18, 92, 60, 40, VIOLET, 0.7, 110], [84, 94, 56, 36, CYAN, 0.6, 110]],
   /* light falling from the top right corner */
   corner: [[96, -6, 130, 80, '#1230E8', 1, 140], [100, -10, 100, 60, BLUE, 1, 120], [104, -14, 84, 44, SKY, 1, 100], [108, -16, 70, 30, ICE, 0.9, 80], [70, -12, 60, 34, VIOLET, 0.7, 110]],
+  /* light pages: white paper, the blue glow climbing from the bottom or falling from a corner */
+  lrise: [[50, 108, 160, 70, SKY, 0.95, 130], [28, 114, 100, 54, BLUE, 0.8, 130], [74, 116, 100, 50, VIOLET, 0.5, 130], [50, 122, 130, 38, BLUE, 0.85, 110], [16, 120, 60, 34, CYAN, 0.6, 100], [50, 132, 140, 30, '#1230E8', 0.9, 90]],
+  lcorner: [[98, -4, 120, 70, SKY, 0.95, 140], [104, -10, 90, 54, BLUE, 0.8, 120], [72, -12, 60, 34, VIOLET, 0.45, 120], [110, -14, 70, 34, '#1230E8', 0.8, 100], [50, 128, 150, 36, SKY, 0.8, 120], [50, 134, 120, 26, BLUE, 0.8, 100]],
   /* the whole frame bathed in blue */
   flood: [[50, 50, 220, 160, '#1230E8', 1, 60], [30, 78, 130, 90, BLUE, 1, 130], [78, 24, 110, 80, VIOLET, 0.8, 130], [60, 104, 120, 60, SKY, 1, 110], [50, 118, 120, 40, ICE, 1, 80], [8, 10, 70, 50, '#0A1470', 0.9, 120]],
 };
@@ -48,7 +51,7 @@ export const Aurora: React.FC<{shape?: keyof typeof SHAPES | string; power?: num
         const W = (w / 100) * width, H = (h / 100) * height * (shape === 'flood' ? 1 : 0.9);
         return <div key={i} style={{position: 'absolute', left: ((x + dx) / 100) * width - W / 2, top: ((y + dy - lift) / 100) * height - H / 2, width: W, height: H, borderRadius: '50%', background: c, opacity: Math.min(1, a * power), filter: `blur(${blur * k}px)`, transform: `scale(${s})`}} />;
       })}
-      <svg width="100%" height="100%" style={{position: 'absolute', inset: 0, mixBlendMode: 'overlay', opacity: 0.22}}>
+      <svg width="100%" height="100%" style={{position: 'absolute', inset: 0, mixBlendMode: 'overlay', opacity: String(shape).startsWith('l') ? 0.12 : 0.22}}>
         <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed={7} /><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0" /></filter>
         <rect width="100%" height="100%" filter="url(#grain)" />
       </svg>

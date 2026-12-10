@@ -21,10 +21,10 @@ const Brand: React.FC = () => {
   const f = useCurrentFrame();
   return (
     <AbsoluteFill>
-      <Aurora shape="rise" />
+      <Aurora shape="lrise" base="#F6F8FF" lift={6} />
       <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', paddingBottom: 330}}>
-        <Rise at={4}><Logo h={132} /></Rise>
-        <Rise at={12}><P size={40} color="rgba(255,255,255,.86)" align="center" style={{marginTop: 34}}>Build Roblox games by chatting with AI</P></Rise>
+        <Rise at={4}><Logo h={132} dark /></Rise>
+        <Rise at={12}><P size={40} color="rgba(11,13,20,.7)" align="center" style={{marginTop: 34}}>Build Roblox games by chatting with AI</P></Rise>
       </AbsoluteFill>
       <Rise at={20} y={80} style={{position: 'absolute', left: 110, right: 110, bottom: -24}}>
         <Prompt dark w={860} text="Describe your game…" typed={interpolate(f, [34, 70], [0, 19], clamp)} lines={2} />
@@ -42,11 +42,11 @@ const Ask: React.FC = () => {
   const typed = k === 2 ? interpolate(t, [4, 40], [0, text.length], clamp) : interpolate(t, [4, 40, 58, 68], [0, text.length, text.length, 0], clamp);
   return (
     <AbsoluteFill>
-      <Aurora shape="dome" lift={-4} />
+      <Aurora shape="lrise" base="#F6F8FF" lift={34} />
       <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center'}}>
-        <Rise at={2}><H size={104} align="center">{'What will you\nbuild today?'}</H></Rise>
+        <Rise at={2}><H size={104} align="center" color="#0B0D14">{'What will you\nbuild today?'}</H></Rise>
         <Rise at={12} y={60} style={{marginTop: 64}}><Prompt w={900} text={text} typed={typed} lines={2} /></Rise>
-        <div style={{marginTop: 44}}><Chips items={['Tycoon', 'Obby', 'Simulator', 'Horror', 'Racing']} on={chip} at={20} /></div>
+        <div style={{marginTop: 44}}><Chips items={['Tycoon', 'Obby', 'Simulator', 'Horror', 'Racing']} on={chip} at={20} light /></div>
       </AbsoluteFill>
       <Foot />
     </AbsoluteFill>
@@ -92,14 +92,14 @@ const Filters: React.FC<{at: number; size?: number}> = ({at, size = 34}) => {
 };
 const Zoom: React.FC = () => (
   <AbsoluteFill>
-    <Aurora shape="corner" />
-    <Pad style={{padding: '160px 72px'}}><Rise at={0}><Tag><Icon name="chart" size={28} />TrackBlox</Tag></Rise><Rise at={6}><H size={96} style={{marginTop: 30}}>{'Find the next game\nthat blows up.'}</H></Rise>
+    <Aurora shape="lcorner" base="#F6F8FF" />
+    <Pad style={{padding: '160px 72px'}}><Rise at={0}><Tag dark><Icon name="chart" size={28} color="#15161D" />TrackBlox</Tag></Rise><Rise at={6}><H size={96} color="#0B0D14" style={{marginTop: 30}}>{'Find the next game\nthat blows up.'}</H></Rise>
       <div style={{marginTop: 44}}><Filters at={14} /></div>
     </Pad>
     <div style={{position: 'absolute', left: 72, top: 628}}>
-      {GAMES.map((g, i) => <Rise key={g.name} at={34 + i * 8} y={60} style={{marginBottom: 20}}><GameCard g={g} at={34 + i * 8} i={i} /></Rise>)}
+      {GAMES.map((g, i) => <Rise key={g.name} at={34 + i * 8} y={60} style={{marginBottom: 20}}><GameCard light g={g} at={34 + i * 8} i={i} /></Rise>)}
     </div>
-    <Foot top />
+    <Foot top dark />
   </AbsoluteFill>
 );
 
@@ -190,10 +190,10 @@ const Words: React.FC = () => {
 /* 10 · the hand-off: an orb whose ring fills, three steps, then the game is live */
 const Publish: React.FC = () => (
   <AbsoluteFill>
-    <Aurora shape="dome" lift={-22} />
-    <Pad><Rise at={0}><H size={112}>{'Download.\nPublish to Roblox.'}</H></Rise></Pad>
-    <Rise at={8} y={80} style={{position: 'absolute', left: 72, top: 450}}><PublishFlow at={14} /></Rise>
-    <Foot />
+    <Aurora shape="lrise" base="#F6F8FF" lift={4} />
+    <Pad><Rise at={0}><H size={112} color="#0B0D14">{'Download.\nPublish to Roblox.'}</H></Rise></Pad>
+    <Rise at={8} y={80} style={{position: 'absolute', left: 72, top: 450}}><PublishFlow at={14} light /></Rise>
+    <Foot dark />
   </AbsoluteFill>
 );
 
@@ -464,7 +464,7 @@ const TopSlide: React.FC<{i: number}> = ({i}) => {
 [0, 1, 2, 3, 4, 5, 6].forEach((i) => { POSTS[`top5-${i + 1}`] = () => <TopSlide i={i} />; });
 
 /* the profile as it would look: stills stay still, motion posts and reels play in the grid, then the page scrolls */
-const GRID: [string, 'v' | 'i', string][] = [['reel-1', 'v', 'reel'], ['top5', 'i', 'car'], ['reel-2', 'v', 'reel'], ['post-4', 'v', 'reel'], ['post-3', 'v', 'reel'], ['post-11', 'v', 'reel'], ['reel-3', 'v', 'reel'], ['post-5', 'i', ''], ['post-2', 'v', 'reel'], ['ways', 'i', 'car'], ['post-7', 'v', 'reel'], ['post-6', 'v', 'reel'], ['post-9', 'v', 'reel'], ['post-10', 'v', 'reel'], ['steps', 'i', 'car']];
+const GRID: [string, 'v' | 'i', string][] = [['reel-1', 'v', 'reel'], ['post-2', 'v', 'reel'], ['reel-2', 'v', 'reel'], ['post-4', 'v', 'reel'], ['top5', 'i', 'car'], ['post-9', 'v', 'reel'], ['post-3', 'v', 'reel'], ['post-5', 'i', ''], ['post-10', 'v', 'reel'], ['post-7', 'v', 'reel'], ['reel-3', 'v', 'reel'], ['ways', 'i', 'car'], ['post-11', 'v', 'reel'], ['post-1', 'v', 'reel'], ['steps', 'i', 'car']];
 export const Profile: React.FC = () => {
   const f = useCurrentFrame(); const TW = 356, TH = 445, G = 6;
   const y = interpolate(f, [110, 250], [0, -1010], {...clamp, easing: ease});

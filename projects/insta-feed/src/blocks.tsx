@@ -50,19 +50,19 @@ export const GAMES: GameData[] = [
   {img: 'img/tbc_2.jpg', name: 'One Block Horrors', players: 76239, rev: 115.3, growth: 901, pts: [1, 2, 2, 3, 6, 8, 15, 28, 44, 62]},
   {img: 'img/tbc_3.jpg', name: 'Throw An Egg Into Space', players: 37766, rev: 53.3, growth: 215, pts: [8, 9, 12, 13, 17, 20, 24, 31, 36, 40]},
 ];
-export const GameCard: React.FC<{g: GameData; at: number; w?: number; i?: number}> = ({g, at, w = 936, i = 0}) => {
-  const f = useCurrentFrame(); const p = prog(f, at + 6, 44);
+export const GameCard: React.FC<{g: GameData; at: number; w?: number; i?: number; light?: boolean}> = ({g, at, w = 936, i = 0, light}) => {
+  const f = useCurrentFrame(); const p = prog(f, at + 6, 44); const fg = light ? '#0B0D14' : '#fff', mt = light ? 'rgba(11,13,20,.55)' : mute, gr = light ? '#12A150' : GREEN;
   return (
-    <Panel w={w} pad={22} r={46} style={{display: 'flex', alignItems: 'center', gap: 26}}>
+    <Panel light={light} w={w} pad={22} r={46} style={{display: 'flex', alignItems: 'center', gap: 26}}>
       <Img src={staticFile(g.img)} style={{width: 262, height: 150, objectFit: 'cover', borderRadius: 28, flex: 'none'}} />
       <div style={{flex: 1, minWidth: 0}}>
-        <div style={{fontSize: 40, fontWeight: 600, color: '#fff', letterSpacing: '-0.035em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>{g.name}</div>
-        <div style={{display: 'flex', alignItems: 'center', gap: 10, fontSize: 27, color: mute, marginTop: 6}}><span style={{width: 12, height: 12, borderRadius: 6, background: GREEN, boxShadow: `0 0 12px ${GREEN}`}} />{fmt(g.players * p)} playing</div>
-        <div style={{marginTop: 12}}><Spark id={'s' + i + at} pts={g.pts} w={260} h={40} draw={p} color={GREEN} /></div>
+        <div style={{fontSize: 40, fontWeight: 600, color: fg, letterSpacing: '-0.035em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>{g.name}</div>
+        <div style={{display: 'flex', alignItems: 'center', gap: 10, fontSize: 27, color: mt, marginTop: 6}}><span style={{width: 12, height: 12, borderRadius: 6, background: gr}} />{fmt(g.players * p)} playing</div>
+        <div style={{marginTop: 12}}><Spark id={'s' + i + at} pts={g.pts} w={260} h={40} draw={p} color={gr} /></div>
       </div>
       <div style={{textAlign: 'right', paddingRight: 16, flex: 'none'}}>
-        <div style={{display: 'inline-block', padding: '6px 20px', borderRadius: 999, background: 'rgba(74,222,128,.14)', color: GREEN, fontSize: 40, fontWeight: 600, letterSpacing: '-0.03em'}}>+{fmt(g.growth * p)}%</div>
-        <div style={{fontSize: 34, fontWeight: 600, color: '#fff', marginTop: 16, letterSpacing: '-0.03em'}}>${(g.rev * p).toFixed(1)}K<span style={{fontSize: 24, fontWeight: 400, color: mute}}> / mo</span></div>
+        <div style={{display: 'inline-block', padding: '6px 20px', borderRadius: 999, background: 'rgba(74,222,128,.14)', color: gr, fontSize: 40, fontWeight: 600, letterSpacing: '-0.03em'}}>+{fmt(g.growth * p)}%</div>
+        <div style={{fontSize: 34, fontWeight: 600, color: fg, marginTop: 16, letterSpacing: '-0.03em'}}>${(g.rev * p).toFixed(1)}K<span style={{fontSize: 24, fontWeight: 400, color: mt}}> / mo</span></div>
       </div>
     </Panel>
   );
@@ -192,12 +192,12 @@ export const Updates: React.FC<{at: number; w?: number}> = ({at, w = 936}) => {
 };
 
 /* a row of genre chips, one lit */
-export const Chips: React.FC<{items: string[]; on: number; at: number}> = ({items, on, at}) => {
+export const Chips: React.FC<{items: string[]; on: number; at: number; light?: boolean}> = ({items, on, at, light}) => {
   const f = useCurrentFrame();
   return (
     <div style={{display: 'flex', gap: 14, justifyContent: 'center', fontFamily: FONT}}>
       {items.map((c, i) => { const p = prog(f, at + i * 4, 18);
-        return <div key={c} style={{opacity: p, transform: `translateY(${(1 - p) * 30}px)`, height: 68, padding: '0 28px', borderRadius: 999, display: 'flex', alignItems: 'center', fontSize: 30, fontWeight: 500, color: '#fff', background: i === on ? BLUE : 'rgba(12,14,22,.72)', boxShadow: i === on ? '0 10px 40px rgba(58,99,255,.7), inset 0 1.5px 0 rgba(255,255,255,.4)' : 'inset 0 0 0 1.5px rgba(255,255,255,.18)'}}>{c}</div>; })}
+        return <div key={c} style={{opacity: p, transform: `translateY(${(1 - p) * 30}px)`, height: 68, padding: '0 28px', borderRadius: 999, display: 'flex', alignItems: 'center', fontSize: 30, fontWeight: 500, color: i === on || !light ? '#fff' : '#0B0D14', background: i === on ? BLUE : light ? '#fff' : 'rgba(12,14,22,.72)', boxShadow: i === on ? '0 10px 40px rgba(58,99,255,.7), inset 0 1.5px 0 rgba(255,255,255,.4)' : light ? '0 10px 30px rgba(20,40,140,.14), inset 0 0 0 1.5px rgba(11,13,20,.08)' : 'inset 0 0 0 1.5px rgba(255,255,255,.18)'}}>{c}</div>; })}
     </div>
   );
 };
@@ -277,27 +277,27 @@ export const Bento: React.FC<{at: number; w?: number; text?: string}> = ({at, w 
 };
 
 /* the download as an orb with a ring that fills, then three steps lighting up to "Live on Roblox" */
-export const PublishFlow: React.FC<{at: number; w?: number}> = ({at, w = 936}) => {
+export const PublishFlow: React.FC<{at: number; w?: number; light?: boolean}> = ({at, w = 936, light}) => {
   const f = useCurrentFrame(); const p = prog(f, at + 8, 54), done = prog(f, at + 62, 10); const R = 158, C = 2 * Math.PI * R;
   const steps = ['Download', 'Open in Studio', 'Publish'].map((s, i) => [s, prog(f, at + 66 + i * 14, 12)] as const);
-  const live = prog(f, at + 110, 16), pulse = (f - at - 110) % 50 / 50;
+  const live = prog(f, at + 110, 16), pulse = (f - at - 110) % 50 / 50; const G = light ? '#12A150' : GREEN, ink = light ? '#0B0D14' : '#fff', ring = light ? BLUE : SKY;
   return (
     <div style={{width: w, fontFamily: FONT, display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
       <div style={{width: 360, height: 360, position: 'relative', transform: `scale(${1 + Math.sin(done * Math.PI) * 0.06})`}}>
-        <div style={{position: 'absolute', inset: 28, borderRadius: '50%', background: 'linear-gradient(160deg, rgba(255,255,255,.26), rgba(255,255,255,.05) 50%, rgba(10,14,40,.3))', boxShadow: `inset 0 2px 0 rgba(255,255,255,.6), inset 0 0 0 1.5px rgba(255,255,255,.18), inset 0 -40px 80px ${done > 0.5 ? 'rgba(74,222,128,.3)' : 'rgba(120,160,255,.25)'}, 0 40px 100px rgba(0,6,40,.55)`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center'}}>
-          <div style={{transform: `translateY(${done > 0.5 ? 0 : Math.sin(f / 5) * 6}px)`}}><Icon name={done > 0.5 ? 'check' : 'down'} size={120} stroke={1.9} color={done > 0.5 ? GREEN : '#fff'} /></div>
-          <div style={{fontSize: 34, fontWeight: 600, color: done > 0.5 ? GREEN : '#fff', marginTop: 4, fontVariantNumeric: 'tabular-nums'}}>{Math.round(p * 100)}%</div>
+        <div style={{position: 'absolute', inset: 28, borderRadius: '50%', background: light ? '#fff' : 'linear-gradient(160deg, rgba(255,255,255,.26), rgba(255,255,255,.05) 50%, rgba(10,14,40,.3))', boxShadow: light ? `inset 0 -40px 80px ${done > 0.5 ? 'rgba(74,222,128,.22)' : 'rgba(58,99,255,.16)'}, 0 40px 100px rgba(20,40,160,.28)` : `inset 0 2px 0 rgba(255,255,255,.6), inset 0 0 0 1.5px rgba(255,255,255,.18), inset 0 -40px 80px ${done > 0.5 ? 'rgba(74,222,128,.3)' : 'rgba(120,160,255,.25)'}, 0 40px 100px rgba(0,6,40,.55)`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center'}}>
+          <div style={{transform: `translateY(${done > 0.5 ? 0 : Math.sin(f / 5) * 6}px)`}}><Icon name={done > 0.5 ? 'check' : 'down'} size={120} stroke={1.9} color={done > 0.5 ? G : light ? BLUE : '#fff'} /></div>
+          <div style={{fontSize: 34, fontWeight: 600, color: done > 0.5 ? G : ink, marginTop: 4, fontVariantNumeric: 'tabular-nums'}}>{Math.round(p * 100)}%</div>
         </div>
         <svg width="360" height="360" style={{position: 'absolute', inset: 0, transform: 'rotate(-90deg)'}}>
-          <circle cx="180" cy="180" r={R} fill="none" stroke="rgba(255,255,255,.12)" strokeWidth="10" />
-          <circle cx="180" cy="180" r={R} fill="none" stroke={done > 0.5 ? GREEN : SKY} strokeWidth="10" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - p)} style={{filter: `drop-shadow(0 0 14px ${done > 0.5 ? GREEN : SKY})`}} />
+          <circle cx="180" cy="180" r={R} fill="none" stroke={light ? "rgba(11,13,20,.08)" : "rgba(255,255,255,.12)"} strokeWidth="10" />
+          <circle cx="180" cy="180" r={R} fill="none" stroke={done > 0.5 ? G : ring} strokeWidth="10" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - p)} style={{filter: `drop-shadow(0 0 14px ${done > 0.5 ? G : ring})`}} />
         </svg>
       </div>
       <div style={{display: 'flex', alignItems: 'center', marginTop: 56, width: w}}>
         {steps.map(([s, q], i) => (
           <React.Fragment key={s}>
-            {i ? <div style={{flex: 1, height: 6, borderRadius: 3, background: 'rgba(255,255,255,.14)', margin: '0 10px', overflow: 'hidden'}}><div style={{width: `${q * 100}%`, height: '100%', background: GREEN}} /></div> : null}
-            <div style={{display: 'flex', alignItems: 'center', gap: 12, height: 84, padding: '0 26px 0 18px', borderRadius: 42, fontSize: 31, fontWeight: 600, letterSpacing: '-0.02em', color: q > 0.5 ? '#fff' : 'rgba(255,255,255,.45)', background: 'rgba(12,14,22,.8)', boxShadow: `inset 0 0 0 1.5px ${q > 0.5 ? 'rgba(74,222,128,.5)' : 'rgba(255,255,255,.14)'}`, whiteSpace: 'nowrap'}}><Done p={q} size={48} />{s}</div>
+            {i ? <div style={{flex: 1, height: 6, borderRadius: 3, background: light ? 'rgba(11,13,20,.1)' : 'rgba(255,255,255,.14)', margin: '0 10px', overflow: 'hidden'}}><div style={{width: `${q * 100}%`, height: '100%', background: G}} /></div> : null}
+            <div style={{display: 'flex', alignItems: 'center', gap: 12, height: 84, padding: '0 26px 0 18px', borderRadius: 42, fontSize: 31, fontWeight: 600, letterSpacing: '-0.02em', color: q > 0.5 ? ink : light ? 'rgba(11,13,20,.4)' : 'rgba(255,255,255,.45)', background: light ? '#fff' : 'rgba(12,14,22,.8)', boxShadow: light ? `0 14px 40px rgba(20,40,140,.16), inset 0 0 0 1.5px ${q > 0.5 ? 'rgba(18,161,80,.5)' : 'rgba(11,13,20,.08)'}` : `inset 0 0 0 1.5px ${q > 0.5 ? 'rgba(74,222,128,.5)' : 'rgba(255,255,255,.14)'}`, whiteSpace: 'nowrap'}}><Done p={q} size={48} />{s}</div>
           </React.Fragment>
         ))}
       </div>
