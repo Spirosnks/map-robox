@@ -88,9 +88,10 @@ const ICONS: Record<string, string[]> = {
   bell: ['M24 70V46a26 26 0 0 1 52 0v24l8 10H16z', 'M42 86a8 8 0 0 0 16 0', 'M50 12v8'],
   check: ['M50 10a40 40 0 1 0 .1 0z', 'M32 52l12 12 24-28'],
 };
-export const Mark: React.FC<{f: number; a: number; b: number; icon?: string; logo?: Brand; small?: string; big: string; hot?: boolean; emo?: string; sub?: string; color?: string}> = ({f, a, b, icon, logo, small, big, hot, emo, sub, color}) => {
-  if (f < a || f >= b) return null;
-  const o = ci(f, [a, a + 5], [0, 1]) * (1 - ci(f, [b - 5, b], [0, 1]));
+export const Mark: React.FC<{f: number; a: number; b: number; icon?: string; logo?: Brand; small?: string; big: string; hot?: boolean; emo?: string; sub?: string; color?: string; now?: boolean}> = ({f: f0, a, b, icon, logo, small, big, hot, emo, sub, color, now}) => {
+  if (f0 < a || f0 >= b) return null;
+  const f = now ? f0 + 60 : f0;
+  const o = (now ? 1 : ci(f, [a, a + 5], [0, 1])) * (1 - ci(f0, [b - 5, b], [0, 1]));
   const d = ci(f, [a + 1, a + 20], [1, 0], INOUT), p = sp(f, a + 4, 13, 190);
   const red = (i: number) => (icon === 'code' && i === 2) || (icon === 'ban');
   return (

@@ -10,42 +10,44 @@ const cfg: Cfg = {
   src: 'src/ban.mp4', dur: BAN_DUR, words: WORDS as any,
   hot: /^(bannir|bannissent|Roblox|d'argent|populaire|euros|pass|longtemps|gratuitement|facile|builblox\.com|TrackBlox|jours|explosent|joueurs|9K|screen|ChatGPT|similaire|prompt|Builblox|prêt|publies|créateurs|TikTok|perce|milliers|paie|1,7|milliard|vite)[.,?!»]*$/i,
   splits: [[200, 460], [583, 1250], [1296, 1690]],
-  sfx: [['s_alarm', 6, 0.5], ['s_slam', 21, 0.6], ['s_alarm', 1694, 0.42], ['s_slam', 1722, 0.6], ['s_swish1', 80, 0.18], ['s_swish2', 200, 0.2], ['s_pop', 206, 0.22], ['s_pop', 226, 0.22], ['s_chime', 303, 0.2], ['s_thump', 350, 0.28], ['s_pop', 409, 0.22], ['s_pop', 433, 0.22], ['s_swish3', 460, 0.18], ['s_chime', 502, 0.2], ['s_pop', 556, 0.22],
+  sfx: [['s_alarm', 2, 0.5], ['s_slam', 21, 0.6], ['s_alarm', 1694, 0.42], ['s_slam', 1722, 0.6], ['s_swish1', 80, 0.18], ['s_swish2', 200, 0.2], ['s_pop', 206, 0.22], ['s_pop', 226, 0.22], ['s_chime', 303, 0.2], ['s_thump', 350, 0.28], ['s_pop', 409, 0.22], ['s_pop', 433, 0.22], ['s_swish3', 460, 0.18], ['s_chime', 502, 0.2], ['s_pop', 556, 0.22],
     ['s_swish1', 583, 0.2], ['s_swish2', 648, 0.16], ['s_tap', 729, 0.3], ['s_swish3', 799, 0.18], ['s_pop', 851, 0.22], ['s_pop', 883, 0.22], ['s_ding', 931, 0.18], ['s_thump', 969, 0.26], ['s_swish1', 985, 0.18], ['s_tap', 1052, 0.3], ['s_swish2', 1076, 0.18], ['s_pop', 1086, 0.24], ['s_swish3', 1135, 0.18], ['s_chime', 1160, 0.22],
     ['s_pop', 1196, 0.22], ['s_pop', 1204, 0.22], ['s_pop', 1212, 0.22], ['s_tap', 1238, 0.3], ['s_swish1', 1250, 0.18], ['s_swish2', 1296, 0.2], ['s_pop', 1313, 0.22], ['s_pop', 1321, 0.22], ['s_pop', 1329, 0.22], ['s_chime', 1362, 0.2], ['s_swish3', 1378, 0.18], ['s_ding', 1410, 0.18], ['s_chime', 1440, 0.2],
     ['s_swish1', 1460, 0.18], ['s_pop', 1505, 0.22], ['s_pop', 1538, 0.22], ['s_swish2', 1556, 0.18], ['s_chime', 1640, 0.22]],
 };
-/* the hook: the real Roblox logo, struck by a big red cross, between two flashing sirens */
-const Alert: React.FC<{f: number; a: number; b: number; hit: number; small: string; big: string}> = ({f, a, b, hit, small, big}) => {
+/* the hook: the real Roblox logo over Roblox games, struck by a big red cross, between two flashing sirens */
+const Alert: React.FC<{f: number; a: number; b: number; hit: number; small: string; big: string; now?: boolean}> = ({f, a, b, hit, small, big, now}) => {
   if (f < a || f >= b) return null;
-  const o = ci(f, [a, a + 4], [0, 1]) * (1 - ci(f, [b - 5, b], [0, 1])), p = sp(f, a, 12, 180);
+  const o = (now ? 1 : ci(f, [a, a + 4], [0, 1])) * (1 - ci(f, [b - 5, b], [0, 1])), p = now ? 1 : sp(f, a, 12, 180);
   const k = f - hit, shake = k >= 0 && k < 14 ? Math.sin(k * 2.6) * 16 * (1 - k / 14) : 0, pulse = 0.5 + 0.5 * Math.sin((f - a) / 2.6);
   const siren = (left: boolean) => {
-    const q = sp(f, a + 6 + (left ? 0 : 3), 9, 220);
+    const q = now ? 1 : sp(f, a + 6 + (left ? 0 : 3), 9, 220);
     return (
-      <div style={{position: 'absolute', top: 96, [left ? 'left' : 'right']: 44, width: 150, height: 150, transform: `scale(${q}) rotate(${Math.sin((f - a) / 4 + (left ? 0 : 2)) * 9}deg)`} as React.CSSProperties}>
-        <div style={{position: 'absolute', inset: -90, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(255,60,50,0.75), rgba(255,60,50,0))', opacity: left ? pulse : 1 - pulse}} />
+      <div style={{position: 'absolute', top: 100, [left ? 'left' : 'right']: 36, width: 150, height: 150, transform: `scale(${q}) rotate(${Math.sin((f - a) / 4 + (left ? 0 : 2)) * 9}deg)`} as React.CSSProperties}>
+        <div style={{position: 'absolute', inset: -90, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(255,60,50,0.8), rgba(255,60,50,0))', opacity: left ? pulse : 1 - pulse}} />
         <Emo c="🚨" size={150} style={{position: 'relative', filter: 'drop-shadow(0 10px 20px rgba(0,0,0,0.7))'}} />
       </div>
     );
   };
   return (
     <div style={{position: 'absolute', inset: 0, opacity: o, fontFamily: SANS}}>
-      <div style={{position: 'absolute', inset: 0, boxShadow: `inset 0 0 ${260 + 80 * pulse}px rgba(255,40,30,${0.28 + 0.3 * pulse})`}} />
       {siren(true)}{siren(false)}
-      <div style={{position: 'absolute', left: 230, top: 84, width: 620, height: 176, transform: `translate(${shake}px, ${-shake * 0.4}px) scale(${0.8 + 0.2 * p}) rotate(${k >= 0 ? -2 : 0}deg)`, opacity: Math.min(1, p * 2)}}>
-        <Box beam={RED} style={{width: 620, height: 176, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'linear-gradient(180deg, #23242E, #111218)'}}>
-          <Img src={staticFile('cap/roblox-logo.svg')} style={{width: 470, filter: k >= 0 ? 'grayscale(1) brightness(0.55)' : undefined}} />
-        </Box>
-        <svg width={620} height={176} viewBox="0 0 620 176" style={{position: 'absolute', left: 0, top: 0, overflow: 'visible', filter: 'drop-shadow(0 0 26px rgba(255,50,40,0.9))'}}>
-          {[['M150 -34 L470 210', 0], ['M470 -34 L150 210', 4]].map(([d, w]) => <path key={d as string} d={d as string} fill="none" stroke="#FF3B30" strokeWidth={34} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={ci(f, [hit + (w as number), hit + (w as number) + 6], [1, 0], EXPO)} />)}
+      <div style={{position: 'absolute', left: 210, top: 62, width: 660, height: 226, transform: `translate(${shake}px, ${-shake * 0.4}px) scale(${0.8 + 0.2 * p})`, opacity: Math.min(1, p * 2)}}>
+        {[0, 1, 2, 3, 4].map((i) => <Img key={i} src={staticFile(`thumbs/g0${[0, 3, 1, 5, 2][i]}.jpg`)} style={{position: 'absolute', left: i * 124, top: [18, 0, 26, 4, 20][i] + Math.sin(f / 22 + i) * 5, width: 164, height: 164, objectFit: 'cover', borderRadius: 30, border: '3px solid rgba(255,255,255,0.9)', boxShadow: '0 16px 36px -10px rgba(0,0,0,0.85)', transform: `rotate(${[-7, 5, -3, 6, -6][i]}deg)`, filter: k >= 0 ? 'grayscale(1) brightness(0.5)' : 'brightness(0.92)'}} />)}
+        <div style={{position: 'absolute', left: 100, top: 58, width: 460, height: 112, transform: `rotate(${k >= 0 ? -2 : 0}deg)`}}>
+          <Box beam={RED} style={{width: 460, height: 112, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'linear-gradient(180deg, rgba(30,31,40,0.96), rgba(13,14,20,0.96))'}}>
+            <Img src={staticFile('cap/roblox-logo.svg')} style={{width: 370, filter: k >= 0 ? 'grayscale(1) brightness(0.6)' : undefined}} />
+          </Box>
+        </div>
+        <svg width={660} height={226} viewBox="0 0 660 226" style={{position: 'absolute', left: 0, top: 0, overflow: 'visible', filter: 'drop-shadow(0 0 26px rgba(255,50,40,0.9))'}}>
+          {[['M170 -20 L490 246', 0], ['M490 -20 L170 246', 4]].map(([d, w]) => <path key={d as string} d={d as string} fill="none" stroke="#FF3B30" strokeWidth={36} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={ci(f, [hit + (w as number), hit + (w as number) + 6], [1, 0], EXPO)} />)}
         </svg>
-        {k >= 6 ? <div style={{position: 'absolute', right: -34, bottom: -26, display: 'inline-flex', alignItems: 'center', height: 62, padding: '0 22px', borderRadius: 14, background: '#FF3B30', color: '#fff', fontSize: 34, fontWeight: 700, letterSpacing: '0.1em', transform: `rotate(-7deg) scale(${2.2 - 1.2 * sp(f, hit + 6, 9, 260)})`, boxShadow: '0 14px 30px -8px rgba(0,0,0,0.8)'}}>BANNI</div> : null}
+        {k >= 6 ? <div style={{position: 'absolute', right: 20, bottom: -10, display: 'inline-flex', alignItems: 'center', height: 62, padding: '0 22px', borderRadius: 14, background: '#FF3B30', color: '#fff', fontSize: 34, fontWeight: 700, letterSpacing: '0.1em', transform: `rotate(-7deg) scale(${2.2 - 1.2 * sp(f, hit + 6, 9, 260)})`, boxShadow: '0 14px 30px -8px rgba(0,0,0,0.8)'}}>BANNI</div> : null}
       </div>
-      <div style={{position: 'absolute', left: 0, right: 0, top: 292, textAlign: 'center', textShadow: '0 4px 24px rgba(0,0,0,0.9)'}}>
-        <div style={{fontSize: 56, fontWeight: 700, letterSpacing: '0.02em', textTransform: 'uppercase', color: '#fff', transform: 'scaleX(0.74)', opacity: sp(f, a + 4), whiteSpace: 'nowrap'}}>{small}</div>
-        <div style={{fontSize: 118, fontWeight: 700, textTransform: 'uppercase', color: '#FF4A3D', transform: `scaleX(0.74) scale(${1 + 0.06 * (k >= 0 && k < 10 ? 1 - k / 10 : 0)})`, lineHeight: 1, whiteSpace: 'nowrap', filter: 'drop-shadow(0 0 30px rgba(255,60,50,0.7))'}}>
-          {Array.from(big).map((ch, i) => { const q = sp(f, hit - 4 + i * 1.2, 11, 240); return <span key={i} style={{display: 'inline-block', opacity: Math.min(1, q * 2), transform: `translateY(${(1 - q) * 40}px) scale(${1.6 - 0.6 * q})`}}>{ch}</span>; })}
+      <div style={{position: 'absolute', left: 0, right: 0, top: 304, textAlign: 'center', textShadow: '0 4px 24px rgba(0,0,0,0.9)'}}>
+        <div style={{fontSize: 56, fontWeight: 700, letterSpacing: '0.02em', textTransform: 'uppercase', color: '#fff', transform: 'scaleX(0.74)', opacity: now ? 1 : sp(f, a + 4), whiteSpace: 'nowrap'}}>{small}</div>
+        <div style={{fontSize: 118, fontWeight: 700, textTransform: 'uppercase', color: '#FF4A3D', transform: `scaleX(0.74) scale(${1 + 0.1 * (k >= 0 && k < 10 ? 1 - k / 10 : 0)})`, lineHeight: 1, whiteSpace: 'nowrap', filter: 'drop-shadow(0 0 30px rgba(255,60,50,0.7))'}}>
+          {Array.from(big).map((ch, i) => { const q = now ? 1 : sp(f, hit - 4 + i * 1.2, 11, 240); return <span key={i} style={{display: 'inline-block', opacity: Math.min(1, q * 2), transform: `translateY(${(1 - q) * 40}px) scale(${1.6 - 0.6 * q})`}}>{ch}</span>; })}
         </div>
       </div>
     </div>
@@ -159,7 +161,7 @@ const panel = (f: number) => {
 };
 const full = (f: number) => (
   <>
-    <Alert f={f} a={2} b={80} hit={21} small="Je vais me faire" big="bannir" />
+    <Alert f={f} a={0} b={80} hit={21} now small="Je vais me faire" big="bannir" />
     <Mark f={f} a={82} b={168} icon="coin" small="Sinon Roblox va perdre" big="trop d'argent" emo="💸" />
     <Mark f={f} a={466} b={536} icon="gift" small="Ma méthode, je la donne" big="gratuitement" />
     <Mark f={f} a={538} b={583} icon="bolt" small="C'est devenu" big="tellement facile" />

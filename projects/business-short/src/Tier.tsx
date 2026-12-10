@@ -35,16 +35,16 @@ const Hook: React.FC<{f: number}> = ({f}) => {
     <div style={{position: 'absolute', left: 0, right: 0, top: 96, opacity: o, fontFamily: SANS, textShadow: '0 4px 24px rgba(0,0,0,0.9)'}}>
       <div style={{display: 'flex', justifyContent: 'center', gap: 64}}>
         {TIERS.map(([b, l, c], i) => {
-          const at = [2, 14, 27][i], p = sp(f, at, 10, 230);
+          const at = [2, 14, 27][i], p = 1, hit = ci(f, [at, at + 3, at + 12], [0, 1, 0]);
           return (
-            <div key={l} style={{display: 'flex', flexDirection: 'column', alignItems: 'center', width: 250, opacity: Math.min(1, p * 2), transform: `translateY(${(1 - p) * 40}px) scale(${0.7 + 0.3 * p})`}}>
+            <div key={l} style={{display: 'flex', flexDirection: 'column', alignItems: 'center', width: 250, opacity: Math.min(1, p * 2), transform: `translateY(${-hit * 14}px) scale(${1 + 0.16 * hit})`, filter: `drop-shadow(0 0 ${40 * hit}px ${c})`}}>
               <Logo b={b} size={150} />
               <div style={{fontSize: 84, fontWeight: 700, textTransform: 'uppercase', color: c, transform: 'scaleX(0.74)', marginTop: 12, lineHeight: 1, whiteSpace: 'nowrap'}}>{l}</div>
             </div>
           );
         })}
       </div>
-      <div style={{display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 18, marginTop: 30, opacity: sp(f, 0, 14, 200), transform: `translateY(${(1 - sp(f, 0, 14, 180)) * 20}px) scaleX(0.8) scale(${1 + 0.06 * ci(f, [43, 47, 58], [0, 1, 0])})`}}>
+      <div style={{display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 18, marginTop: 30, transform: `scaleX(0.8) scale(${1 + 0.06 * ci(f, [43, 47, 58], [0, 1, 0])})`}}>
         <Roblox size={46} /><span style={{fontSize: 52, fontWeight: 700, letterSpacing: '0.03em', textTransform: 'uppercase', color: '#fff', whiteSpace: 'nowrap'}}>Créer un jeu Roblox · <span style={{color: SKY}}>2026</span></span>
       </div>
     </div>
