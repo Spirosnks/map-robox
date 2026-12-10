@@ -1,0 +1,1 @@
+{"name": "product-tour", "private": true, "type": "module", "scripts": {"studio": "remotion studio src/index.ts"}}

@@ -1,0 +1,6 @@
+node_modules
+public
+out
+vo/*.wav
+vo/*.mp3
+vo/*.json

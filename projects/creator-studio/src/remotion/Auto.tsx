@@ -281,9 +281,9 @@ const Scripted: React.FC<{f: number; a: number; b: number; sc: Script}> = ({f, a
   );
 };
 const IDEA = 'Un jeu où tu élèves des animaux, tu les vends et tu agrandis ta ferme. Map colorée, boutique et classement.';
-export const Clip: React.FC<{clip: string; trailer?: string; src?: string; tall?: boolean; frames?: number; durationInFrames: number}> = ({clip, trailer, src, tall, frames, durationInFrames}) => {
+export const Clip: React.FC<{clip: string; trailer?: string; src?: string; tall?: boolean; frames?: number; durationInFrames: number; bg?: string}> = ({clip, trailer, src, tall, frames, durationInFrames, bg = '#0B0D12'}) => {
   const f = useCurrentFrame();
-  return <AbsoluteFill style={{background: '#0B0D12'}}><div style={{position: 'absolute', left: 30 - WX, top: 30 - WY, width: 1080, height: 1920}}><Broll f={f} s={{kind: 'broll', clip, trailer, src, tall, frames, a: 0, b: durationInFrames} as any} first={false} /></div></AbsoluteFill>;
+  return <AbsoluteFill style={{background: bg}}><div style={{position: 'absolute', left: 30 - WX, top: 30 - WY, width: 1080, height: 1920}}><Broll f={f} s={{kind: 'broll', clip, trailer, src, tall, frames, a: 0, b: durationInFrames} as any} first={false} /></div></AbsoluteFill>;
 };
 const Broll: React.FC<{f: number; s: Scene; first: boolean}> = ({f, s, first}) => {
   const {a, b} = s, d = Math.max(1, b - a), u = (f - a) / d, F = (x: number) => Math.round(a + d * x);
