@@ -1,7 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Audio, Img, Loop, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {Aurora, BLUE, CREAM, FONT, Fonts, Foot, Frame, Glass, H, Icon, INK, Logo, Mark, P, Pill, Prompt, Rise, SERIF, SKY, Sfx, Tag, Typing, Bed, VFrame, clamp, ease, pop} from './kit';
-import {Bento, PublishFlow, BuildCard, Chips, ExportCard, GAMES, GameCard, TenSeconds, ThumbTest, TrendCard, Updates, prog} from './blocks';
+import {Bento, Device, PublishFlow, BuildCard, Chips, ExportCard, GAMES, GameCard, TenSeconds, ThumbTest, TrendCard, Updates, prog} from './blocks';
 
 const Pad: React.FC<{children: React.ReactNode; style?: React.CSSProperties}> = ({children, style}) => <AbsoluteFill style={{padding: '150px 72px 150px', ...style}}>{children}</AbsoluteFill>;
 const float = (f: number, a = 10, s = 40, o = 0) => Math.sin(f / s + o) * a;
@@ -210,9 +210,9 @@ const Build: React.FC = () => (
 /* carousels: a cover, four numbered slides each holding one drawn block, a closing call */
 type Step = {title: string; sub: string; block: (f: number) => React.ReactNode};
 const SNOW = 'A Christmas snowmobile game: I collect gifts, race rivals and hit a turbo boost';
-const DECKS: Record<string, {tag: string; cover: string; coverSub: string; end: string; steps: Step[]}> = {
+const DECKS: Record<string, {tag: string; cover: string; coverSub: string; end: string; steps: Step[]; light?: boolean; plain?: boolean; coverArt?: () => React.ReactNode}> = {
   carousel: {tag: 'The guide', cover: 'Build your\nRoblox game\nin 4 steps.', coverSub: 'Without writing a single line of code.', end: 'Your turn.', steps: [
-    {title: 'Find an idea\nthat already works', sub: 'TrackBlox shows you the games taking off right now.', block: () => <>{GAMES.slice(0, 2).map((g, i) => <Rise key={g.name} at={20 + i * 8} style={{marginBottom: 20}}><GameCard g={g} at={20 + i * 8} i={i} /></Rise>)}</>},
+    {title: 'Find an idea\nthat already works', sub: 'TrackBlox shows you the games taking off right now.', block: () => <>{GAMES.map((g, i) => <Rise key={g.name} at={20 + i * 8} style={{marginBottom: 20}}><GameCard g={g} at={20 + i * 8} i={i} /></Rise>)}</>},
     {title: 'Describe your game\nin one sentence', sub: 'No code. Just write the way you talk.', block: (f) => <Prompt w={936} size={44} lines={3} text={SNOW} typed={interpolate(f, [24, 90], [0, SNOW.length], clamp)} />},
     {title: 'AI plans it\nand builds it', sub: 'Map, scripts, interface, sounds: all generated for you.', block: () => <div style={{marginTop: -40, transform: 'scale(.86)', transformOrigin: 'top left', width: 1088}}><Bento at={18} w={1088} /></div>},
     {title: 'Download and\npublish to Roblox', sub: 'One file, ready for Roblox Studio.', block: () => <ExportCard at={18} />},
@@ -223,22 +223,38 @@ const DECKS: Record<string, {tag: string; cover: string; coverSub: string; end: 
     {title: 'Let the thumbnail\ndo the selling', sub: 'Make two. Keep the one people click.', block: () => <div style={{paddingTop: 30}}><ThumbTest at={18} /></div>},
     {title: 'Ship an update\nevery week', sub: 'Fresh content is what brings players back.', block: () => <Updates at={18} />},
   ]},
+  what: {light: true, plain: true, tag: 'Explained', cover: 'What is\nBuilblox?', coverSub: 'The AI that builds Roblox games. Swipe.', end: 'Try it yourself.', steps: [
+    {title: 'It tracks 400,000+\nRoblox games.', sub: 'Players, revenue and growth for each one, updated live. That part is called TrackBlox.', block: () => <>{GAMES.map((g, i) => <Rise key={g.name} at={20 + i * 8} style={{marginBottom: 20}}><GameCard light g={g} at={20 + i * 8} i={i} /></Rise>)}</>},
+    {title: 'It helps you find\nyour game idea.', sub: 'See which games are rising right now, then make your own version.', block: () => <TrendCard at={18} />},
+    {title: 'It builds your game\nfrom one sentence.', sub: 'Map, scripts, interface and sounds. No code.', block: () => <div style={{marginTop: -30, transform: 'scale(.86)', transformOrigin: 'top left', width: 1088}}><Bento at={18} w={1088} /></div>},
+    {title: 'It makes your\nthumbnails too.', sub: 'And animated 3D models, ready for Roblox Studio.', block: () => <div style={{paddingTop: 30}}><ThumbTest at={18} light /></div>},
+  ]},
+  who: {plain: true, tag: 'Good question', cover: 'Who can use\nBuilblox?', coverSub: 'Short answer: anyone with an idea.', end: 'No code. No limits.', coverArt: () => <div style={{position: 'absolute', left: 72, top: 716, display: 'flex', alignItems: 'flex-end', gap: 30}}><Device kind="phone" s={0.39} at={10} /><Device kind="tablet" s={0.39} at={14} /><Device kind="laptop" s={0.39} at={18} /></div>, steps: [
+    {title: 'On your phone.', sub: 'Type your idea on the bus. The game builds while you ride.', block: () => <div style={{marginLeft: 268, marginTop: -110}}><Device kind="phone" s={0.98} at={16} /></div>},
+    {title: 'On your tablet.', sub: 'Same Builblox, bigger screen.', block: () => <div style={{marginLeft: 18, marginTop: -70}}><Device kind="tablet" at={16} /></div>},
+    {title: 'On your computer.', sub: 'Then open the game in Roblox Studio and publish it.', block: () => <div style={{marginLeft: 8, marginTop: -70}}><Device kind="laptop" at={16} /></div>},
+    {title: 'With zero coding\nexperience.', sub: 'If you can describe a game, you can make one.', block: () => <div style={{marginTop: 10}}><Chips items={['No code', 'Any age', 'Any idea']} on={0} at={18} /><div style={{marginTop: 40, marginLeft: 131, transform: 'scale(.72)', transformOrigin: 'top left', width: 936}}><Bento at={22} /></div></div>},
+  ]},
 };
 const Slide: React.FC<{deck: string; i: number}> = ({deck, i}) => {
-  const f = useCurrentFrame(); const D = DECKS[deck];
-  const count = `${i + 1} / 6`;
+  const f = useCurrentFrame(); const D = DECKS[deck]; const L = !!D.light, last = D.steps.length + 1;
+  const count = `${i + 1} / ${last + 1}`, ink = L ? '#0B0D14' : '#fff', soft = L ? 'rgba(11,13,20,.66)' : 'rgba(255,255,255,.78)';
+  const bg = (dark: string, light: string, lift = 0) => <Aurora shape={L ? light : dark} base={L ? '#F6F8FF' : undefined} lift={lift} />;
+  const num = (n: number) => L ? <div style={{width: 120, height: 120, borderRadius: 38, background: `linear-gradient(140deg, ${SKY}, ${BLUE})`, boxShadow: '0 20px 50px rgba(58,99,255,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: FONT, fontSize: 70, fontWeight: 600, color: '#fff', letterSpacing: '-0.04em'}}>{n}</div> : <Glass w={120} r={38} tint={0.16}><div style={{fontFamily: FONT, fontSize: 70, fontWeight: 600, color: '#fff', letterSpacing: '-0.04em'}}>{n}</div></Glass>;
   if (i === 0) return (
-    <AbsoluteFill><Aurora shape={deck === 'viral' ? 'corner' : 'rise'} />
-      <Pad><Rise at={0}><Tag><Mark h={24} />{D.tag}</Tag></Rise><Rise at={6}><H size={deck === 'viral' ? 124 : 136} style={{marginTop: 40}}>{D.cover}</H></Rise><Rise at={14}><P size={42} style={{marginTop: 40}} color="rgba(255,255,255,.85)">{D.coverSub}</P></Rise></Pad>
+    <AbsoluteFill>{bg(deck === 'viral' ? 'corner' : 'rise', 'lrise')}
+      <Pad><Rise at={0}><Tag dark={L}><Mark h={24} dark={L} />{D.tag}</Tag></Rise><Rise at={6}><H color={ink} size={D.plain ? 156 : deck === 'viral' ? 124 : 136} style={{marginTop: 40}}>{D.cover}</H></Rise><Rise at={14}><P size={42} style={{marginTop: 40}} color={soft}>{D.coverSub}</P></Rise></Pad>
+      {D.coverArt ? D.coverArt() : null}
       {deck === 'viral' ? <div style={{position: 'absolute', left: 72, bottom: 170, display: 'flex', gap: 18}}>{[1, 2, 3, 4].map((n) => <Rise key={n} at={18 + n * 4}><Glass w={132} r={40} tint={0.16}><div style={{fontFamily: FONT, fontSize: 70, fontWeight: 600, color: '#fff', letterSpacing: '-0.04em'}}>{n}</div></Glass></Rise>)}</div> : null}
-      <div style={{position: 'absolute', right: 72, bottom: 150}}><Glass w={150} r={75} tint={0.16}><div style={{transform: 'rotate(90deg)'}}><Icon name="arrow" size={64} stroke={1.8} /></div></Glass></div>
+      {deck === 'what' ? <Rise at={18} y={70} style={{position: 'absolute', left: 72, top: 760}}><Prompt w={860} text="A pizzeria tycoon where I hire chefs" typed={interpolate(f, [24, 60], [0, 36], clamp)} lines={1} /></Rise> : null}
+      <div style={{position: 'absolute', right: 72, bottom: 150}}>{L ? <div style={{width: 150, height: 150, borderRadius: 75, background: '#fff', boxShadow: '0 24px 60px rgba(0,10,70,.35)', display: 'flex', alignItems: 'center', justifyContent: 'center'}}><div style={{transform: 'rotate(90deg)'}}><Icon name="arrow" size={64} stroke={1.8} color={BLUE} /></div></div> : <Glass w={150} r={75} tint={0.16}><div style={{transform: 'rotate(90deg)'}}><Icon name="arrow" size={64} stroke={1.8} /></div></Glass>}</div>
       <Foot right={count} />
     </AbsoluteFill>
   );
-  if (i === 5) return (
-    <AbsoluteFill><Aurora shape="dome" lift={-4} />
+  if (i === last) return (
+    <AbsoluteFill>{bg('dome', 'lrise', L ? 30 : -4)}
       <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center'}}>
-        <Rise at={0}><H size={104} align="center">{D.end}</H></Rise>
+        <Rise at={0}><H size={104} align="center" color={ink}>{D.end}</H></Rise>
         <Rise at={8} y={60} style={{marginTop: 60}}><Prompt w={900} text="Describe your first game…" typed={interpolate(f, [16, 50], [0, 25], clamp)} /></Rise>
         <Rise at={18}><Pill size={40} glow style={{marginTop: 70}}>builblox.com</Pill></Rise>
       </AbsoluteFill>
@@ -247,14 +263,14 @@ const Slide: React.FC<{deck: string; i: number}> = ({deck, i}) => {
   );
   const s = D.steps[i - 1];
   return (
-    <AbsoluteFill><Aurora shape={i % 2 ? 'corner' : 'rise'} />
+    <AbsoluteFill>{bg(i % 2 ? 'corner' : 'rise', i % 2 ? 'lcorner' : 'lrise')}
       <Pad>
-        <Rise at={0}><Glass w={120} r={38} tint={0.16}><div style={{fontFamily: FONT, fontSize: 70, fontWeight: 600, color: '#fff', letterSpacing: '-0.04em'}}>{i}</div></Glass></Rise>
-        <Rise at={6}><H size={96} style={{marginTop: 36}}>{s.title}</H></Rise>
-        <Rise at={12}><P size={38} style={{marginTop: 22, maxWidth: 900}}>{s.sub}</P></Rise>
+        {D.plain ? null : <Rise at={0}>{num(i)}</Rise>}
+        <Rise at={6}><H size={96} color={ink} style={{marginTop: D.plain ? 20 : 36}}>{s.title}</H></Rise>
+        <Rise at={12}><P size={38} color={soft} style={{marginTop: 22, maxWidth: 900}}>{s.sub}</P></Rise>
       </Pad>
-      <Rise at={16} y={80} style={{position: 'absolute', left: 72, top: 690}}>{s.block(f)}</Rise>
-      <Foot top right={count} />
+      <Rise at={16} y={80} style={{position: 'absolute', left: 72, top: D.plain ? 620 : 690}}>{s.block(f)}</Rise>
+      <Foot top dark={L} right={count} />
     </AbsoluteFill>
   );
 };
@@ -262,9 +278,9 @@ const Slide: React.FC<{deck: string; i: number}> = ({deck, i}) => {
 export const POSTS: Record<string, React.FC> = {
   'post-1-brand': Brand, 'post-2-prompt': Ask, 'post-3-your-game': Idea, 'post-4-trackblox': Zoom, 'post-5-no-code': Serif,
   'post-6-game': Game, 'post-7-thumbnails': Thumbs, 'post-9-words': Words, 'post-10-publish': Publish, 'post-11-build': Build,
-  ...Object.fromEntries(['carousel', 'viral'].flatMap((d) => [0, 1, 2, 3, 4, 5].map((i) => [`${d}-${i + 1}`, () => <Slide deck={d} i={i} />]))),
+  ...Object.fromEntries(['carousel', 'viral', 'what', 'who'].flatMap((d) => [0, 1, 2, 3, 4, 5].map((i) => [`${d}-${i + 1}`, () => <Slide deck={d} i={i} />]))),
 };
-const TYPED: Record<string, [number, number][]> = {'post-1-brand': [[34, 70]], 'post-2-prompt': [[4, 40], [74, 110], [144, 180]], 'carousel-3': [[24, 90]], 'post-9-words': [[52, 84]], 'post-11-build': [[16, 46]], 'carousel-6': [[16, 50]], 'viral-6': [[16, 50]]};
+const TYPED: Record<string, [number, number][]> = {'post-1-brand': [[34, 70]], 'post-2-prompt': [[4, 40], [74, 110], [144, 180]], 'carousel-3': [[24, 90]], 'post-9-words': [[52, 84]], 'post-11-build': [[16, 46]], 'carousel-6': [[16, 50]], 'viral-6': [[16, 50]], 'what-6': [[16, 50]], 'who-6': [[16, 50]], 'what-1': [[24, 60]]};
 const HITS: Record<string, [number, string, number][]> = {
   'post-3-your-game': [[2, 's_swish1', 0.35], [28, 's_thump', 0.4], [36, 's_pop', 0.35], [44, 's_pop', 0.3], [52, 's_pop', 0.25]],
   'post-4-trackblox': [[2, 's_swish1', 0.3], [28, 's_tap', 0.5], [36, 's_pop', 0.35], [44, 's_pop', 0.32], [52, 's_pop', 0.3], [92, 's_chime', 0.35]],

@@ -308,3 +308,35 @@ export const PublishFlow: React.FC<{at: number; w?: number; light?: boolean}> = 
     </div>
   );
 };
+
+/* a phone, a tablet or a laptop, each running the same small Builblox screen */
+const MiniApp: React.FC<{k: number; cols: number; at: number}> = ({k, cols, at}) => {
+  const f = useCurrentFrame(); const t = 'A pet simulator with eggs'; const n = Math.floor(interpolate(f, [at + 10, at + 40], [0, t.length], clamp));
+  const imgs = ['img/game_moto.jpg', 'img/still_city.jpg', 'img/game_school.jpg', 'img/still_run.jpg', 'img/game_tower.jpg', 'img/game_neon.jpg'].slice(0, cols * 2);
+  return (
+    <div style={{width: '100%', height: '100%', background: '#F6F8FF', position: 'relative', overflow: 'hidden', fontFamily: FONT, boxSizing: 'border-box', padding: 22 * k}}>
+      <div style={{position: 'absolute', left: '-20%', right: '-20%', bottom: '-30%', height: '60%', borderRadius: '50%', background: BLUE, opacity: 0.5, filter: `blur(${50 * k}px)`}} />
+      <div style={{position: 'relative'}}>
+        <Img src={staticFile('logo-black.png')} style={{height: 20 * k, display: 'block'}} />
+        <div style={{fontSize: 34 * k, fontWeight: 600, letterSpacing: '-0.04em', color: '#0B0D14', marginTop: 26 * k, lineHeight: 1.05}}>What will you build?</div>
+        <div style={{marginTop: 18 * k, height: 62 * k, borderRadius: 31 * k, background: '#fff', boxShadow: '0 12px 34px rgba(20,40,160,.2)', display: 'flex', alignItems: 'center', padding: `0 ${8 * k}px 0 ${22 * k}px`, fontSize: 21 * k, color: '#15161D', fontWeight: 500}}>
+          <div style={{flex: 1, whiteSpace: 'nowrap', overflow: 'hidden'}}>{t.slice(0, n)}</div><div style={{width: 46 * k, height: 46 * k, borderRadius: 23 * k, background: BLUE, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none'}}><Icon name="arrow" size={24 * k} stroke={2.4} /></div>
+        </div>
+        <div style={{display: 'grid', gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: 12 * k, marginTop: 20 * k}}>
+          {imgs.map((s, i) => { const p = prog(f, at + 30 + i * 4, 18); return <Img key={s} src={staticFile(s)} style={{width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: 16 * k, display: 'block', opacity: p, transform: `translateY(${(1 - p) * 20}px)`, boxShadow: '0 10px 24px rgba(0,10,60,.25)'}} />; })}
+        </div>
+      </div>
+    </div>
+  );
+};
+export const Device: React.FC<{kind: 'phone' | 'tablet' | 'laptop'; s?: number; at?: number}> = ({kind, s = 1, at = 0}) => {
+  const bez = 'linear-gradient(160deg, #3A3F52, #12141C)'; const sh = '0 50px 120px rgba(0,6,50,.6), inset 0 0 0 2px rgba(255,255,255,.22)';
+  if (kind === 'phone') return (<div style={{width: 400 * s, height: 800 * s, borderRadius: 64 * s, padding: 14 * s, boxSizing: 'border-box', background: bez, boxShadow: sh, position: 'relative'}}><div style={{width: '100%', height: '100%', borderRadius: 52 * s, overflow: 'hidden'}}><div style={{height: 30 * s, background: '#F6F8FF'}} /><div style={{height: `calc(100% - ${30 * s}px)`}}><MiniApp k={s * 1.02} cols={2} at={at} /></div></div><div style={{position: 'absolute', left: '50%', top: 24 * s, width: 110 * s, height: 28 * s, marginLeft: -55 * s, borderRadius: 14 * s, background: '#0B0D14'}} /></div>);
+  if (kind === 'tablet') return (<div style={{width: 900 * s, height: 640 * s, borderRadius: 48 * s, padding: 20 * s, boxSizing: 'border-box', background: bez, boxShadow: sh}}><div style={{width: '100%', height: '100%', borderRadius: 30 * s, overflow: 'hidden'}}><MiniApp k={s * 1.25} cols={3} at={at} /></div></div>);
+  return (
+    <div style={{width: 920 * s}}>
+      <div style={{margin: '0 auto', width: 800 * s, height: 520 * s, borderRadius: `${30 * s}px ${30 * s}px 0 0`, padding: `${16 * s}px ${16 * s}px ${10 * s}px`, boxSizing: 'border-box', background: bez, boxShadow: sh}}><div style={{width: '100%', height: '100%', borderRadius: 16 * s, overflow: 'hidden'}}><MiniApp k={s * 1.1} cols={3} at={at} /></div></div>
+      <div style={{height: 30 * s, borderRadius: `${6 * s}px ${6 * s}px ${30 * s}px ${30 * s}px`, background: 'linear-gradient(180deg, #C9CEDD, #7C8296)', position: 'relative', boxShadow: '0 40px 80px rgba(0,6,50,.5)'}}><div style={{position: 'absolute', left: '50%', top: 0, width: 150 * s, height: 10 * s, marginLeft: -75 * s, borderRadius: `0 0 ${10 * s}px ${10 * s}px`, background: '#5E6477'}} /></div>
+    </div>
+  );
+};
