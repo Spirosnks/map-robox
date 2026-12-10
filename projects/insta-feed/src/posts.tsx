@@ -211,8 +211,8 @@ const Build: React.FC = () => (
 type Step = {title: string; sub: string; block: (f: number) => React.ReactNode};
 const SNOW = 'A Christmas snowmobile game: I collect gifts, race rivals and hit a turbo boost';
 const DECKS: Record<string, {tag: string; cover: string; coverSub: string; end: string; steps: Step[]; light?: boolean; plain?: boolean; coverArt?: () => React.ReactNode}> = {
-  carousel: {light: true, tag: 'The guide', cover: 'Build your\nRoblox game\nin 4 steps.', coverSub: 'Without writing a single line of code.', end: 'Your turn.', steps: [
-    {title: 'Find an idea\nthat already works', sub: 'TrackBlox shows you the games taking off right now.', block: () => <>{GAMES_D.map((g, i) => <Rise key={g.name} at={20 + i * 8} style={{marginBottom: 20}}><GameCard light g={g} at={20 + i * 8} i={i} /></Rise>)}</>},
+  carousel: {tag: 'The guide', cover: 'Build your\nRoblox game\nin 4 steps.', coverSub: 'Without writing a single line of code.', end: 'Your turn.', steps: [
+    {title: 'Find an idea\nthat already works', sub: 'TrackBlox shows you the games taking off right now.', block: () => <>{GAMES_D.map((g, i) => <Rise key={g.name} at={20 + i * 8} style={{marginBottom: 20}}><GameCard g={g} at={20 + i * 8} i={i} /></Rise>)}</>},
     {title: 'Describe your game\nin one sentence', sub: 'No code. Just write the way you talk.', block: (f) => <Prompt w={936} size={44} lines={3} text={SNOW} typed={interpolate(f, [24, 90], [0, SNOW.length], clamp)} />},
     {title: 'AI plans it\nand builds it', sub: 'Map, scripts, interface, sounds: all generated for you.', block: () => <div style={{marginTop: -40, transform: 'scale(.86)', transformOrigin: 'top left', width: 1088}}><Bento at={18} w={1088} /></div>},
     {title: 'Download and\npublish to Roblox', sub: 'One file, ready for Roblox Studio.', block: () => <ExportCard at={18} />},
@@ -229,11 +229,11 @@ const DECKS: Record<string, {tag: string; cover: string; coverSub: string; end: 
     {title: 'It builds your game\nfrom one sentence.', sub: 'Map, scripts, interface and sounds. No code.', block: () => <div style={{marginTop: -30, transform: 'scale(.86)', transformOrigin: 'top left', width: 1088}}><Bento at={18} w={1088} /></div>},
     {title: 'It makes your\nthumbnails too.', sub: 'And animated 3D models, ready for Roblox Studio.', block: () => <div style={{paddingTop: 30}}><ThumbTest at={18} /></div>},
   ]},
-  who: {light: true, plain: true, tag: 'Good question', cover: 'Who can use\nBuilblox?', coverSub: 'Short answer: anyone with an idea.', end: 'No code. No limits.', coverArt: () => <div style={{position: 'absolute', left: 72, top: 716, display: 'flex', alignItems: 'flex-end', gap: 30}}><Device kind="phone" s={0.39} at={10} /><Device kind="tablet" s={0.39} at={14} /><Device kind="laptop" s={0.39} at={18} /></div>, steps: [
+  who: {plain: true, tag: 'Good question', cover: 'Who can use\nBuilblox?', coverSub: 'Short answer: anyone with an idea.', end: 'No code. No limits.', coverArt: () => <div style={{position: 'absolute', left: 72, top: 716, display: 'flex', alignItems: 'flex-end', gap: 30}}><Device kind="phone" s={0.39} at={10} /><Device kind="tablet" s={0.39} at={14} /><Device kind="laptop" s={0.39} at={18} /></div>, steps: [
     {title: 'On your phone.', sub: 'Type your idea on the bus. The game builds while you ride.', block: () => <div style={{marginLeft: 268, marginTop: -110}}><Device kind="phone" s={0.98} at={16} /></div>},
     {title: 'On your tablet.', sub: 'Same Builblox, bigger screen.', block: () => <div style={{marginLeft: 18, marginTop: -70}}><Device kind="tablet" at={16} /></div>},
     {title: 'On your computer.', sub: 'Then open the game in Roblox Studio and publish it.', block: () => <div style={{marginLeft: 8, marginTop: -70}}><Device kind="laptop" at={16} /></div>},
-    {title: 'With zero coding\nexperience.', sub: 'If you can describe a game, you can make one.', block: () => <div style={{marginTop: 10}}><Chips light items={['No code', 'Any age', 'Any idea']} on={0} at={18} /><div style={{marginTop: 40, marginLeft: 131, transform: 'scale(.72)', transformOrigin: 'top left', width: 936}}><Bento at={22} /></div></div>},
+    {title: 'With zero coding\nexperience.', sub: 'If you can describe a game, you can make one.', block: () => <div style={{marginTop: 10}}><Chips items={['No code', 'Any age', 'Any idea']} on={0} at={18} /><div style={{marginTop: 40, marginLeft: 131, transform: 'scale(.72)', transformOrigin: 'top left', width: 936}}><Bento at={22} /></div></div>},
   ]},
   find: {tag: 'Step by step', cover: 'How to find\na viral\nRoblox game.', coverSub: '5 steps. About 5 minutes.', end: 'Your turn.', coverArt: () => <div style={{position: 'absolute', left: 72, bottom: 170, display: 'flex', gap: 16}}>{[1, 2, 3, 4, 5].map((n) => <Rise key={n} at={18 + n * 4}><Glass w={116} r={36} tint={0.16}><div style={{fontFamily: FONT, fontSize: 62, fontWeight: 600, color: '#fff', letterSpacing: '-0.04em'}}>{n}</div></Glass></Rise>)}</div>, steps: [
     {title: 'Open TrackBlox.', sub: 'It tracks 400,000+ Roblox games: players, revenue and growth.', block: () => <Rise at={18}><Prompt w={860} text="Search 400,000+ Roblox games" typed={99} lines={1} /></Rise>},
@@ -294,11 +294,11 @@ const REVIEWS = [
   {name: 'Skyzo', since: 'Customer for 2 months', n: 5, img: 'img/rev/r15.jpg', text: "Four games published, two really took off. One is at 74,000 visits and pays for itself. I hadn't shipped anything in three years."},
 ];
 const Reviews: React.FC = () => (
-  <AbsoluteFill><Aurora shape="lrise" base="#F6F8FF" lift={10} />
+  <AbsoluteFill><Aurora shape="rise" lift={10} />
     <AbsoluteFill style={{padding: '84px 72px 0'}}>
-      <Rise at={0}><Tag dark><Mark h={24} dark />Reviews</Tag></Rise>
-      <Rise at={6}><H size={100} color="#0B0D14" style={{marginTop: 30}}>{'They say it better\nthan we do.'}</H></Rise>
-      <Rise at={14}><div style={{display: 'flex', alignItems: 'center', gap: 18, marginTop: 26, fontFamily: FONT, fontSize: 30, color: 'rgba(11,13,20,.66)'}}><Stars n={5} size={38} at={16} />Verified reviews from builblox.com</div></Rise>
+      <Rise at={0}><Tag><Mark h={24} />Reviews</Tag></Rise>
+      <Rise at={6}><H size={100} style={{marginTop: 30}}>{'They say it better\nthan we do.'}</H></Rise>
+      <Rise at={14}><div style={{display: 'flex', alignItems: 'center', gap: 18, marginTop: 26, fontFamily: FONT, fontSize: 30, color: 'rgba(255,255,255,.8)'}}><Stars n={5} size={38} at={16} />Verified reviews from builblox.com</div></Rise>
     </AbsoluteFill>
     {REVIEWS.map((r, i) => <Rise key={r.name} at={24 + i * 12} y={90} style={{position: 'absolute', left: 72 + [0, 26, 0][i], top: 470 + [0, 284, 524][i]}}><ReviewCard r={r} at={24 + i * 12} w={910} tilt={[-1.2, 1, -0.8][i]} /></Rise>)}
   </AbsoluteFill>
@@ -521,7 +521,7 @@ const TopSlide: React.FC<{i: number}> = ({i}) => {
 [0, 1, 2, 3, 4, 5, 6].forEach((i) => { POSTS[`top5-${i + 1}`] = () => <TopSlide i={i} />; });
 
 /* the profile as it would look: stills stay still, motion posts and reels play in the grid, then the page scrolls */
-const GRID: [string, 'v' | 'i', string][] = [['what', 'i', 'car'], ['post-13', 'v', 'reel'], ['reel-1', 'v', 'reel'], ['who', 'i', 'car'], ['post-9', 'v', 'reel'], ['post-12', 'v', 'reel'], ['reel-3', 'v', 'reel'], ['steps', 'i', 'car'], ['post-11', 'v', 'reel'], ['post-2', 'v', 'reel'], ['find', 'i', 'car'], ['post-10', 'v', 'reel'], ['reel-2', 'v', 'reel'], ['post-7', 'v', 'reel'], ['top5', 'i', 'car']];
+const GRID: [string, 'v' | 'i', string][] = [['what', 'i', 'car'], ['post-13', 'v', 'reel'], ['reel-1', 'v', 'reel'], ['who', 'i', 'car'], ['post-9', 'v', 'reel'], ['post-12', 'v', 'reel'], ['post-2', 'v', 'reel'], ['steps', 'i', 'car'], ['reel-3', 'v', 'reel'], ['find', 'i', 'car'], ['post-11', 'v', 'reel'], ['post-10', 'v', 'reel'], ['reel-2', 'v', 'reel'], ['post-7', 'v', 'reel'], ['top5', 'i', 'car']];
 export const Profile: React.FC = () => {
   const f = useCurrentFrame(); const TW = 356, TH = 445, G = 6;
   const y = interpolate(f, [110, 250], [0, -1010], {...clamp, easing: ease});
