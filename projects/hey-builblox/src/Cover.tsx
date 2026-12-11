@@ -45,3 +45,22 @@ export const Cover: React.FC<{fr?: boolean}> = ({fr}) => (
     </div>
   </AbsoluteFill>
 );
+
+/* Minimal cover: the two marks in blue, "Build it.", a voice wave. Content sits inside the 4:5 centre the feed shows. */
+const BARS = [14, 22, 34, 20, 46, 70, 38, 96, 56, 128, 76, 150, 92, 120, 60, 104, 44, 78, 30, 54, 22, 36, 16, 24, 12];
+export const CoverSimple: React.FC = () => (
+  <AbsoluteFill style={{background: '#04050A', fontFamily: SANS, color: '#fff'}}>
+    <div style={{position: 'absolute', inset: 0, background: 'radial-gradient(820px 760px at 50% 40%, rgba(51,95,255,0.62), transparent 72%), radial-gradient(700px 520px at 50% 82%, rgba(43,85,245,0.35), transparent 70%)'}} />
+    <div style={{position: 'absolute', left: 0, right: 0, top: 470, height: 360}}>
+      <Img src={staticFile('thumbs/bb-app.png')} style={{position: 'absolute', left: 250, top: 0, width: 320, height: 320, borderRadius: 78, transform: 'rotate(-8deg)', boxShadow: '0 0 120px rgba(51,95,255,0.95), 0 40px 80px -24px #000', border: '3px solid rgba(255,255,255,0.35)'}} />
+      <div style={{position: 'absolute', left: 510, top: 40, width: 320, height: 320, borderRadius: 78, transform: 'rotate(8deg)', background: 'linear-gradient(160deg,#6E92FF,#2447E6)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 120px rgba(51,95,255,0.95), 0 40px 80px -24px #000', border: '3px solid rgba(255,255,255,0.45)'}}><RobloxMark size={196} color="#fff" /></div>
+    </div>
+    <div style={{position: 'absolute', left: 0, right: 0, top: 900, textAlign: 'center', fontSize: 236, fontWeight: 700, letterSpacing: '-0.06em', lineHeight: 1, textShadow: '0 10px 60px rgba(0,0,0,0.6)'}}>Build <span style={{background: 'linear-gradient(180deg,#DCE5FF,#7C9DFF)', WebkitBackgroundClip: 'text', color: 'transparent', filter: 'drop-shadow(0 0 40px rgba(79,116,255,0.8))'}}>it.</span></div>
+    <div style={{position: 'absolute', left: 0, right: 0, top: 1240, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 34}}>
+      <div style={{width: 118, height: 118, borderRadius: 59, background: 'linear-gradient(180deg,#5B82FF,#2B55F5)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 60px rgba(51,95,255,0.95)', flexShrink: 0}}>
+        <svg width={60} height={60} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round"><rect x={9} y={2.5} width={6} height={11} rx={3} /><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5" /></svg>
+      </div>
+      <div style={{display: 'flex', alignItems: 'center', gap: 10, height: 160}}>{BARS.map((h, i) => <div key={i} style={{width: 11, height: h, borderRadius: 6, background: 'linear-gradient(180deg,#fff,#7C9DFF)', opacity: 0.55 + 0.45 * (h / 150), boxShadow: '0 0 18px rgba(124,157,255,0.8)'}} />)}</div>
+    </div>
+  </AbsoluteFill>
+);
