@@ -7,7 +7,9 @@ import {T, W, LANG, CLIP, DURATION} from './t';
    four games built with it → every device → the choice. French and English: X picks the wording. */
 const FR = (LANG as string) === 'fr';
 function X<V>(en: V, fr: V): V { return FR ? fr : en; }
-const at = (k: string, i: number) => W[k][Math.min(i, W[k].length - 1)];
+/* cue words are indexed on the French lines; the English lines put some of them elsewhere */
+const EN_IDX: Record<string, Record<number, number>> = {v3: {4: 2}, v4: {2: 4}, p2: {7: 8}, p3: {12: 11}, v5: {3: 5, 5: 8, 9: 11}, v7: {12: 11}, v13: {2: 3}};
+const at = (k: string, i0: number) => { const i = (LANG as string) === 'fr' ? i0 : EN_IDX[k]?.[i0] ?? i0; return W[k][Math.min(i, W[k].length - 1)]; };
 const RED = '#FF3B4E', GOLD = '#FFB020';
 const MONO = 'ui-monospace, "DejaVu Sans Mono", Menlo, monospace';
 const Cube: React.FC<{size: number; style?: React.CSSProperties}> = ({size, style}) => <Img src={staticFile('builblox-cube.png')} style={{width: size, height: size, objectFit: 'contain', ...style}} />;
