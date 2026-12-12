@@ -104,11 +104,11 @@ const over = (f: number) => (
     {/* hook */}
     {f >= 132 && f < 232 ? <Top y={372}><In f={f} at={132} out={232}><Tag light={false} style={{height: 72, fontSize: 38, padding: '0 28px'}}><Emo c="⏳" size={38} style={{transform: `rotate(${Math.sin(f / 5) * 12}deg)`}} /> <span style={{fontVariantNumeric: 'tabular-nums'}}>23 : 59 : {String(59 - Math.floor((f - 132) / 30) % 60).padStart(2, '0')}</span></Tag></In></Top> : null}
 
-    {/* "ce jeu Roblox là": the game being played, where her finger points */}
-    {f >= 243 && f < 332 ? (
-      <In f={f} at={243} out={345} style={{position: 'absolute', left: 30, top: 560}}>
+    {/* "ce jeu Roblox là": a recent game's thumbnail, where her finger points */}
+    {f >= 243 && f < 334 ? (
+      <In f={f} at={243} out={334} style={{position: 'absolute', left: 30, top: 560}}>
         <div style={{width: 500, height: 281, borderRadius: 30, overflow: 'hidden', border: '4px solid #fff', boxShadow: '0 0 70px rgba(79,116,255,0.7), 0 30px 70px -20px #000', transform: 'rotate(-4deg)', background: '#000'}}>
-          <Sequence from={243} durationInFrames={95} layout="none"><OffthreadVideo muted src={staticFile('clips/elle_play.mp4')} style={{width: 500, height: 281, objectFit: 'cover', display: 'block'}} /></Sequence>
+          <Img src={staticFile('cap/elle_thumb.jpg')} style={{width: 500, height: 281, objectFit: 'cover', display: 'block', transform: `scale(${1.04 + 0.05 * ci(f, [243, 334], [0, 1])})`}} />
         </div>
       </In>
     ) : null}
