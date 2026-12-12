@@ -1,5 +1,6 @@
 import React from 'react';
 import {Composition} from 'remotion';
+import {Launch, LAUNCH_DUR} from './Launch';
 import {POSTS, Post, Profile, Reel, Reel3D, ReelTrack} from './posts';
 
 export const Root: React.FC = () => (
@@ -9,5 +10,6 @@ export const Root: React.FC = () => (
     <Composition id="reel-2-3d-model" component={Reel3D} width={1080} height={1920} fps={30} durationInFrames={300} />
     <Composition id="reel-3-trackblox" component={ReelTrack} width={1080} height={1920} fps={30} durationInFrames={340} />
     <Composition id="profile-mockup" component={Profile} width={1080} height={1920} fps={30} durationInFrames={290} />
+    <Composition id="launch-model" component={Launch} width={1920} height={1080} fps={30} durationInFrames={LAUNCH_DUR} />
   </>
 );
