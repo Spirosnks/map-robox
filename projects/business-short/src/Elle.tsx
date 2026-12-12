@@ -74,8 +74,8 @@ const over = (f: number) => (
     {f >= 420 && f < 527 ? <Top><In f={f} at={420} out={527}><Pill f={f} at={420} text="builblox.com" type /></In><In f={f} at={481} out={527}><Tag><Emo c="📈" size={30} /> TrackBlox</Tag></In></Top> : null}
     {f >= 549 && f < 662 ? <Top><In f={f} at={549} out={662}><Box style={{padding: '18px 30px', borderRadius: 28, display: 'flex', alignItems: 'center', gap: 16, fontSize: 44, fontWeight: 700}}><Emo c="📅" size={48} />Date · <span style={{color: SKY}}>30 derniers jours</span></Box></In></Top> : null}
     {f >= 696 && f < 751 ? <Top><In f={f} at={696} out={751}><Big cap="Sorti il y a seulement" w={560} size={104}>24 h</Big></In></Top> : null}
-    {f >= 756 && f < 839 ? <Top><In f={f} at={756} out={839}><Big cap={<><Emo c="👥" size={26} /> Visites</>} w={620} size={112}><Roll text="17" f={f} at={760} gap={3} dur={16} /> M</Big></In></Top> : null}
-    {f >= 845 && f < 924 ? <Top><In f={f} at={845} out={924}><Big cap={<><Emo c="💰" size={26} /> Ses revenus</>} w={720} size={104} color={GREEN}>≈ <Roll text="40 000" f={f} at={880} gap={1.5} dur={16} /> €<span style={{fontSize: 40, color: '#fff'}}> / mois</span></Big></In></Top> : null}
+    {f >= 756 && f < 839 ? <Top><In f={f} at={762} out={839}><Big cap={<><Emo c="👥" size={26} /> Visites</>} w={620} size={112}><Roll text="17" f={f} at={763} gap={2} dur={12} /> M</Big></In></Top> : null}
+    {f >= 845 && f < 924 ? <Top><In f={f} at={845} out={886}><Tag><Emo c="💰" size={30} /> Ses revenus</Tag></In><In f={f} at={886} out={924}><Big cap={<><Emo c="💰" size={26} /> Ses revenus</>} w={720} size={104} color={GREEN}>≈ <Roll text="40 000" f={f} at={887} gap={1} dur={12} /> €<span style={{fontSize: 40, color: '#fff'}}> / mois</span></Big></In></Top> : null}
 
     {/* finger up again: the three steps, above her */}
     {f >= 1025 && f < 1176 ? (
@@ -103,15 +103,15 @@ const over = (f: number) => (
     {f >= 1500 && f < 1582 ? <Top y={96}><In f={f} at={1500} out={1582}>{f < 1550 ? <Tag><Emo c="🎟" size={30} /> Ajoute des Game Pass</Tag> : <div style={{display: 'flex', alignItems: 'center', gap: 12, height: 64, padding: '0 26px', borderRadius: 32, background: '#12B76A', fontSize: 32, fontWeight: 700, transform: `scale(${0.85 + 0.15 * sp(f, 1550, 9, 240)})`, boxShadow: '0 0 40px rgba(18,183,106,0.8)'}}><Roblox size={32} />Publie sur Roblox ✓</div>}</In></Top> : null}
 
     {/* the two figures, then the address */}
-    {f >= 1590 && f < 1722 ? <Top y={140}><In f={f} at={1590} out={1722}><Big cap={<><Roblox size={22} color="#8D91A6" /> Roblox a versé · en 1 an</>} w={760} size={150}><Roll text="1,7" f={f} at={1640} gap={5} dur={18} /> Md $</Big></In><In f={f} at={1692} out={1722}><Tag><Emo c="🎮" size={30} /> aux créateurs de jeux</Tag></In></Top> : null}
-    {f >= 1726 && f < 1843 ? <Top y={140}><In f={f} at={1726} out={1843}><Big cap={<><Emo c="🏆" size={26} /> Top 1 000 des jeux Roblox</>} w={760} size={132} color={GREEN}>≈ <Roll text="1" f={f} at={1812} gap={2} dur={14} /> M €<span style={{fontSize: 44, color: '#fff'}}> / an</span></Big></In></Top> : null}
+    {f >= 1590 && f < 1722 ? <Top y={140}><In f={f} at={1590} out={1636}><Tag><Emo c="📅" size={30} /> En seulement 1 an</Tag></In><In f={f} at={1636} out={1722}><Big cap={<><Roblox size={22} color="#8D91A6" /> Roblox a versé · en 1 an</>} w={760} size={150}><Roll text="1,7" f={f} at={1637} gap={2} dur={12} /> Md $</Big></In><In f={f} at={1692} out={1722}><Tag><Emo c="🎮" size={30} /> aux créateurs de jeux</Tag></In></Top> : null}
+    {f >= 1726 && f < 1843 ? <Top y={140}><In f={f} at={1726} out={1806}><Tag><Emo c="🏆" size={30} /> Top 1 000 des jeux Roblox</Tag></In><In f={f} at={1806} out={1843}><Big cap={<><Emo c="🏆" size={26} /> Top 1 000 des jeux Roblox</>} w={760} size={132} color={GREEN}>≈ <Roll text="1" f={f} at={1807} gap={1} dur={10} /> M €<span style={{fontSize: 44, color: '#fff'}}> / an</span></Big></In></Top> : null}
     {f >= 1846 ? <Top y={170}><In f={f} at={1846}><Logo b="builblox" size={150} style={{boxShadow: '0 0 90px rgba(79,116,255,0.9)', borderRadius: 36}} /></In><In f={f} at={1852}><Pill f={f} at={1852} text="builblox.com" /></In></Top> : null}
   </>
 );
 
 const SFX: [string, number, number][] = [['s_pop', 39, 0.24], ['s_tap', 132, 0.2], ['s_swish2', 243, 0.2], ['s_pop', 247, 0.22], ['s_chime', 340, 0.24], ['s_swish1', 420, 0.18], ['s_pop', 481, 0.2], ['s_tap', 549, 0.24],
-  ['s_pop', 696, 0.22], ['s_ding', 776, 0.18], ['s_chime', 896, 0.22], ['s_pop', 1027, 0.24], ['s_pop', 1056, 0.24], ['s_pop', 1126, 0.24], ['s_swish3', 1185, 0.16], ['s_tap', 1217, 0.24], ['s_swish2', 1310, 0.18],
-  ['s_chime', 1398, 0.26], ['s_thump', 1476, 0.26], ['s_pop', 1500, 0.2], ['s_ding', 1550, 0.2], ['s_swish1', 1590, 0.18], ['s_chime', 1658, 0.24], ['s_swish2', 1726, 0.18], ['s_chime', 1826, 0.22], ['s_pop', 1846, 0.22]];
+  ['s_pop', 696, 0.22], ['s_ding', 766, 0.18], ['s_chime', 890, 0.22], ['s_pop', 1027, 0.24], ['s_pop', 1056, 0.24], ['s_pop', 1126, 0.24], ['s_swish3', 1185, 0.16], ['s_tap', 1217, 0.24], ['s_swish2', 1310, 0.18],
+  ['s_chime', 1398, 0.26], ['s_thump', 1476, 0.26], ['s_pop', 1500, 0.2], ['s_ding', 1550, 0.2], ['s_pop', 1590, 0.18], ['s_chime', 1640, 0.24], ['s_pop', 1726, 0.18], ['s_chime', 1810, 0.22], ['s_pop', 1846, 0.22]];
 
 export const Elle: React.FC = () => {
   const f = useCurrentFrame();
