@@ -100,7 +100,7 @@ const S34: React.FC<{f: number}> = ({f}) => {
   return (
     <AbsoluteFill style={{fontFamily: FONT}}><Grid /><Glow f={f} power={0.35} y={96} />
       <AbsoluteFill style={{transform: `scale(${zoom})`, transformOrigin: '22% 72%'}}>
-        <div style={{position: 'absolute', left: 0, right: 0, top: 150, display: 'flex', justifyContent: 'center', opacity: inn}}><Kin key={head} text={head} f={f} at={f < 255 ? 122 : 256} size={150} /></div>
+        <div style={{position: 'absolute', left: 0, right: 0, top: 150, display: 'flex', justifyContent: 'center', opacity: inn * (f < 255 ? 1 - ci(f, [148, 158], [0, 1]) : 1)}}><Kin key={head} text={head} f={f} at={f < 255 ? 122 : 256} size={150} /></div>
         <div style={{position: 'absolute', left: 270, top: 430, opacity: Math.min(1, inn * 1.3), transform: `translateY(${(1 - inn) * 120}px)`}}><Box f={f} /></div>
         <Cursor x={cx} y={cy} press={press} />
       </AbsoluteFill>
