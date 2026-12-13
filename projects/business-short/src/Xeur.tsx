@@ -10,7 +10,7 @@ const cfg: Cfg = {
   hot: /^(7|000|euros|mois|heures|jour|rien|enregistre|builblox\.com|TrackBlox|jours|explose|joueurs|actifs|10K|coder|l'IA|Builblox|idée|construit|Studio|testes|publies|paie|Pass|jouent|top|million|monde)[.,?!»]*$/i,
   splits: [[264, 526], [659, 870], [876, 970], [974, 1060]],
   sfx: [['s_alert', 0, 0.5], ['s_swish2', 104, 0.18], ['s_thump', 167, 0.24], ['s_swish3', 264, 0.2], ['s_swish1', 316, 0.16], ['s_tap', 355, 0.26], ['s_swish2', 420, 0.18], ['s_pop', 454, 0.22], ['s_chime', 506, 0.22], ['s_thump', 529, 0.26], ['s_thump', 629, 0.24],
-    ['s_swish3', 659, 0.2], ['s_tap', 722, 0.26], ['s_swish1', 764, 0.16], ['s_chime', 845, 0.22], ['s_swish2', 876, 0.2], ['s_pop', 922, 0.22], ['s_pop', 953, 0.22], ['s_swish3', 974, 0.18], ['s_chime', 1041, 0.24], ['s_thump', 1064, 0.28]],
+    ['s_swish3', 659, 0.2], ['s_tap', 722, 0.26], ['s_swish1', 764, 0.16], ['s_chime', 845, 0.22], ['s_swish2', 876, 0.2], ['s_pop', 922, 0.22], ['s_pop', 953, 0.22], ['s_swish3', 974, 0.18], ['s_chime', 1033, 0.24], ['s_thump', 1064, 0.28]],
 };
 const panel = (f: number) => {
   if (f < 420) return (
@@ -41,8 +41,8 @@ const panel = (f: number) => {
   if (f < 970) return <Paid f={f} at={878} out={969} a={920} b={951} />;
   return (
     <Stage>
-      <In f={f} at={976} out={1060}><Big cap={<><Emo c="🏆" size={26} /> Top 1 000 des jeux Roblox</>} color={GREEN} w={760} size={150}>≈ <Roll text="1" f={f} at={1037} gap={2} dur={12} /> M<span style={{fontSize: 54, color: '#fff'}}> / an</span></Big></In>
-      <In f={f} at={1016} out={1060}><Tag><Emo c="💰" size={30} /> en moyenne, par jeu</Tag></In>
+      <In f={f} at={976} out={1029}><Tag><Emo c="🏆" size={30} /> Top 1 000 des jeux Roblox</Tag></In>
+      <In f={f} at={1030} out={1060}><Big cap={<><Emo c="🏆" size={26} /> Top 1 000 des jeux Roblox</>} color={GREEN} w={760} size={150}>≈ <Roll text="1" f={f} at={1031} gap={1} dur={10} /> M<span style={{fontSize: 54, color: '#fff'}}> / an</span></Big></In>
     </Stage>
   );
 };

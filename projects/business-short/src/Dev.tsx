@@ -13,7 +13,7 @@ const cfg: Cfg = {
   splits: [[203, 322], [385, 737], [742, 843], [891, 1072]],
   sfx: [['s_alert', 0, 0.5], ['s_swish2', 86, 0.18], ['s_thump', 142, 0.24], ['s_swish3', 203, 0.2], ['s_pop', 216, 0.22], ['s_pop', 277, 0.22], ['s_pop', 301, 0.22], ['s_thump', 325, 0.24],
     ['s_swish1', 385, 0.2], ['s_pop', 409, 0.2], ['s_ding', 467, 0.2], ['s_swish2', 484, 0.18], ['s_tap', 533, 0.3], ['s_tap', 560, 0.26], ['s_swish3', 566, 0.18], ['s_ding', 600, 0.16], ['s_ding', 611, 0.16], ['s_ding', 622, 0.16], ['s_ding', 633, 0.16],
-    ['s_swish1', 640, 0.18], ['s_chime', 727, 0.24], ['s_swish2', 742, 0.2], ['s_pop', 761, 0.22], ['s_pop', 782, 0.22], ['s_chime', 827, 0.22], ['s_thump', 846, 0.26], ['s_swish3', 891, 0.2], ['s_chime', 925, 0.2], ['s_pop', 971, 0.2], ['s_swish1', 1009, 0.16], ['s_chime', 1048, 0.24], ['s_thump', 1076, 0.3], ['s_ding', 1106, 0.18]],
+    ['s_swish1', 640, 0.18], ['s_chime', 727, 0.24], ['s_swish2', 742, 0.2], ['s_pop', 761, 0.22], ['s_pop', 782, 0.22], ['s_chime', 827, 0.22], ['s_thump', 846, 0.26], ['s_swish3', 891, 0.2], ['s_chime', 925, 0.2], ['s_pop', 971, 0.2], ['s_chime', 1038, 0.24], ['s_thump', 1076, 0.3], ['s_ding', 1106, 0.18]],
 };
 
 /* a phone-shaped tile that plays a vertical clip, with the TikTok mark */
@@ -114,15 +114,15 @@ const panel = (f: number) => {
       <In f={f} at={813} out={842} hold><Box style={{width: 640, padding: '22px 26px', display: 'flex', alignItems: 'center', gap: 18, fontSize: 38, fontWeight: 700, fontFamily: SANS, boxSizing: 'border-box', border: '2px solid rgba(31,212,135,0.7)'}} beam={GREEN}><Roblox size={46} />Roblox te rémunère<span style={{flex: 1}} /><Emo c="💰" size={56} style={{transform: `rotate(${Math.sin(f / 5) * 10}deg)`}} /></Box></In>
     </Stage>
   );
-  if (f < 1009) return (
+  if (f < 1034) return (
     <Stage>
-      <In f={f} at={893} out={1008}><Big cap={<><Emo c="🏆" size={26} /> Top 1 000 des jeux Roblox</>} w={700} size={170}>1 / 3</Big></In>
-      <In f={f} at={967} out={1008}><Tag><Emo c="🗓" size={30} /> sortis il y a moins de 3 mois</Tag></In>
+      <In f={f} at={893} out={1033}><Big cap={<><Emo c="🏆" size={26} /> Top 1 000 des jeux Roblox</>} w={700} size={170}>1 / 3</Big></In>
+      <In f={f} at={967} out={1033}><Tag><Emo c="🗓" size={30} /> sortis il y a moins de 3 mois</Tag></In>
     </Stage>
   );
   return (
     <Stage>
-      <In f={f} at={1011} out={1072}><Big cap="Ils gagnent en moyenne" color={GREEN} w={760} size={150}>+ <Roll text="1" f={f} at={1042} gap={2} dur={12} /> M<span style={{fontSize: 54, color: '#fff'}}> / an</span></Big></In>
+      <In f={f} at={1035} out={1072}><Big cap="Ils gagnent en moyenne" color={GREEN} w={760} size={150}>+ <Roll text="1" f={f} at={1036} gap={1} dur={10} /> M<span style={{fontSize: 54, color: '#fff'}}> / an</span></Big></In>
     </Stage>
   );
 };
