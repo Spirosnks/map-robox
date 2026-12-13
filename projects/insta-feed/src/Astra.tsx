@@ -89,29 +89,34 @@ const Pixels: React.FC<{p: number; color?: string; cell?: number}> = ({p, color 
   return <AbsoluteFill>{Array.from({length: cols * rows}).map((_, i) => rnd(i) < p ? <div key={i} style={{position: 'absolute', left: (i % cols) * cell, top: Math.floor(i / cols) * cell, width: cell, height: cell, background: i % 5 === 0 ? B2 : i % 7 === 0 ? '#fff' : color, opacity: 0.55 + 0.45 * rnd(i + 11)}} /> : null)}</AbsoluteFill>;
 };
 
-/* 1 · title over gameplay (0-116): brand line, the model's name in heavy italics, a glitch halfway, dots in and out */
+/* 1 · title (0-116): a clean lockup on a soft light background, Builblox × GPT-6 Astra, with blue cubes drifting through */
+const Cube: React.FC<{size: number}> = ({size}) => <svg width={size} height={size * 1.12} viewBox="0 0 100 112"><polygon points="50,2 98,28 50,54 2,28" fill="#A9BCFF" /><polygon points="2,28 50,54 50,110 2,84" fill="#3A63FF" /><polygon points="98,28 50,54 50,110 98,84" fill="#2443C9" /></svg>;
+const CUBES: [number, number, number, number, number][] = [[250, 230, 120, 0, 1], [1610, 190, 90, 3, 2], [1480, 800, 190, 9, 3], [330, 830, 70, 2, 4], [960, 120, 54, 5, 5], [1790, 560, 60, 0, 6], [120, 560, 230, 14, 7], [1120, 930, 80, 4, 8], [700, 250, 44, 0, 9]];
+const Blur: React.FC<{f: number; at: number; children: React.ReactNode; style?: React.CSSProperties}> = ({f, at, children, style}) => { const p = ci(f, [at, at + 16], [0, 1]); return <div style={{opacity: p, filter: `blur(${(1 - p) * 18}px)`, transform: `translateY(${(1 - p) * 14}px)`, ...style}}>{children}</div>; };
 const Title: React.FC<{f: number}> = ({f}) => {
-  const inn = sp(f, 10, 15, 130), g = Math.max(li(f, [10, 14, 26], [0, 1, 0]), li(f, [60, 63, 70], [0, 1, 0])), out = ci(f, [100, 116], [0, 1]);
-  const word = (t: string, size: number) => (
-    <div style={{fontSize: size, fontWeight: 800, fontStyle: 'italic', letterSpacing: '-0.05em', lineHeight: 0.92, whiteSpace: 'nowrap', textShadow: `${-10 * g - 2}px 0 rgba(255,40,110,${0.35 + 0.5 * g}), ${10 * g + 2}px 0 rgba(60,220,255,${0.35 + 0.5 * g}), 0 0 80px rgba(58,99,255,.8)`}}>
-      {Array.from(t).map((ch, i) => { const p = sp(f, 8 + i * 1.6, 13, 170); return <span key={i} style={{display: 'inline-block', whiteSpace: 'pre', opacity: Math.min(1, p * 1.6), transform: `translateX(${(1 - p) * 160}px) skewX(${(1 - p) * -30}deg)`, filter: `blur(${(1 - p) * 14}px)`}}>{ch}</span>; })}
-    </div>
-  );
+  const out = ci(f, [98, 116], [0, 1]), drift = li(f, [0, 116], [0, 1]);
   return (
-    <AbsoluteFill style={{background: '#000', color: '#fff'}}>
-      <AbsoluteFill style={{transform: `scale(${1.12 + 0.08 * li(f, [0, 116], [0, 1]) + 0.5 * out})`, filter: `blur(${out * 24}px)`}}>
-        <OffthreadVideo muted src={staticFile(PLAY.c)} startFrom={20} style={{width: 1920, height: 1080, objectFit: 'cover', filter: 'saturate(1.25) brightness(.6)'}} />
+    <AbsoluteFill style={{background: '#FAFAF8', fontFamily: FONT, color: INK, overflow: 'hidden'}}>
+      {[[300 + 260 * drift, 180, 900, 'rgba(58,99,255,.42)'], [1650 - 300 * drift, 900 - 120 * drift, 1000, 'rgba(124,157,255,.5)'], [1500, 80 + 100 * drift, 700, 'rgba(160,120,255,.26)'], [200, 1000 - 160 * drift, 760, 'rgba(90,200,255,.3)']].map(([x, y, d, c], i) => <div key={i} style={{position: 'absolute', left: (x as number) - (d as number) / 2, top: (y as number) - (d as number) / 2, width: d as number, height: d as number, borderRadius: '50%', background: `radial-gradient(closest-side, ${c}, transparent)`, opacity: li(f, [0, 14], [0, 1])}} />)}
+      <AbsoluteFill style={{transform: `scale(${1 + 0.05 * drift + 1.6 * out})`, filter: `blur(${out * 22}px)`, opacity: 1 - li(f, [106, 116], [0, 1])}}>
+        {CUBES.map(([x, y, size, blur, k], i) => { const p = spring({frame: f - i * 2, fps: 30, config: {damping: 18, stiffness: 60, mass: 1}}), dx = x < 960 ? -1 : 1; return (
+          <div key={i} style={{position: 'absolute', left: x - size / 2 + dx * (1 - p) * 700 + Math.sin(f / 26 + k) * 26 + (k % 3 === 0 ? -dx * drift * 120 : 0), top: y - size / 2 + Math.cos(f / 22 + k * 2) * 22 - drift * 30 * (k % 2 ? 1 : -1), filter: `blur(${blur}px)`, transform: `rotate(${Math.sin(f / 30 + k) * 14 + k * 20}deg)`, opacity: Math.min(1, p * 1.4) * (blur > 8 ? 0.85 : 1)}}><Cube size={size} /></div>
+        ); })}
+        <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center'}}>
+          <div style={{display: 'flex', alignItems: 'flex-start', gap: 44}}>
+            <div style={{display: 'flex', flexDirection: 'column', alignItems: 'flex-end'}}>
+              <Blur f={f} at={12} style={{display: 'flex', alignItems: 'center', gap: 22, fontSize: 132, fontWeight: 600, letterSpacing: '-0.045em', lineHeight: 1}}><Bb size={124} />Builblox</Blur>
+              <Blur f={f} at={26} style={{fontSize: 50, fontWeight: 700, letterSpacing: '0.04em', marginTop: 2}}>STUDIO</Blur>
+            </div>
+            <Blur f={f} at={38} style={{fontSize: 96, fontWeight: 300, lineHeight: '132px', color: '#6B7080'}}>×</Blur>
+            <div style={{display: 'flex', flexDirection: 'column', alignItems: 'flex-end'}}>
+              <Blur f={f} at={46} style={{display: 'flex', alignItems: 'center', gap: 22, fontSize: 132, fontWeight: 600, letterSpacing: '-0.045em', lineHeight: 1}}><Oa size={116} />GPT-6</Blur>
+              <Blur f={f} at={60} style={{fontSize: 50, fontWeight: 700, letterSpacing: '0.16em', marginTop: 2, color: B}}>ASTRA</Blur>
+            </div>
+          </div>
+        </AbsoluteFill>
       </AbsoluteFill>
-      <AbsoluteFill style={{background: 'radial-gradient(70% 60% at 50% 42%, rgba(58,99,255,.30), rgba(0,0,0,.6))'}} />
-      <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', transform: `rotate(${-2.5 + 3 * g}deg) skewX(${-6 * g}deg) scale(${0.9 + 0.1 * inn + 0.9 * out})`, filter: `blur(${out * 18}px)`, opacity: 1 - li(f, [108, 116], [0, 1])}}>
-        <div style={{display: 'flex', alignItems: 'center', gap: 22, fontSize: 64, fontWeight: 600, letterSpacing: '-0.03em', color: B2, marginBottom: 24, opacity: sp(f, 4), transform: `translateY(${(1 - sp(f, 4)) * 30}px)`}}><Bb size={72} />Builblox<span style={{color: '#fff', opacity: 0.7, fontWeight: 400, margin: '0 6px'}}>×</span><Oa size={66} light /><span style={{color: '#fff'}}>OpenAI</span></div>
-        {word('GPT-6 ASTRA', 250)}
-        <div style={{fontSize: 56, fontWeight: 500, letterSpacing: '-0.02em', marginTop: 30, opacity: sp(f, 34), transform: `translateY(${(1 - sp(f, 34)) * 24}px)`}}>now builds your <b style={{fontWeight: 800}}>Roblox games</b></div>
-        <div style={{marginTop: 64, height: 70, padding: '0 32px', borderRadius: 35, background: B, fontSize: 32, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 12, opacity: li(f, [58, 66], [0, 1]) * (0.78 + 0.22 * Math.sin(f / 3)), boxShadow: '0 0 50px rgba(58,99,255,.9)', transform: `scale(${1 + 0.12 * li(f, [92, 96, 100], [0, 1, 0])})`}}>Press <span style={{background: '#fff', color: B, borderRadius: 10, padding: '2px 12px', fontWeight: 800}}>B</span> to build</div>
-      </AbsoluteFill>
-      <AbsoluteFill style={{backgroundImage: `radial-gradient(${B2} 2.6px, transparent 3px)`, backgroundSize: '18px 18px', mixBlendMode: 'screen', opacity: li(f, [0, 22], [1, 0]) + 0.5 * g + li(f, [96, 112], [0, 0.9])}} />
-      <AbsoluteFill style={{background: B, mixBlendMode: 'screen', opacity: li(f, [0, 16], [0.8, 0])}} />
-      <Pixels p={li(f, [104, 116], [0, 1])} />
+      <AbsoluteFill style={{background: BG, opacity: li(f, [104, 116], [0, 1])}} />
     </AbsoluteFill>
   );
 };
@@ -323,7 +328,6 @@ export const Astra: React.FC = () => {
     <AbsoluteFill style={{background: '#000', fontFamily: FONT}}>
       <Fonts />
       {f < 116 ? <Title f={f} /> : f < 305 ? <Ask f={f} /> : f < 523 ? <Answer f={f} /> : f < 740 ? <Analysis f={f} /> : f < 975 ? <MapBuild f={f} /> : f < 1045 ? <Devices f={f} /> : f < 1277 ? <Play f={f} /> : <End f={f} />}
-      {f >= 116 && f < 130 ? <Pixels p={li(f, [116, 130], [1, 0])} /> : null}
       <Audio src={staticFile('sfx/bed_astra.wav')} volume={(t) => 0.55 * interpolate(t, [0, 8, ASTRA_DUR - 40, ASTRA_DUR - 2], [0, 1, 1, 0], clamp)} />
       <Typing from={176} to={238} vol={0.4} /><Sfx at={285} name="enter" vol={0.5} /><Sfx at={286} name="s_chime" vol={0.4} />
       <Sfx at={404} name="s_swish1" vol={0.25} /><Sfx at={468} name="s_pop" vol={0.3} /><Sfx at={548} name="s_tap" vol={0.3} /><Sfx at={640} name="s_swish2" vol={0.25} />
