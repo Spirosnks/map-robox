@@ -11,8 +11,8 @@ const ASK = 'Create New York City on Roblox';
 /* gameplay shown from the drop on: swap these three for the New York footage */
 /* set to true once public/img/ny_1..6.jpg hold real photos; set MAPCLIP to the real map's clip to replace the drawn city */
 const PHOTOS = false;
-const MAPCLIP = '';
-const PLAY = {a: 'clips/a_walk.mp4', b: 'clips/a_drive.mp4', c: 'clips/a_police.mp4'};
+const MAPCLIP = 'clips/ny_build.mp4';
+const PLAY = {a: 'clips/ny_orbit.mp4', b: 'clips/ny_fly.mp4', c: 'clips/ny_park.mp4'};
 
 const ci = (f: number, a: number[], b: number[]) => interpolate(f, a, b, {...clamp, easing: ease});
 const li = (f: number, a: number[], b: number[]) => interpolate(f, a, b, clamp);
@@ -227,7 +227,7 @@ const MapBuild: React.FC<{f: number}> = ({f}) => {
         <div style={{position: 'absolute', left: 960, top: 540, transform: `translate(-50%,-50%) scale(${sp(f, 816, 9, 220) * (1 + 0.1 * Math.sin(f / 2))}) rotate(${f * 3}deg)`, width: 130, height: 130, borderRadius: 65, background: B, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 120px 40px rgba(58,99,255,.9)'}}><Star size={78} /></div>
       </AbsoluteFill> : null}
       {city ? <AbsoluteFill style={{background: `linear-gradient(180deg, ${mix('#2A2B30', '#0E2B5C', sea)}, ${mix('#1B1C20', '#2F6FD0', sea)})`, opacity: li(f, [852, 862], [0, 1])}}>
-        {MAPCLIP ? <Sequence from={858} layout="none"><OffthreadVideo muted src={staticFile(MAPCLIP)} style={{width: 1920, height: 1080, objectFit: 'cover'}} /></Sequence> : <City f={f} a={858} />}
+        {MAPCLIP ? <Sequence from={852} layout="none"><OffthreadVideo muted src={staticFile(MAPCLIP)} style={{width: 1920, height: 1080, objectFit: 'cover'}} /></Sequence> : <City f={f} a={858} />}
         <div style={{position: 'absolute', left: 0, right: 0, bottom: 70, display: 'flex', justifyContent: 'center'}}>
           <div style={{height: 70, padding: '0 34px', borderRadius: 35, background: done ? B : 'rgba(10,12,18,.7)', border: '2px solid rgba(255,255,255,.35)', color: '#fff', fontSize: 30, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 16, opacity: sp(f, 884), transform: `scale(${done ? 0.9 + 0.1 * sp(f, 958, 9, 240) : 1})`, boxShadow: done ? '0 0 60px rgba(58,99,255,.9)' : 'none'}}>
             {done ? 'Done!' : <><div style={{width: 28, height: 28, borderRadius: 14, border: '4px solid rgba(255,255,255,.3)', borderTopColor: '#fff', transform: `rotate(${f * 14}deg)`}} />Builblox Engine engaged…</>}
@@ -293,7 +293,7 @@ const Studio: React.FC<{f: number; at: number; src: string}> = ({f, at, src}) =>
 };
 /* 7 · the game, changed live by short prompts (1045-1277) */
 const SHOTS: [number, number, string][] = [[1045, 1117, PLAY.a], [1117, 1190, PLAY.b], [1190, 1277, PLAY.c]];
-const ADDS: [number, number, string][] = [[1072, 1112, 'Add yellow cabs'], [1146, 1186, 'Add police chases']];
+const ADDS: [number, number, string][] = [[1072, 1112, 'Add the Brooklyn Bridge'], [1146, 1186, 'Add Central Park']];
 const Play: React.FC<{f: number}> = ({f}) => {
   const shot = SHOTS.find(([a, b]) => f >= a && f < b)!, add = ADDS.find(([a, b]) => f >= a && f < b + 6);
   const whip = Math.max(...SHOTS.map(([a]) => f >= a ? li(f, [a, a + 9], [1, 0]) : 0));
