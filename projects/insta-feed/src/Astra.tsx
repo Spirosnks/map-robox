@@ -9,6 +9,7 @@ export const MODEL = 'ChatGPT 6.3 Astra';
 const WIDE = 'Archivo, Geist, sans-serif';
 const B = '#3A63FF', B2 = '#7C9DFF', INK = '#0B0D12', BG = '#F1F1F3';
 const ASK = 'Create New York City on Roblox';
+const ASKL = 'Create New York City on Roblox: every avenue, every block and every landmark of Manhattan.';
 /* gameplay shown from the drop on: swap these three for the New York footage */
 /* set to true once public/img/ny_1..6.jpg hold real photos; set MAPCLIP to the real map's clip to replace the drawn city */
 const PHOTOS = true;
@@ -128,61 +129,66 @@ const Pixels: React.FC<{p: number; color?: string; cell?: number}> = ({p, color 
   return <AbsoluteFill>{Array.from({length: cols * rows}).map((_, i) => rnd(i) < p ? <div key={i} style={{position: 'absolute', left: (i % cols) * cell, top: Math.floor(i / cols) * cell, width: cell, height: cell, background: i % 5 === 0 ? B2 : i % 7 === 0 ? '#fff' : color, opacity: 0.55 + 0.45 * rnd(i + 11)}} /> : null)}</AbsoluteFill>;
 };
 
-/* 1 · title over the game (0-116): brand line, the model's name in a wide heavy face, dots in, a glitch halfway, flash out */
-let wideReady: Promise<void> | null = null;
-const WideFont: React.FC = () => {
-  const [h] = React.useState(() => delayRender('wide font'));
-  React.useEffect(() => { (wideReady ??= (async () => { const ff = new FontFace('Archivo', `url(${staticFile('archivo-var.woff2')})`, {weight: '100 900', stretch: '62% 125%'} as any); await ff.load(); (document.fonts as any).add(ff); })()).then(() => continueRender(h), () => continueRender(h)); }, [h]);
-  return null;
-};
+/* 1 · title (0-116): a light lockup, Builblox Studio × ChatGPT Astra 6.3, with Roblox avatars flying through like the reference's butterflies */
+const FLY: [number, number, number, number, number, number][] = [[340, 250, 380, -1, -1, 1], [1540, 220, 320, 1, -1, 2], [1600, 830, 460, 1, 1, 3], [330, 840, 300, -1, 1, 4], [960, 120, 220, 0, -1, 5], [1810, 520, 260, 1, 0, 6], [110, 545, 280, -1, 0, 7]];
+const Rise: React.FC<{f: number; at: number; children: React.ReactNode; style?: React.CSSProperties}> = ({f, at, children, style}) => { const p = sp(f, at, 18, 150); return <div style={{opacity: Math.min(1, p * 1.5), transform: `translateY(${(1 - p) * 26}px)`, ...style}}>{children}</div>; };
 const Title: React.FC<{f: number}> = ({f}) => {
-  const g = Math.max(li(f, [8, 12, 24], [0, 1, 0]), li(f, [62, 65, 74], [0, 1, 0])), out = ci(f, [102, 116], [0, 1]), drift = li(f, [0, 116], [0, 1]);
-  const brand = 'Builblox';
+  const out = ci(f, [98, 116], [0, 1]), drift = li(f, [0, 116], [0, 1]);
+  const sub = (t: string, at: number, color: string, ls: string) => <div style={{fontSize: 48, fontWeight: 700, letterSpacing: ls, marginTop: 4, color, height: 58}}>{Array.from(t).map((ch, i) => <span key={i} style={{opacity: f >= at + i * 1.5 ? 1 : 0, whiteSpace: 'pre'}}>{ch}</span>)}</div>;
   return (
-    <AbsoluteFill style={{background: '#0A1830', color: '#fff', overflow: 'hidden'}}>
-      <AbsoluteFill style={{transform: `scale(${1.06 + 0.06 * drift + 0.45 * out})`, filter: `blur(${out * 20}px)`}}>
-        <OffthreadVideo muted src={staticFile('clips/ny_title.mp4')} style={{width: 1920, height: 1080, objectFit: 'cover'}} />
-      </AbsoluteFill>
-      <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(10,24,48,.50), rgba(10,24,48,.18) 55%, rgba(10,24,48,.35))'}} />
-      <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', perspective: 1400}}>
-        <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: -90, transform: `rotateZ(${-1.5 + 1.5 * drift - 4 * g}deg) rotateY(${-8 + 14 * drift + 10 * g}deg) rotateX(${4 - 4 * drift}deg) scale(${0.94 + 0.06 * sp(f, 8, 16, 120) + 0.8 * out})`, filter: `blur(${g * 7 + out * 16}px)`, opacity: 1 - li(f, [108, 116], [0, 1])}}>
-          <div style={{display: 'flex', alignItems: 'center', gap: 20, fontSize: 84, fontWeight: 700, letterSpacing: '-0.035em', color: '#fff', textShadow: '0 0 40px rgba(58,99,255,.9), 0 4px 18px rgba(0,0,0,.45)', marginBottom: 6}}>
-            <Bb size={84} style={{opacity: li(f, [6, 12], [0, 1]), boxShadow: '0 0 50px rgba(58,99,255,.9)'}} />
-            <span>{Array.from(brand).map((ch, i) => <span key={i} style={{opacity: f > 8 + rnd(i + 3) * 16 ? 1 : 0}}>{ch}</span>)}</span>
+    <AbsoluteFill style={{background: '#FAFAF8', fontFamily: FONT, color: INK, overflow: 'hidden'}}>
+      {[[160 + 200 * drift, 120, 1000, 'rgba(58,99,255,.34)'], [1780 - 240 * drift, 980 - 100 * drift, 1100, 'rgba(110,160,255,.42)'], [1700, 40 + 80 * drift, 620, 'rgba(150,130,255,.20)'], [120, 1040 - 120 * drift, 700, 'rgba(90,205,255,.26)']].map(([x, y, d, c], i) => <div key={i} style={{position: 'absolute', left: (x as number) - (d as number) / 2, top: (y as number) - (d as number) / 2, width: d as number, height: d as number, borderRadius: '50%', background: `radial-gradient(closest-side, ${c}, transparent)`, opacity: li(f, [0, 12], [0, 1])}} />)}
+      <AbsoluteFill style={{transform: `scale(${1 + 0.04 * drift + 1.3 * out})`, opacity: 1 - li(f, [104, 116], [0, 1])}}>
+        {FLY.map(([x, y, size, dx, dy, k], i) => { const p = spring({frame: f - i * 3, fps: 30, config: {damping: 20, stiffness: 50, mass: 1}}), t = f / 30; return (
+          <Img key={i} src={staticFile(`img/av_${k}.png`)} style={{position: 'absolute', width: size, height: size, left: x - size / 2 + dx * (1 - p) * 900 + Math.sin(t * 1.3 + k) * 34 - dx * drift * 90, top: y - size / 2 + dy * (1 - p) * 600 + Math.cos(t * 1.7 + k * 2) * 28 - drift * 50 * (k % 2 ? 1 : -1), transform: `rotate(${Math.sin(t * 1.1 + k) * 16 + (k % 2 ? 1 : -1) * (10 + drift * 26)}deg)`, filter: 'drop-shadow(0 22px 26px rgba(20,40,120,.22))'}} />
+        ); })}
+        <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center'}}>
+          <div style={{display: 'flex', alignItems: 'flex-start', gap: 40, padding: '34px 56px', borderRadius: 60, background: 'radial-gradient(closest-side, rgba(250,250,248,.94) 60%, rgba(250,250,248,0))'}}>
+            <div style={{display: 'flex', flexDirection: 'column', alignItems: 'flex-end'}}>
+              <Rise f={f} at={10} style={{display: 'flex', alignItems: 'center', gap: 22, fontSize: 128, fontWeight: 600, letterSpacing: '-0.045em', lineHeight: 1}}><Bb size={120} />Builblox</Rise>
+              {sub('STUDIO', 22, INK, '0.04em')}
+            </div>
+            <Rise f={f} at={34} style={{fontSize: 92, fontWeight: 300, lineHeight: '128px', color: '#6B7080'}}>×</Rise>
+            <div style={{display: 'flex', flexDirection: 'column', alignItems: 'flex-end'}}>
+              <Rise f={f} at={42} style={{display: 'flex', alignItems: 'center', gap: 22, fontSize: 128, fontWeight: 600, letterSpacing: '-0.045em', lineHeight: 1}}><Oa size={112} />ChatGPT</Rise>
+              {sub('ASTRA 6.3', 54, B, '0.1em')}
+            </div>
           </div>
-          <div style={{fontFamily: WIDE, fontStretch: '125%', fontWeight: 900, fontSize: 268, letterSpacing: '-0.035em', lineHeight: 0.98, whiteSpace: 'nowrap', textShadow: `${-9 * g - 1}px 0 rgba(255,60,120,${0.25 + 0.6 * g}), ${9 * g + 1}px 0 rgba(80,220,255,${0.25 + 0.6 * g}), 0 10px 40px rgba(0,0,0,.35)`}}>
-            {Array.from('ASTRA 6.3').map((ch, i) => { const p = sp(f, 10 + i * 1.4, 14, 170); return <span key={i} style={{display: 'inline-block', whiteSpace: 'pre', opacity: Math.min(1, p * 1.8), transform: `translateX(${(1 - p) * -220}px) skewX(${(1 - p) * 26}deg) scaleX(${1 + (1 - p) * 0.6})`, filter: `blur(${(1 - p) * 16}px)`}}>{ch}</span>; })}
-          </div>
-          <div style={{fontSize: 66, fontWeight: 400, letterSpacing: '-0.025em', marginTop: 18, display: 'flex', alignItems: 'center', gap: 16, textShadow: '0 4px 20px rgba(0,0,0,.45)', opacity: ci(f, [30, 44], [0, 1]), filter: `blur(${(1 - ci(f, [30, 44], [0, 1])) * 10}px)`}}>powered by <Oa size={62} light /><b style={{fontWeight: 700}}>ChatGPT</b></div>
-        </div>
+        </AbsoluteFill>
       </AbsoluteFill>
-      <div style={{position: 'absolute', left: 0, right: 0, bottom: 120, display: 'flex', justifyContent: 'center', opacity: li(f, [62, 70, 104, 110], [0, 1, 1, 0])}}>
-        <div style={{height: 78, padding: '0 34px', borderRadius: 39, background: 'rgba(58,99,255,.92)', border: '2px solid rgba(255,255,255,.4)', fontSize: 34, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 14, boxShadow: '0 0 60px rgba(58,99,255,.9)', transform: `scale(${1 + 0.14 * li(f, [94, 98, 102], [0, 1, 0])})`}}>Press <span style={{width: 50, height: 50, borderRadius: 25, background: '#fff', color: B, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800}}>B</span> to build</div>
-      </div>
-      <AbsoluteFill style={{backgroundImage: `radial-gradient(#BFD0FF 2.6px, transparent 3.2px)`, backgroundSize: '16px 16px', mixBlendMode: 'screen', opacity: li(f, [0, 26], [1, 0]) + 0.45 * g + li(f, [98, 112], [0, 1])}} />
-      <AbsoluteFill style={{background: B, mixBlendMode: 'screen', opacity: li(f, [0, 20], [0.9, 0]) + li(f, [100, 114], [0, 0.6])}} />
-      <AbsoluteFill style={{background: BG, opacity: li(f, [108, 116], [0, 1])}} />
+      <AbsoluteFill style={{background: '#EFEFEF', opacity: li(f, [102, 116], [0, 1])}} />
     </AbsoluteFill>
   );
 };
-/* 2 · the prompt (116-305): the box arrives, the model menu opens, the new model is picked, the idea is typed and sent */
-const Cursor: React.FC<{x: number; y: number; down: number; o?: number}> = ({x, y, down, o = 1}) => <svg width={64} height={64} viewBox="0 0 24 24" style={{position: 'absolute', left: x, top: y, opacity: o, transform: `scale(${1 - 0.22 * down})`, transformOrigin: '0 0', filter: 'drop-shadow(0 6px 10px rgba(0,0,0,.35))'}}><path d="M4 2l15 8.500-6.400 1.900L10 19z" fill={INK} stroke="#fff" strokeWidth={1.6} strokeLinejoin="round" /></svg>;
+/* 2 · the prompt (116-305), shot like the reference: a very long box, the camera follows the writing, then whips to the far end for the model and the send button */
+const Cursor: React.FC<{x: number; y: number; down: number; o?: number; size?: number}> = ({x, y, down, o = 1, size = 64}) => <svg width={size} height={size} viewBox="0 0 24 24" style={{position: 'absolute', left: x, top: y, opacity: o, transform: `scale(${1 - 0.22 * down})`, transformOrigin: '0 0', filter: 'drop-shadow(0 6px 10px rgba(0,0,0,.35))'}}><path d="M4 2l15 8.500-6.400 1.900L10 19z" fill={INK} stroke="#fff" strokeWidth={1.6} strokeLinejoin="round" /></svg>;
 const Ask: React.FC<{f: number}> = ({f}) => {
-  const z = ci(f, [204, 228], [0, 1]), S = 1.08 + 0.52 * z, T = -95 + 210 * z, picked = f >= 194;
-  const a = ci(f, [140, 158], [0, 1]), b = ci(f, [166, 188], [0, 1]);
-  const cx = 1500 - 870 * a + 110 * b, cy = 960 - 480 * a + 318 * b, down = Math.max(li(f, [158, 160, 164], [0, 1, 0]), li(f, [191, 194, 198], [0, 1, 0]));
-  const press = ci(f, [284, 288, 300], [0, 1, 0.6]);
+  const BX = 200, BY = 420, BW = 3000, BH = 300, n = Math.max(0, Math.min(ASKL.length, Math.floor((f - 138) * 1.31))), caret = BX + 58 + n * 27.4;
+  const picked = f >= 258, rise = sp(f, 118, 18, 110);
+  const w1 = ci(f, [206, 220], [0, 1]), m = ci(f, [228, 240], [0, 1]) - ci(f, [260, 274], [0, 1]);
+  const S = 1.25 + 1.15 * w1 - 0.5 * m, cx = (1 - w1) * Math.max(760, caret - 430) + w1 * (2850 + 40 * m), cy = 560 + 80 * w1 - 190 * m;
+  const blur = Math.sin(Math.PI * li(f, [206, 220], [0, 1])) * 22;
+  const a = ci(f, [218, 226], [0, 1]), b = ci(f, [238, 252], [0, 1]), c = ci(f, [264, 280], [0, 1]);
+  const mx = 3100 - 190 * a - 150 * b + 345 * c, my = 800 - 150 * a - 232 * b + 222 * c, down = Math.max(li(f, [226, 228, 232], [0, 1, 0]), li(f, [255, 258, 262], [0, 1, 0]), li(f, [282, 285, 290], [0, 1, 0]));
+  const press = ci(f, [283, 287, 300], [0, 1, 0.5]), glow = li(f, [258, 264, 280], [0, 1, 0.3]), mdl = picked ? MODELS[2] : MODELS[0];
   return (
-    <AbsoluteFill style={{fontFamily: FONT}}><Dots />
-      <AbsoluteFill style={{transform: `scale(${S}) translateY(${T}px)`}}>
-        <div style={{position: 'absolute', left: 0, right: 0, top: 168, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, opacity: (1 - z) * Math.min(1, sp(f, 118) * 1.4)}}><Bb size={84} style={{transform: `scale(${sp(f, 118, 11, 220)})`}} /><div style={{fontSize: 24, fontWeight: 700, letterSpacing: '0.16em', color: '#5B6072'}}>BUILBLOX</div></div>
-        <div style={{position: 'absolute', left: 460, top: 300, opacity: Math.min(1, sp(f, 124) * 1.3), transform: `translateY(${(1 - sp(f, 124)) * 50}px)`}}>
-          <Box f={f} text={ASK} typed={(f - 230) * 0.58} w={1000} press={press} model={picked ? MODELS[2] : MODELS[0]} chip={Math.max(li(f, [156, 160, 166], [0, 1, 0.4]) * (f < 198 ? 1 : 0), li(f, [194, 200, 226], [0, 1, 0.25]))} lit={li(f, [196, 206], [0, 0.9]) * (0.7 + 0.3 * Math.sin(f / 6))} />
+    <AbsoluteFill style={{fontFamily: FONT, background: '#EFEFEF', overflow: 'hidden'}}>
+      <div style={{position: 'absolute', left: 0, top: 0, width: 1920, height: 1080, transformOrigin: '0 0', transform: `translate(${960 - cx * S}px, ${540 - cy * S}px) scale(${S})`, filter: `blur(${blur}px)`}}>
+        <div style={{position: 'absolute', left: BX, top: BY + (1 - rise) * 700, width: BW, height: BH, borderRadius: 44, background: '#fff', boxShadow: '0 2px 6px rgba(11,13,18,.04), 0 30px 80px -20px rgba(11,13,18,.12)'}}>
+          <div style={{position: 'absolute', left: 58, top: 54, fontSize: 54, fontWeight: 500, letterSpacing: '-0.022em', whiteSpace: 'nowrap', color: n ? '#2B2E36' : '#A3A9B8'}}>
+            {n ? Array.from(ASKL.slice(0, n)).map((ch, i) => <span key={i} style={{opacity: i > n - 3 ? 0.45 : 1}}>{ch}</span>) : 'How can I help you build today?'}
+            {f >= 134 && f < 212 ? <span style={{display: 'inline-block', width: 4, height: 58, background: B, marginLeft: 5, verticalAlign: 'middle', borderRadius: 2, opacity: n < ASKL.length || Math.floor(f / 8) % 2 ? 1 : 0}} /> : null}
+          </div>
+          <div style={{position: 'absolute', left: 58, bottom: 44, fontSize: 56, fontWeight: 300, color: '#9AA0AE', lineHeight: 1}}>+</div>
+          <div style={{position: 'absolute', right: 40, bottom: 40, display: 'flex', alignItems: 'center', gap: 30}}>
+            <div style={{display: 'flex', alignItems: 'center', gap: 14, fontSize: 42, fontWeight: 500, letterSpacing: '-0.02em', color: picked ? INK : '#8A90A0', padding: '10px 20px', borderRadius: 24, background: `rgba(58,99,255,${0.12 * glow + 0.1 * li(f, [226, 229, 258, 260], [0, 1, 1, 0])})`, boxShadow: `0 0 0 ${3 * glow}px ${B}, 0 0 ${50 * glow}px rgba(58,99,255,.7)`}}><MIcon k={mdl.icon} size={46} />{mdl.name}<Ico d={CHEV} size={34} color="#8A90A0" /></div>
+            <div style={{width: 96, height: 96, borderRadius: 26, background: 'linear-gradient(180deg, #4D74FF, #2E55F0)', display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${1 - 0.1 * li(f, [282, 285, 290], [0, 1, 0]) + 0.1 * press})`, boxShadow: `0 0 ${70 * press}px ${24 * press}px rgba(58,99,255,.8)`}}><Ico d={UP} size={54} color="#fff" w={2.4} /></div>
+          </div>
         </div>
-        <div style={{position: 'absolute', left: 496, top: 566}}><Menu f={f} at={161} out={196} hover={li(f, [182, 188], [0, 1])} picked={picked} /></div>
-        <Cursor x={cx} y={cy} down={down} o={li(f, [138, 144, 200, 208], [0, 1, 1, 0])} />
-      </AbsoluteFill>
-      <Burst f={f} at={286} x={1634} y={632} />
+        <div style={{position: 'absolute', left: 2560, top: 218, transform: 'scale(0.72)', transformOrigin: '0 0'}}><Menu f={f} at={229} out={259} hover={li(f, [246, 252], [0, 1])} picked={picked} /></div>
+        <Cursor x={mx} y={my} down={down} o={li(f, [216, 222, 292, 298], [0, 1, 1, 0])} size={54} />
+      </div>
+      <Burst f={f} at={286} x={1589} y={521} />
       <AbsoluteFill style={{background: '#fff', opacity: li(f, [296, 305], [0, 1])}} />
     </AbsoluteFill>
   );
@@ -330,7 +336,7 @@ const Studio: React.FC<{f: number; at: number; src: string}> = ({f, at, src}) =>
         <div style={{position: 'absolute', left: 301, top: 0, bottom: 0, width: 579, borderRight: '1.5px solid #E3E7EF'}}>
           <div style={{height: 68, borderBottom: '1.5px solid #E3E7EF', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 24px', fontSize: 21, fontWeight: 500}}><span>←&nbsp;&nbsp;Home</span><span style={{fontSize: 16, color: '#6B7180', border: '1.5px solid #DDE2EE', borderRadius: 16, padding: '5px 14px', display: 'flex', alignItems: 'center', gap: 8}}><span style={{width: 9, height: 9, borderRadius: 5, background: '#22C55E'}} />Online studio</span></div>
           <div style={{padding: '24px 24px 0'}}>
-            <div style={{marginLeft: 60, background: '#EEF1F8', borderRadius: 20, padding: '16px 22px', fontSize: 23, lineHeight: 1.4}}>{ASK}</div>
+            <div style={{marginLeft: 60, background: '#EEF1F8', borderRadius: 20, padding: '16px 22px', fontSize: 23, lineHeight: 1.4}}>{ASKL}</div>
             <div style={{display: 'flex', alignItems: 'center', gap: 14, margin: '26px 0 10px'}}><Word h={30} /><span style={{fontSize: 18, fontWeight: 600, color: '#0E8F5B', display: 'flex', alignItems: 'center', gap: 4}}><Ico d={TICK} size={20} color="#0E8F5B" w={2.8} />Done</span></div>
             <div style={{fontSize: 23, lineHeight: 1.45}}><Stream text={say} f={f} at={at + 6} cps={4} /></div>
             {sent ? <div style={{marginTop: 26, opacity: sp(f, at + 47), transform: `translateY(${(1 - sp(f, at + 47)) * 20}px)`}}>
@@ -389,10 +395,10 @@ export const Astra: React.FC = () => {
   const f = useCurrentFrame();
   return (
     <AbsoluteFill style={{background: '#000', fontFamily: FONT}}>
-      <Fonts /><WideFont />
+      <Fonts />
       {f < 116 ? <Title f={f} /> : f < 305 ? <Ask f={f} /> : f < 523 ? <Answer f={f} /> : f < 740 ? <Analysis f={f} /> : f < 975 ? <MapBuild f={f} /> : f < 1045 ? <Devices f={f} /> : f < 1277 ? <Play f={f} /> : <End f={f} />}
       <Audio src={staticFile('sfx/bed_astra.wav')} volume={(t) => 0.55 * interpolate(t, [0, 8, ASTRA_DUR - 40, ASTRA_DUR - 2], [0, 1, 1, 0], clamp)} />
-      <Sfx at={160} name="s_tap" vol={0.45} /><Sfx at={162} name="s_pop" vol={0.25} /><Sfx at={194} name="s_tap" vol={0.45} /><Sfx at={198} name="s_chime" vol={0.3} /><Typing from={230} to={282} vol={0.4} /><Typing from={1059} to={1086} vol={0.35} /><Sfx at={1092} name="enter" vol={0.45} /><Sfx at={1133} name="s_chime" vol={0.35} /><Sfx at={1147} name="s_swish2" vol={0.3} /><Sfx at={1172} name="s_tap" vol={0.4} /><Sfx at={1219} name="s_swish3" vol={0.3} /><Sfx at={285} name="enter" vol={0.5} /><Sfx at={286} name="s_chime" vol={0.4} />
+      <Sfx at={118} name="s_swish1" vol={0.25} /><Typing from={138} to={206} vol={0.4} /><Sfx at={206} name="s_swish2" vol={0.3} /><Sfx at={228} name="s_tap" vol={0.45} /><Sfx at={230} name="s_pop" vol={0.25} /><Sfx at={258} name="s_tap" vol={0.45} /><Sfx at={261} name="s_chime" vol={0.3} /><Typing from={1059} to={1086} vol={0.35} /><Sfx at={1092} name="enter" vol={0.45} /><Sfx at={1133} name="s_chime" vol={0.35} /><Sfx at={1147} name="s_swish2" vol={0.3} /><Sfx at={1172} name="s_tap" vol={0.4} /><Sfx at={1219} name="s_swish3" vol={0.3} /><Sfx at={285} name="enter" vol={0.5} /><Sfx at={286} name="s_chime" vol={0.4} />
       <Sfx at={404} name="s_swish1" vol={0.25} /><Sfx at={468} name="s_pop" vol={0.3} /><Sfx at={548} name="s_tap" vol={0.3} /><Sfx at={640} name="s_swish2" vol={0.25} />
       <Sfx at={813} name="s_thump" vol={0.5} /><Sfx at={858} name="s_swish3" vol={0.35} /><Sfx at={958} name="s_chime" vol={0.45} /><Sfx at={990} name="s_pop" vol={0.3} /><Sfx at={1034} name="s_tap" vol={0.5} /><Sfx at={1045} name="s_swish1" vol={0.35} />
       <Sfx at={1277} name="s_thump" vol={0.5} />
