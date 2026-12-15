@@ -142,10 +142,10 @@ export const AstraA: React.FC = () => <Lite c={A} />;
 const B: Cfg = {
   src: 'src/astra_b.mp4', len: 1473, words: WB as any, mode: 'line', shift: 330, seam: 570, subs: null,
   items: [
-    {a: 0, b: 204, node: () => (
+    {a: 0, b: 204, bg: '#F4F2EE', node: () => (
       <>
-        <OffthreadVideo muted src={staticFile('clips/en_astra.mp4')} playbackRate={0.5} style={{width: 1080, height: 484, objectFit: 'cover', objectPosition: '50% 100%', display: 'block'}} />
-        <div style={{position: 'absolute', left: 0, right: 0, bottom: 10, textAlign: 'center'}}><span style={{display: 'inline-block', padding: '8px 26px', background: '#E5202E', color: '#fff', fontFamily: SANS, fontSize: 40, fontWeight: 800}}>ChatGPT Astra 6.3 vient de sortir</span></div>
+        <Img src={staticFile('cap/astra_podium.jpg')} style={{position: 'absolute', left: 0, top: 0, width: 1080, height: 498, objectFit: 'cover', objectPosition: '50% 45%'}} />
+        <div style={{position: 'absolute', left: 0, right: 0, top: 498, height: 72, background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center'}}><span style={{display: 'inline-block', padding: '6px 24px', background: '#E5202E', color: '#fff', fontFamily: SANS, fontSize: 40, fontWeight: 800, lineHeight: 1.2}}>ChatGPT Astra 6.3 vient de sortir</span></div>
       </>
     )},
     {a: 204, b: 247, clip: 'sp_city', from: 30},
