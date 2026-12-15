@@ -257,7 +257,7 @@ const T: Cfg = {
     {a: 848, b: 911, rec: '16-download', from: 10},
     {a: 925, b: 1016, rec: '03-revenue', from: 50},
   ],
-  over: (f) => (f < 168 ? <Title top={120} k={1} icons={<><Logo b="chatgpt" size={104} /><Logo b="builblox" size={104} /><Logo b="roblox" size={104} /></>} big="3 outils IA" small="(pour créer ton jeu Roblox)" /> : null),
+  over: (f) => (f < 168 ? <Title top={120} k={1} icons={<><Logo b="chatgpt" size={104} /><div style={{width: 104, height: 104, borderRadius: 24, background: '#FBFBF7', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden'}}><Img src={staticFile('cap/higgsfield.png')} style={{width: 84, height: 84}} /></div><Logo b="builblox" size={104} /></>} big="3 outils IA" small="(pour créer ton jeu Roblox)" /> : null),
 };
 const D: Cfg = {
   src: 'src/danger.mp4', len: 1080, words: WD as any, mode: 'line', shift: 310, seam: 580, subs: [1480, 1480], classic: true,
