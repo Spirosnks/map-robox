@@ -4,6 +4,8 @@ import {WORDS as WA} from './words_astra_a';
 import {WORDS as WB} from './words_astra_b';
 import {WORDS as WX, MAP as MX} from './words_astra_x';
 import {WORDS as WY, MAP as MY} from './words_astra_y';
+import {WORDS as WT} from './words_trio';
+import {WORDS as WD} from './words_danger';
 import {BLUE, ci, INK, lines, Logo, Plain, SANS, singles, sp, W} from './Kit';
 import {Devices} from './Devices';
 
@@ -27,7 +29,7 @@ const lerp = (m: [number, number][], v: number, i: 0 | 1) => { const j = (1 - i)
 const toOrig = (sg: [number, number][], f: number) => { let n = 0; for (const [s, e] of sg) { if (f < n + e - s) return s + f - n; n += e - s; } return sg[sg.length - 1][1]; };
 
 /* clip lengths in frames, so a clip is slowed down instead of running past its end */
-const LEN: Record<string, number> = {en_astra: 114, en_tweet: 109, en_tennis: 62, en_frames: 72, en_game: 113, en_fish: 82, en_3d: 85, sp_city: 180, sp_dive: 150, sp_park: 159, sp_times: 120, sp_bill: 102, sp_sky: 171, as_menu: 100};
+const LEN: Record<string, number> = {en_astra: 114, en_tweet: 109, en_tennis: 62, en_frames: 72, en_game: 113, en_fish: 82, en_3d: 85, g_city: 88, g_run: 88, goblin: 208, ny_c: 514, as_studio: 100, as_lock: 90, sp_city: 180, sp_dive: 150, sp_park: 159, sp_times: 120, sp_bill: 102, sp_sky: 171, as_menu: 100};
 const fitRate = (it: Item, avail: number) => { const base = it.rate ?? 1, L = it.clip ? LEN[it.clip] : undefined; if (!L || avail <= 0) return base; return Math.min(base, Math.max(0.2, (L - (it.from ?? 0) - 3) / avail)); };
 const Media: React.FC<{it: Item; W: number; H: number}> = ({it, W, H}) => {
   if (it.img) return <Img src={staticFile(it.img)} style={{width: W, height: H, objectFit: 'cover', objectPosition: it.pos ?? '50% 0%', display: 'block'}} />;
@@ -212,3 +214,78 @@ const Y: Cfg = {
 export const ASTRA_X_DUR = durOf(X), ASTRA_Y_DUR = durOf(Y);
 export const AstraX: React.FC = () => <Lite c={X} />;
 export const AstraY: React.FC = () => <Lite c={Y} />;
+
+/* ---------- two more takes by the first creator: plain blocks on white, recordings, captions ---------- */
+const Emo: React.FC<{c: string; size: number}> = ({c, size}) => <Img src={staticFile(`cap/emo/${c}.png`)} style={{width: size, height: size}} />;
+const White: React.FC<{children: React.ReactNode; gap?: number; row?: boolean}> = ({children, gap = 22, row}) => (
+  <div style={{position: 'absolute', inset: 0, background: '#fff', display: 'flex', flexDirection: row ? 'row' : 'column', alignItems: 'center', justifyContent: 'center', gap, fontFamily: SANS, color: INK}}>{children}</div>
+);
+const Title: React.FC<{top: number; icons: React.ReactNode; big: string; small: string; k?: number}> = ({top, icons, big, small, k = 1}) => (
+  <div style={{position: 'absolute', left: 0, right: 0, top, display: 'flex', flexDirection: 'column', alignItems: 'center', fontFamily: SANS}}>
+    <div style={{display: 'flex', gap: 14 * k, alignItems: 'center'}}>{icons}</div>
+    <div style={{marginTop: 16 * k, fontSize: 82 * k, fontWeight: 900, color: '#fff', WebkitTextStroke: `${14 * k}px #000`, paintOrder: 'stroke fill', lineHeight: 1.05, textAlign: 'center', whiteSpace: 'pre-line'}}>{big}</div>
+    <div style={{marginTop: 8 * k, fontSize: 46 * k, fontWeight: 800, color: '#FFD23F', WebkitTextStroke: `${10 * k}px #000`, paintOrder: 'stroke fill', lineHeight: 1}}>{small}</div>
+  </div>
+);
+const Rank: React.FC<{n: number; children: React.ReactNode; name: string}> = ({n, children, name}) => (
+  <White row gap={30}><div style={{fontSize: 150, fontWeight: 900, color: BLUE, lineHeight: 1}}>{n}</div>{children}<div style={{fontSize: 84, fontWeight: 900, letterSpacing: '-0.03em'}}>{name}</div></White>
+);
+const Arrow = () => <div style={{fontSize: 70, fontWeight: 800, color: '#9AA1B5'}}>→</div>;
+const Money: React.FC<{big: string; small: string}> = ({big, small}) => (
+  <White gap={10}><div style={{fontSize: 150, fontWeight: 900, letterSpacing: '-0.04em', lineHeight: 1, color: '#12B76A'}}>{big}</div><div style={{fontSize: 40, fontWeight: 700, color: '#6B7080'}}>{small}</div></White>
+);
+const Passes: React.FC<{f: number; at: number; text: string}> = ({f, at, text}) => (
+  <White gap={24}>
+    <div style={{display: 'flex', gap: 28}}>{['gp_vip', 'gp_pets', 'gp_vehicle'].map((g, i) => <Img key={g} src={staticFile(`cap/${g}.jpg`)} style={{width: 250, height: 250, borderRadius: 36, transform: `scale(${sp(f, at + i * 5, 12, 200)})`}} />)}</div>
+    <div style={{fontSize: 46, fontWeight: 800}}>{text}</div>
+  </White>
+);
+
+const T: Cfg = {
+  src: 'src/trio.mp4', len: 1014, words: WT as any, mode: 'line', shift: 300, seam: 590, subs: [1470, 1470], classic: true,
+  /* only footage and screen recordings on top: nothing drawn */
+  items: [
+    {a: 209, b: 279, rec: '01-players', from: 20, rate: 1.3},
+    {a: 443, b: 523, clip: 'g_city', full: [720, 1280]},
+    {a: 523, b: 566, clip: 'g_run', full: [720, 1280]},
+    {a: 585, b: 621, img: 'cap/lp.jpg'},
+    {a: 621, b: 698, rec: '09-creategame', from: 9, rate: 1.2},
+    {a: 698, b: 757, rec: '09-creategame', from: 110, rate: 1.4},
+    {a: 757, b: 783, clip: 'ny_c', from: 230, rate: 2},
+    {a: 783, b: 822, clip: 'goblin', fit: 'contain', bg: '#fff'},
+    {a: 822, b: 848, rec: '07-thumbnail', from: 225, dy: 30},
+    {a: 848, b: 911, rec: '16-download', from: 10},
+    {a: 925, b: 1016, rec: '03-revenue', from: 50},
+  ],
+  over: (f) => (f < 168 ? <Title top={120} k={1} icons={<><Logo b="chatgpt" size={104} /><Logo b="builblox" size={104} /><Logo b="roblox" size={104} /></>} big="3 outils IA" small="(pour créer ton jeu Roblox)" /> : null),
+};
+const D: Cfg = {
+  src: 'src/danger.mp4', len: 1080, words: WD as any, mode: 'line', shift: 310, seam: 580, subs: [1480, 1480], classic: true,
+  items: [
+    {a: 172, b: 265, rec: '00-filtre-30-jours', from: 20, rate: 2.2},
+    {a: 265, b: 294, rec: '03-revenue', from: 60},
+    {a: 294, b: 350, rec: '02-gamepage', from: 30, rate: 1.5},
+    {a: 373, b: 419, rec: '17-ideas', from: 8},
+    {a: 419, b: 494, rec: '18-analysis', from: 20},
+    {a: 518, b: 583, clip: 'as_studio'},
+    {a: 583, b: 623, rec: '09-creategame', from: 9, rate: 1.2},
+    {a: 623, b: 679, rec: '09-creategame', from: 110, rate: 1.4},
+    {a: 679, b: 695, clip: 'ny_c', from: 230, rate: 2},
+    {a: 695, b: 739, clip: 'goblin', fit: 'contain', bg: '#fff'},
+    {a: 739, b: 763, rec: '07-thumbnail', from: 225, dy: 30},
+    {a: 763, b: 835, clip: 'as_studio', from: 34},
+    {a: 835, b: 911, rec: '10-results', from: 20, rate: 1.5},
+    {a: 911, b: 952, rec: '04-gamepasses', from: 40},
+    {a: 952, b: 1021, rec: '16-download', from: 10},
+    {a: 1021, b: 1090, img: 'cap/lp.jpg'},
+  ],
+  over: (f) => (
+    <>
+      {f < 146 ? <Title top={110} k={1} icons={<><Emo c="1f6a8" size={96} /><Logo b="roblox" size={104} /><Emo c="1f6a8" size={96} /></>} big={'Le site le plus\ndangereux'} small="(pour Roblox)" /> : null}
+      <Say f={f} a={1021} b={9999} y={640}>builblox.com</Say>
+    </>
+  ),
+};
+export const TRIO_DUR = durOf(T), DANGER_DUR = durOf(D);
+export const Trio: React.FC = () => <Lite c={T} />;
+export const Danger: React.FC = () => <Lite c={D} />;
