@@ -242,7 +242,7 @@ const Passes: React.FC<{f: number; at: number; text: string}> = ({f, at, text}) 
 );
 
 const T: Cfg = {
-  src: 'src/trio.mp4', len: 1014, words: WT as any, mode: 'line', shift: 300, seam: 590, subs: [1470, 1470], classic: true,
+  src: 'src/trio.mp4', len: 1014, words: WT as any, mode: 'line', shift: 300, seam: 590, subs: [1330, 1330], classic: true,
   /* only footage and screen recordings on top: nothing drawn */
   items: [
     {a: 209, b: 279, rec: '01-players', from: 20, rate: 1.3},
@@ -260,7 +260,7 @@ const T: Cfg = {
   over: (f) => (f < 168 ? <Title top={120} k={1} icons={<><Logo b="chatgpt" size={104} /><div style={{width: 104, height: 104, borderRadius: 24, background: '#FBFBF7', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden'}}><Img src={staticFile('cap/higgsfield.png')} style={{width: 84, height: 84}} /></div><Logo b="builblox" size={104} /></>} big="3 outils IA" small="(pour créer ton jeu Roblox)" /> : null),
 };
 const D: Cfg = {
-  src: 'src/danger.mp4', len: 1080, words: WD as any, mode: 'line', shift: 310, seam: 580, subs: [1480, 1480], classic: true,
+  src: 'src/danger.mp4', len: 1080, words: WD as any, mode: 'line', shift: 310, seam: 580, subs: [1340, 1340], classic: true,
   items: [
     {a: 172, b: 265, rec: '00-filtre-30-jours', from: 20, rate: 2.2},
     {a: 265, b: 294, rec: '03-revenue', from: 60},
