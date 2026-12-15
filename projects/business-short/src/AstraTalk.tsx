@@ -19,7 +19,7 @@ import {Devices} from './Devices';
    Silences between words are cut; every time below is a frame of the ORIGINAL take. */
 const LINK = 'vm.tiktok.com/ZGd4gQP3g';
 type Item = {a: number; b: number; pair?: [string, number, string, number]; clip?: string; rec?: string; img?: string; node?: (f: number) => React.ReactNode; from?: number; rate?: number; fit?: 'contain'; bg?: string; pos?: string; dy?: number; full?: [number, number]; h?: number};
-type Cfg = {src: string; len: number; words: W[]; mode: 'word' | 'line'; shift: number; seam: number; subs: [number, number] | null; items: Item[]; own?: Item[]; classic?: boolean; over?: (f: number) => React.ReactNode; map?: [number, number][]; nudge?: number};
+type Cfg = {src: string; len: number; words: W[]; mode: 'word' | 'line'; shift: number; seam: number; subs: [number, number] | null; items: Item[]; own?: Item[]; classic?: boolean; caps?: boolean; over?: (f: number) => React.ReactNode; map?: [number, number][]; nudge?: number};
 
 /* the kept ranges of the take: a gap longer than 7 frames keeps 2 frames on each side */
 const segs = (c: Cfg): [number, number][] => {
@@ -35,7 +35,7 @@ const lerp = (m: [number, number][], v: number, i: 0 | 1) => { const j = (1 - i)
 const toOrig = (sg: [number, number][], f: number) => { let n = 0; for (const [s, e] of sg) { if (f < n + e - s) return s + f - n; n += e - s; } return sg[sg.length - 1][1]; };
 
 /* clip lengths in frames, so a clip is slowed down instead of running past its end */
-const LEN: Record<string, number> = {en_astra: 114, en_tweet: 109, en_tennis: 62, en_frames: 72, en_game: 113, en_fish: 82, en_3d: 85, g_city: 88, g_run: 88, rb_a: 148, rb_b: 148, gp_gta: 124, gp_anime: 124, gp_templerun: 124, goblin: 208, ny_c: 514, as_studio: 100, as_lock: 90, sp_city: 180, sp_dive: 150, sp_park: 159, sp_times: 120, sp_bill: 102, sp_sky: 171, as_menu: 100, nm_a: 150, nm_b: 150, nm_c: 150, nm_d: 150, nm_e: 150, rb_c: 150, rb_d: 150, fr_own: 111};
+const LEN: Record<string, number> = {en_astra: 114, en_tweet: 109, en_tennis: 62, en_frames: 72, en_game: 113, en_fish: 82, en_3d: 85, g_city: 88, g_run: 88, rb_a: 148, rb_b: 148, gp_gta: 124, gp_anime: 124, gp_templerun: 124, goblin: 208, ny_c: 514, as_studio: 100, as_lock: 90, sp_city: 180, sp_dive: 150, sp_park: 159, sp_times: 120, sp_bill: 102, sp_sky: 171, as_menu: 100, ln_scan: 129, nm_a: 150, nm_b: 150, nm_c: 150, nm_d: 150, nm_e: 150, rb_c: 150, rb_d: 150, fr_own: 111};
 const fitRate = (it: Item, avail: number) => { const base = it.rate ?? 1, L = it.clip ? LEN[it.clip] : undefined; if (!L || avail <= 0) return base; return Math.min(base, Math.max(0.2, (L - (it.from ?? 0) - 3) / avail)); };
 const Media: React.FC<{it: Item; W: number; H: number}> = ({it, W, H}) => {
   if (it.pair) {
@@ -56,7 +56,7 @@ const Media: React.FC<{it: Item; W: number; H: number}> = ({it, W, H}) => {
 const Lite: React.FC<{c: Cfg}> = ({c}) => {
   const f = useCurrentFrame();
   const sg = React.useMemo(() => segs(c), [c]);
-  const list = React.useMemo(() => (c.mode === 'word' ? singles(c.words) : lines(c.words)), [c]);
+  const list = React.useMemo(() => (c.mode === 'word' ? singles(c.words) : lines(c.words, c.caps ? 17 : 30, c.caps ? 3 : 6)), [c]);
   const of = toOrig(sg, f);
   const rf = Math.max(0, c.map ? lerp(c.map, of, 0) : of), inv = (v: number) => (c.map ? Math.round(lerp(c.map, v, 1)) : v);
   const mine = c.own?.find((x) => of >= x.a && of < x.b);
@@ -84,16 +84,16 @@ const Lite: React.FC<{c: Cfg}> = ({c}) => {
         </div>
       ) : null}
       {c.over ? c.over(rf) : null}
-      {c.subs && c.classic ? <Classic f={of} y={c.subs[0]} list={list} /> : c.subs ? <Plain f={of} y={split > 0.5 ? c.subs[1] : c.subs[0]} list={list} word={c.mode === 'word'} /> : null}
+      {c.subs && c.classic ? <Classic f={of} y={c.subs[0]} list={list} caps={c.caps} /> : c.subs ? <Plain f={of} y={split > 0.5 ? c.subs[1] : c.subs[0]} list={list} word={c.mode === 'word'} /> : null}
     </AbsoluteFill>
   );
 };
 
 /* classic captions: sentence case, white with a black outline, one or two lines */
-const Classic: React.FC<{f: number; y: number; list: {w: any[]; a: number; b: number}[]}> = ({f, y, list}) => {
+const Classic: React.FC<{f: number; y: number; list: {w: any[]; a: number; b: number}[]; caps?: boolean}> = ({f, y, list, caps}) => {
   const c = list.find((k) => f >= k.a - 1 && f < k.b);
   if (!c) return null;
-  return <div style={{position: 'absolute', left: 0, right: 0, top: y, display: 'flex', justifyContent: 'center', pointerEvents: 'none'}}><div style={{maxWidth: 880, textAlign: 'center', fontFamily: SANS, fontWeight: 800, fontSize: 54, lineHeight: 1.2, color: '#fff', WebkitTextStroke: '10px #000', paintOrder: 'stroke fill'}}>{c.w.map((x) => x[0]).join(' ').replace(/,$/, '')}</div></div>;
+  return <div style={{position: 'absolute', left: 0, right: 0, top: y, display: 'flex', justifyContent: 'center', pointerEvents: 'none'}}><div style={{maxWidth: 880, textAlign: 'center', fontFamily: SANS, fontWeight: caps ? 900 : 800, fontSize: caps ? 62 : 54, lineHeight: 1.2, color: '#fff', WebkitTextStroke: '10px #000', paintOrder: 'stroke fill', textTransform: caps ? 'uppercase' : 'none'}}>{c.w.map((x) => x[0]).join(' ').replace(/[,.]$/, caps ? '' : '$&').replace(/,$/, '')}</div></div>;
 };
 const Head: React.FC<{top: number; k: number; ik?: number}> = ({top, k, ik = 1}) => (
   <div style={{position: 'absolute', left: 0, right: 0, top, display: 'flex', flexDirection: 'column', alignItems: 'center', fontFamily: SANS}}>
@@ -307,18 +307,23 @@ export const Trio: React.FC = () => <Lite c={T} />;
 export const Danger: React.FC = () => <Lite c={D} />;
 
 /* ---------- six more takes of the same scripts: footage only on top, classic captions, safe zones ---------- */
-type V = {src: string; len: number; words: any; map: [number, number][]; gp: [number, number]; shift: number; seam: number; nudge: number; subs: number; game: string; game2: string; k: number; top: number; set?: string[]; title?: string[]};
+const Warn = ({s}: {s: number}) => <Img src={staticFile('cap/emo/26a0.png')} style={{width: s, height: s, verticalAlign: 'middle', marginRight: 10, marginTop: -6}} />;
+const Red: React.FC<{lines: string[]; size: number; warn?: boolean}> = ({lines, size, warn}) => (
+  <div style={{position: 'absolute', left: 0, right: 0, top: 510, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6}}>{lines.map((t, i) => <span key={t} style={{display: 'inline-block', padding: '6px 24px', background: '#E5202E', color: '#fff', fontFamily: SANS, fontSize: size, fontWeight: 800, lineHeight: 1.2, whiteSpace: 'nowrap'}}>{warn && i === 0 ? <Warn s={size} /> : null}{t}</span>)}</div>
+);
+type V = {src: string; len: number; words: any; map: [number, number][]; gp: [number, number]; shift: number; seam: number; nudge: number; subs: number; game: string; game2: string; k: number; top: number; set?: string[]; title?: string[]; warn?: boolean; caps?: boolean; scan?: boolean; thumb?: string};
 const SP = ['sp_city', 'sp_dive', 'sp_park', 'sp_times', 'sp_sky', 'sp_bill'];
 const swap = (x: Item, set?: string[]): Item => { const i = x.clip ? SP.indexOf(x.clip) : -1; return set && i >= 0 ? {...x, clip: set[i % set.length], from: 6} : x; };
 const mk1 = (o: V): Cfg => {
   const pass = (o.words as [string, number, number][]).find((w) => w[1] >= o.gp[0] && /Pass/.test(w[0]));
   return {
-  ...A, src: o.src, len: o.len, words: o.words, map: o.map, shift: o.shift, seam: o.seam, nudge: o.nudge, mode: 'line', subs: [o.subs, o.subs], classic: true,
-  items: A.items.filter((x) => x.a !== 1335 && x.clip !== 'en_frames').map((x): Item => swap(
+  ...A, src: o.src, len: o.len, words: o.words, map: o.map, shift: o.shift, seam: o.seam, nudge: o.nudge, mode: 'line', subs: [o.subs, o.subs], classic: true, caps: o.caps,
+  items: A.items.filter((x) => x.a !== 1335 && x.clip !== 'en_frames' && !(o.scan && x.a === 892)).map((x): Item => swap(
     x.clip === 'en_astra' ? {...x, a: 122}
     : x.clip === 'en_tennis' ? {a: 350, b: 452, clip: 'fr_own'}
     : x.clip === 'en_game' ? {a: x.a, b: x.b, clip: o.game, full: [720, 1280]}
-    : x.a === 811 ? {a: x.a, b: x.b, rec: '09-creategame', from: 9, rate: 1.2}
+    : x.a === 811 ? (o.scan ? {a: 811, b: 940, clip: 'ln_scan'} : {a: x.a, b: x.b, rec: '09-creategame', from: 9, rate: 1.2})
+    : x.rec === '07-thumbnail' && o.thumb ? {a: x.a, b: x.b, img: o.thumb, pos: '50% 30%'}
     : x.a === 892 ? {a: x.a, b: x.b, clip: o.game2}
     : x.clip === 'sp_dive' ? {...x, b: 1079}
     : x.clip === 'sp_park' ? {a: 1079, b: 1105, clip: 'goblin', fit: 'contain', bg: '#fff'}
@@ -333,7 +338,7 @@ const mk2 = (o: V & {img: string; label: number}): Cfg => {
   const b = mkB(o.img, o.label);
   const lines = o.title ?? ['ChatGPT Astra 6.3 vient de sortir'];
   return {
-    ...b, src: o.src, len: o.len, words: o.words, map: o.map, shift: o.shift, seam: o.seam, nudge: o.nudge, mode: 'line', subs: [o.subs, o.subs], classic: true,
+    ...b, src: o.src, len: o.len, words: o.words, map: o.map, shift: o.shift, seam: o.seam, nudge: o.nudge, mode: 'line', subs: [o.subs, o.subs], classic: true, caps: o.caps,
     items: b.items.filter((x) => x.a !== 975).map((x): Item => swap(
       x.a === 204 ? {...x, b: 244}
       : x.a === 247 ? {a: 244, b: 267, clip: 'goblin', fit: 'contain', bg: '#fff'}
@@ -341,28 +346,28 @@ const mk2 = (o: V & {img: string; label: number}): Cfg => {
       : x.a === 836 ? {...x, b: 907}
       : x.a === 916 ? {a: 907, b: 968, clip: 'ny_c', from: 240}
       : x.a === 1090 ? {a: 1092, b: 1131, rec: '04-gamepasses', from: 40}
-      : x.a === 1302 ? {a: x.a, b: x.b, img: 'cap/rev115.jpg', bg: '#fff'}
+      : x.a === 1302 ? {a: x.a, b: x.b, img: 'cap/roblox_stage.jpg', pos: '50% 41%'}
       : x, o.set)),
     over: (f) => (
       <>
-        {f < 204 ? <div style={{position: 'absolute', left: 0, right: 0, top: 510, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6}}>{lines.map((t) => <span key={t} style={{display: 'inline-block', padding: '6px 24px', background: '#E5202E', color: '#fff', fontFamily: SANS, fontSize: o.label, fontWeight: 800, lineHeight: 1.2}}>{t}</span>)}</div> : null}
+        {f < 204 ? <Red lines={lines} size={o.label} warn={o.warn} /> : null}
         <Say f={f} a={1427} b={9999} y={236}>Commente « JEU »</Say>
       </>
     ),
   };
 };
 const none: [number, number] = [0, 0];
-const C1 = mk2({src: 'src/c4_1.mp4', len: 1187, words: W4_1, map: M4_1, gp: none, shift: 0, seam: 566, nudge: 22, subs: 1350, game: '', game2: '', k: 1, top: 0, img: 'cap/astra_podium3.jpg', label: 41, set: ['nm_a', 'nm_b', 'nm_c', 'nm_d', 'nm_e', 'nm_b']});
+const C1 = mk2({src: 'src/c4_1.mp4', len: 1187, words: W4_1, map: M4_1, gp: none, shift: 0, seam: 566, nudge: 22, subs: 1350, game: '', game2: '', k: 1, top: 0, img: 'cap/astra_podium3.jpg', label: 40, warn: true, title: ['ChatGPT 6.3 Astra vient de sortir', 'Une dinguerie pour les jeux Roblox'], set: ['nm_a', 'nm_b', 'nm_c', 'nm_d', 'nm_e', 'nm_b']});
 const C3 = mk1({src: 'src/c4_3.mp4', len: 1125, words: W4_3, map: M4_3, gp: G4_3, shift: 140, seam: 592, nudge: 26, subs: 1380, game: 'gp_gta', game2: 'gp_templerun', k: 1.08, top: 215});
-const C4 = mk1({src: 'src/c4_4.mp4', len: 1159, words: W4_4, map: M4_4, gp: G4_4, shift: 150, seam: 578, nudge: 6, subs: 1360, game: 'gp_anime', game2: 'gp_gta', k: 1.02, top: 222, set: ['nm_a', 'nm_b', 'nm_c', 'nm_d', 'nm_e', 'nm_b']});
-const C5 = mk1({src: 'src/c4_5.mp4', len: 2301, words: W4_5, map: M4_5, gp: G4_5, shift: 0, seam: 596, nudge: 18, subs: 1370, game: 'gp_templerun', game2: 'gp_anime', k: 1.2, top: 218});
-const C6 = mk2({src: 'src/c4_6.mp4', len: 2773, words: W4_6, map: M4_6, gp: none, shift: 0, seam: 588, nudge: 4, subs: 1365, game: '', game2: '', k: 1, top: 0, img: 'cap/astra_podium4.jpg', label: 43, set: ['rb_a', 'rb_c', 'rb_b', 'rb_d', 'rb_c', 'rb_a'], title: ['ChatGPT 6.3 vient de sortir', 'Un banger pour Roblox']});
+const C4 = mk1({src: 'src/c4_4.mp4', len: 1159, words: W4_4, map: M4_4, gp: G4_4, shift: 150, seam: 578, nudge: 6, subs: 1360, game: 'gp_anime', game2: 'gp_gta', k: 1.02, top: 222, thumb: 'cap/thumb_a.jpg', set: ['nm_a', 'nm_b', 'nm_c', 'nm_d', 'nm_e', 'nm_b']});
+const C5 = mk1({src: 'src/c4_5.mp4', len: 2301, words: W4_5, map: M4_5, gp: G4_5, shift: 0, seam: 596, nudge: 18, subs: 1370, game: 'gp_templerun', game2: 'gp_anime', k: 1.2, top: 218, caps: true, scan: true, thumb: 'cap/thumb_b.jpg'});
+const C6 = mk2({src: 'src/c4_6.mp4', len: 2773, words: W4_6, map: M4_6, gp: none, shift: 0, seam: 588, nudge: 4, subs: 1365, game: '', game2: '', k: 1, top: 0, img: 'cap/astra_podium4.jpg', label: 43, caps: true, set: ['rb_a', 'rb_c', 'rb_b', 'rb_d', 'rb_c', 'rb_a'], title: ['ChatGPT 6.3 vient de sortir', 'Un banger pour Roblox']});
 const C2: Cfg = {
   src: 'src/c4_2.mp4', len: 1308, words: W4_2 as any, mode: 'line', shift: 130, seam: 575, subs: [1355, 1355], classic: true,
   items: [
     {a: 0, b: 59, h: 498, bg: '#0B1020', node: () => <Img src={staticFile('cap/astra_kill.jpg')} style={{position: 'absolute', left: 0, top: 0, width: 1080, height: 498, objectFit: 'cover', objectPosition: '50% 72%'}} />},
     {a: 59, b: 214, pair: ['cl_ny', 150, 'ny_c', 240]},
-    {a: 318, b: 383, img: 'cap/rev115.jpg', bg: '#fff'},
+    {a: 318, b: 383, rec: '00-filtre-30-jours', from: 170, rate: 0.8},
     {a: 383, b: 491, rec: '09-creategame', from: 9, rate: 1.1},
     {a: 640, b: 674, img: 'cap/lp.jpg'},
     {a: 674, b: 751, clip: 'as_menu', from: 24},
@@ -375,7 +380,7 @@ const C2: Cfg = {
   ],
   over: (f) => (
     <>
-      {f < 59 ? <div style={{position: 'absolute', left: 0, right: 0, top: 510, textAlign: 'center'}}><span style={{display: 'inline-block', padding: '6px 24px', background: '#E5202E', color: '#fff', fontFamily: SANS, fontSize: 44, fontWeight: 800, lineHeight: 1.2}}>ChatGPT vient de tuer Claude</span></div> : null}
+      {f < 59 ? <Red lines={['ChatGPT vient de tuer Claude', 'sur Roblox']} size={44} warn /> : null}
       <Say f={f} a={1210} b={1246} y={236}>Commente « JEU »</Say>
     </>
   ),
@@ -383,3 +388,6 @@ const C2: Cfg = {
 export const C4S: [string, Cfg][] = [['C4a', C1], ['C4b', C2], ['C4c', C3], ['C4d', C4], ['C4e', C5], ['C4f', C6]];
 export const C4D = C4S.map(([, c]) => durOf(c));
 export const C4C = C4S.map(([, c]) => { const X: React.FC = () => <Lite c={c} />; return X; });
+
+/* the link-then-analysis b-roll, rendered once to a video file */
+export const LinkScan: React.FC = () => { const f = useCurrentFrame() + 811; return <AbsoluteFill style={{background: '#fff'}}>{f < 892 ? Paste(f) : Scan(f)}</AbsoluteFill>; };

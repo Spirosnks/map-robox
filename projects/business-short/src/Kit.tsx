@@ -147,14 +147,14 @@ export const Subs: React.FC<{f: number; y: number; list: Chunk[]; hot: RegExp}> 
 };
 
 /* plain captions: one short white line with a black outline, nothing highlighted */
-export const lines = (words: W[]): Chunk[] => {
+export const lines = (words: W[], max = 30, maxW = 6): Chunk[] => {
   const out: Chunk[] = []; let cur: W[] = [];
   const flush = () => { if (cur.length) out.push({w: cur, a: cur[0][1], b: cur[cur.length - 1][2]}); cur = []; };
   words.forEach((w, i) => {
     cur.push(w);
     const nxt = words[i + 1];
     const len = cur.reduce((n, x) => n + x[0].length + 1, 0);
-    if (/[.?!]$/.test(w[0]) || (nxt && len + nxt[0].length > 30) || cur.length >= 6 || (nxt && nxt[1] - w[2] > 9)) flush();
+    if (/[.?!]$/.test(w[0]) || (nxt && len + nxt[0].length > max) || cur.length >= maxW || (nxt && nxt[1] - w[2] > 9)) flush();
   });
   flush();
   out.forEach((c, i) => { c.b = out[i + 1] ? Math.min(out[i + 1].a, c.b + 12) : c.b + 12; });
