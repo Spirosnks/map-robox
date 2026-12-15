@@ -2,6 +2,8 @@ import React from 'react';
 import {AbsoluteFill, Img, Loop, OffthreadVideo, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {WORDS as WA} from './words_astra_a';
 import {WORDS as WB} from './words_astra_b';
+import {WORDS as WX, MAP as MX} from './words_astra_x';
+import {WORDS as WY, MAP as MY} from './words_astra_y';
 import {BLUE, ci, INK, lines, Logo, Plain, SANS, singles, sp, W} from './Kit';
 import {Devices} from './Devices';
 
@@ -9,7 +11,7 @@ import {Devices} from './Devices';
    Silences between words are cut; every time below is a frame of the ORIGINAL take. */
 const LINK = 'vm.tiktok.com/ZGd4gQP3g';
 type Item = {a: number; b: number; clip?: string; rec?: string; img?: string; node?: (f: number) => React.ReactNode; from?: number; rate?: number; fit?: 'contain'; bg?: string; pos?: string; dy?: number; full?: [number, number]; h?: number};
-type Cfg = {src: string; len: number; words: W[]; mode: 'word' | 'line'; shift: number; seam: number; subs: [number, number] | null; items: Item[]; over?: (f: number) => React.ReactNode};
+type Cfg = {src: string; len: number; words: W[]; mode: 'word' | 'line'; shift: number; seam: number; subs: [number, number] | null; items: Item[]; over?: (f: number) => React.ReactNode; map?: [number, number][]; nudge?: number};
 
 /* the kept ranges of the take: a gap longer than 7 frames keeps 2 frames on each side */
 const segs = (c: Cfg): [number, number][] => {
@@ -20,6 +22,8 @@ const segs = (c: Cfg): [number, number][] => {
 };
 const durOf = (c: Cfg) => segs(c).reduce((n, [s, e]) => n + e - s, 0);
 const toNew = (sg: [number, number][], of: number) => { let n = 0; for (const [s, e] of sg) { if (of < s) return n; if (of < e) return n + of - s; n += e - s; } return n; };
+/* another take of the same script: its frames are read against the reference take's, word by word */
+const lerp = (m: [number, number][], v: number, i: 0 | 1) => { const j = (1 - i) as 0 | 1; if (v <= m[0][i]) return m[0][j] + v - m[0][i]; for (let k = 1; k < m.length; k++) if (v <= m[k][i]) return m[k - 1][j] + (m[k][j] - m[k - 1][j]) * (v - m[k - 1][i]) / Math.max(1, m[k][i] - m[k - 1][i]); return m[m.length - 1][j] + v - m[m.length - 1][i]; };
 const toOrig = (sg: [number, number][], f: number) => { let n = 0; for (const [s, e] of sg) { if (f < n + e - s) return s + f - n; n += e - s; } return sg[sg.length - 1][1]; };
 
 const Media: React.FC<{it: Item; W: number; H: number}> = ({it, W, H}) => {
@@ -33,9 +37,10 @@ const Lite: React.FC<{c: Cfg}> = ({c}) => {
   const sg = React.useMemo(() => segs(c), [c]);
   const list = React.useMemo(() => (c.mode === 'word' ? singles(c.words) : lines(c.words)), [c]);
   const of = toOrig(sg, f);
-  const it = c.items.find((x) => of >= x.a && of < x.b);
+  const rf = c.map ? lerp(c.map, of, 0) : of, inv = (v: number) => (c.map ? Math.round(lerp(c.map, v, 1)) : v);
+  const it = c.items.find((x) => rf >= x.a && rf < x.b);
   /* the speaker moves down while something is on top */
-  const groups = React.useMemo(() => { const g: [number, number][] = []; c.items.forEach((x) => { const l = g[g.length - 1]; if (l && x.a - l[1] <= 3) l[1] = x.b; else g.push([x.a, x.b]); }); return g.map(([a, b]) => [toNew(sg, a), toNew(sg, b)]); }, [c, sg]);
+  const groups = React.useMemo(() => { const g: [number, number][] = []; c.items.forEach((x) => { const l = g[g.length - 1]; if (l && x.a - l[1] <= 3) l[1] = x.b; else g.push([x.a, x.b]); }); return g.map(([a, b]) => [toNew(sg, c.map ? Math.round(lerp(c.map, a, 1)) : a), toNew(sg, c.map ? Math.round(lerp(c.map, b, 1)) : b)]); }, [c, sg]);
   const split = Math.max(0, ...groups.map(([a, b]) => ci(f, [a - 1, a + 5], [0, 1]) * (b >= durOf(c) - 2 ? 1 : ci(f, [b - 5, b + 1], [1, 0]))));
   let n = 0;
   return (
@@ -45,17 +50,17 @@ const Lite: React.FC<{c: Cfg}> = ({c}) => {
       </AbsoluteFill>
       {it && it.full ? (
         <AbsoluteFill style={{background: '#000', overflow: 'hidden'}}>
-          <Sequence from={toNew(sg, it.a)} layout="none">
+          <Sequence from={toNew(sg, inv(it.a))} layout="none">
             <OffthreadVideo muted src={staticFile(`clips/${it.clip}.mp4`)} startFrom={it.from ?? 0} style={{position: 'absolute', left: -60, top: -60, width: 1200, height: 2040, objectFit: 'cover', filter: 'blur(40px) brightness(0.55)'}} />
             <OffthreadVideo muted src={staticFile(`clips/${it.clip}.mp4`)} startFrom={it.from ?? 0} style={{position: 'absolute', left: 0, top: (1920 - it.full[1] * 1080 / it.full[0]) / 2, width: 1080, height: it.full[1] * 1080 / it.full[0]}} />
           </Sequence>
         </AbsoluteFill>
       ) : it ? (
         <div style={{position: 'absolute', left: 0, top: 0, width: 1080, height: it.h ?? c.seam, overflow: 'hidden', background: it.bg ?? '#000'}}>
-          {it.node ? it.node(of) : <Sequence from={toNew(sg, it.a)} layout="none"><Media it={it} W={1080} H={c.seam} /></Sequence>}
+          {it.node ? it.node(rf) : <Sequence from={toNew(sg, inv(it.a))} layout="none"><Media it={c.nudge && it.clip && it.clip.startsWith('sp_') ? {...it, from: (it.from ?? 0) + c.nudge} : it} W={1080} H={it.h ?? c.seam} /></Sequence>}
         </div>
       ) : null}
-      {c.over ? c.over(of) : null}
+      {c.over ? c.over(rf) : null}
       {c.subs ? <Plain f={of} y={split > 0.5 ? c.subs[1] : c.subs[0]} list={list} word={c.mode === 'word'} /> : null}
     </AbsoluteFill>
   );
@@ -139,10 +144,10 @@ export const ASTRA_A_DUR = durOf(A);
 export const AstraA: React.FC = () => <Lite c={A} />;
 
 /* ---------- B · « Ça y est, les devs Roblox sont finis » ---------- */
-const B: Cfg = {
+const mkB = (img: string, label: number): Cfg => ({
   src: 'src/astra_b.mp4', len: 1473, words: WB as any, mode: 'line', shift: 330, seam: 570, subs: null,
   items: [
-    {a: 0, b: 204, h: 498, bg: '#F4F2EE', node: () => <Img src={staticFile('cap/astra_podium.jpg')} style={{position: 'absolute', left: 0, top: 0, width: 1080, height: 498, objectFit: 'cover', objectPosition: '50% 45%'}} />},
+    {a: 0, b: 204, h: 498, bg: '#F4F2EE', node: () => <Img src={staticFile(img)} style={{position: 'absolute', left: 0, top: 0, width: 1080, height: 498, objectFit: 'cover', objectPosition: '50% 45%'}} />},
     {a: 204, b: 247, clip: 'sp_city', from: 30},
     {a: 247, b: 293, clip: 'sp_dive', from: 20},
     {a: 293, b: 338, clip: 'sp_times', from: 10},
@@ -168,10 +173,18 @@ const B: Cfg = {
   ],
   over: (f) => (
     <>
-      {f < 204 ? <div style={{position: 'absolute', left: 0, right: 0, top: 510, textAlign: 'center'}}><span style={{display: 'inline-block', padding: '6px 24px', background: '#E5202E', color: '#fff', fontFamily: SANS, fontSize: 40, fontWeight: 800, lineHeight: 1.2}}>ChatGPT Astra 6.3 vient de sortir</span></div> : null}
+      {f < 204 ? <div style={{position: 'absolute', left: 0, right: 0, top: 510, textAlign: 'center'}}><span style={{display: 'inline-block', padding: '6px 24px', background: '#E5202E', color: '#fff', fontFamily: SANS, fontSize: label, fontWeight: 800, lineHeight: 1.2}}>ChatGPT Astra 6.3 vient de sortir</span></div> : null}
       <Say f={f} a={1427} b={9999}>Commente « JEU »</Say>
     </>
   ),
-};
+});
+const B = mkB('cap/astra_podium.jpg', 40);
 export const ASTRA_B_DUR = durOf(B);
 export const AstraB: React.FC = () => <Lite c={B} />;
+
+/* ---------- the same two scripts, her takes: she sits lower in the frame, so nothing moves down ---------- */
+const X: Cfg = {...mkB('cap/astra_podium2.jpg', 42), src: 'src/astra_x.mp4', len: 1685, words: WX as any, map: MX, shift: 0, seam: 556, nudge: 14};
+const Y: Cfg = {...A, src: 'src/astra_y.mp4', len: 1643, words: WY as any, map: MY, shift: 0, seam: 584, nudge: 12};
+export const ASTRA_X_DUR = durOf(X), ASTRA_Y_DUR = durOf(Y);
+export const AstraX: React.FC = () => <Lite c={X} />;
+export const AstraY: React.FC = () => <Lite c={Y} />;
