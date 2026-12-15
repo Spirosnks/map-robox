@@ -195,9 +195,9 @@ export const ASTRA_B_DUR = durOf(B);
 export const AstraB: React.FC = () => <Lite c={B} />;
 
 /* ---------- the same two scripts, her takes: she sits lower in the frame, so nothing moves down ---------- */
-const X: Cfg = {...mkB('cap/astra_podium2.jpg', 42), src: 'src/astra_x.mp4', len: 1685, words: WX as any, map: MX, shift: 0, seam: 556, nudge: 14, mode: 'line', subs: [1500, 1500], classic: true};
+const X: Cfg = {...mkB('cap/astra_podium2.jpg', 42), src: 'src/astra_x.mp4', len: 1685, words: WX as any, map: MX, shift: 0, seam: 556, nudge: 14, mode: 'line', subs: [1370, 1370], classic: true};
 const Y: Cfg = {
-  ...A, src: 'src/astra_y.mp4', len: 1643, words: WY as any, map: MY, shift: 0, seam: 584, nudge: 12, mode: 'line', subs: [1500, 1500], classic: true,
+  ...A, src: 'src/astra_y.mp4', len: 1643, words: WY as any, map: MY, shift: 0, seam: 584, nudge: 12, mode: 'line', subs: [1370, 1370], classic: true,
   /* the title stays through "GPT 6.3 Astra"; the banner comes after */
   items: A.items.map((x) => (x.clip === 'en_astra' ? {...x, a: 122} : x)),
   /* her own line about Game Pass, timed on her take */
