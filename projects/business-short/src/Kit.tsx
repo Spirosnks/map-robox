@@ -146,6 +146,29 @@ export const Subs: React.FC<{f: number; y: number; list: Chunk[]; hot: RegExp}> 
   );
 };
 
+/* plain captions: one short white line with a black outline, nothing highlighted */
+export const lines = (words: W[]): Chunk[] => {
+  const out: Chunk[] = []; let cur: W[] = [];
+  const flush = () => { if (cur.length) out.push({w: cur, a: cur[0][1], b: cur[cur.length - 1][2]}); cur = []; };
+  words.forEach((w, i) => {
+    cur.push(w);
+    const nxt = words[i + 1];
+    const len = cur.reduce((n, x) => n + x[0].length + 1, 0);
+    if (/[.,?!]$/.test(w[0]) || (nxt && len + nxt[0].length > 22) || cur.length >= 4 || (nxt && nxt[1] - w[2] > 9)) flush();
+  });
+  flush();
+  out.forEach((c, i) => { c.b = out[i + 1] ? Math.min(out[i + 1].a, c.b + 12) : c.b + 12; });
+  return out;
+};
+export const Plain: React.FC<{f: number; y: number; list: Chunk[]}> = ({f, y, list}) => {
+  const c = list.find((k) => f >= k.a - 1 && f < k.b);
+  if (!c) return null;
+  const txt = c.w.map((x) => x[0]).join(' ').replace(/[.,]+$/, '').trim();
+  return (
+    <div style={{position: 'absolute', left: 50, right: 50, top: y, textAlign: 'center', pointerEvents: 'none', fontFamily: SANS, fontWeight: 800, fontSize: 66, lineHeight: 1.12, letterSpacing: '-0.01em', color: '#fff', WebkitTextStroke: '12px #000', paintOrder: 'stroke fill', textShadow: '0 6px 18px rgba(0,0,0,0.55)', transform: `scale(${ci(f, [c.a - 1, c.a + 2], [0.94, 1])})`}}>{txt}</div>
+  );
+};
+
 /* a row in a list card, and a big counter card */
 export const Row: React.FC<{f: number; at: number; emo?: string; label: string; val: string; color?: string; w?: number}> = ({f, at, emo, label, val, color = GREEN, w = 520}) => (
   <In f={f} at={at} hold style={{display: 'flex', alignItems: 'center', gap: 16, width: w, height: 72, padding: '0 22px', borderRadius: 18, background: 'linear-gradient(180deg, #2B2D3B, #1B1C25)', border: '1.5px solid rgba(255,255,255,0.09)', boxShadow: 'inset 0 1.5px 0 rgba(255,255,255,0.12), 0 18px 40px -20px rgba(0,0,0,0.9)', fontFamily: SANS, boxSizing: 'border-box'}}>
@@ -255,10 +278,11 @@ export const Spot: React.FC<{f: number; at: number; out: number; thumb: string; 
   );
 };
 
-export type Cfg = {src: string; dur: number; words: W[]; hot: RegExp; splits: [number, number][]; sfx: [string, number, number][]; subsY?: number; over?: (f: number) => React.ReactNode};
+export type Cfg = {src: string; dur: number; words: W[]; hot: RegExp; splits: [number, number][]; sfx: [string, number, number][]; subsY?: number; plain?: boolean; over?: (f: number) => React.ReactNode};
 export const Shell: React.FC<{cfg: Cfg; full: (f: number) => React.ReactNode; panel: (f: number) => React.ReactNode}> = ({cfg, full, panel}) => {
   const f = useCurrentFrame();
   const list = React.useMemo(() => chunks(cfg.words), [cfg.words]);
+  const plain = React.useMemo(() => lines(cfg.words), [cfg.words]);
   const split = Math.max(0, ...cfg.splits.map(([a, b]) => sp(f, a, 18, 140) * (b >= cfg.dur ? 1 : 1 - ci(f, [b - 2, b + 9], [0, 1], INOUT))));
   const drift = 1.02 + 0.012 * Math.sin(f / 70), seam = SEAM * split;
   return (
@@ -277,7 +301,7 @@ export const Shell: React.FC<{cfg: Cfg; full: (f: number) => React.ReactNode; pa
       <div style={{position: 'absolute', inset: 0, opacity: split < 0.4 ? 1 : 0}}>{full(f)}</div>
       <div style={{position: 'absolute', inset: 0, opacity: split > 0.6 ? Math.min(1, (split - 0.6) * 4) : 0}}>{panel(f)}</div>
       {cfg.over ? cfg.over(f) : null}
-      <Subs f={f} y={split > 0.5 ? SEAM + 30 : cfg.subsY ?? 1340} list={list} hot={cfg.hot} />
+      {cfg.plain ? <Plain f={f} y={split > 0.5 ? SEAM + 40 : cfg.subsY ?? 1340} list={plain} /> : <Subs f={f} y={split > 0.5 ? SEAM + 30 : cfg.subsY ?? 1340} list={list} hot={cfg.hot} />}
       {cfg.sfx.map(([n, at, v], i) => <Sequence key={i} from={at} durationInFrames={n === 's_alarm' ? 60 : 45} layout="none"><Audio src={staticFile(`sfx/${n}.wav`)} volume={v * 0.6} /></Sequence>)}
     </AbsoluteFill>
   );
