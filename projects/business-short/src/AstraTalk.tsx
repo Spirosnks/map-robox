@@ -8,7 +8,7 @@ import {Devices} from './Devices';
 /* two face-camera videos, kept plain: b-roll across the top, the speaker just below, captions, no panel, no sounds.
    Silences between words are cut; every time below is a frame of the ORIGINAL take. */
 const LINK = 'vm.tiktok.com/ZGd4gQP3g';
-type Item = {a: number; b: number; clip?: string; rec?: string; img?: string; node?: (f: number) => React.ReactNode; from?: number; rate?: number; fit?: 'contain'; bg?: string; pos?: string; dy?: number; full?: [number, number]};
+type Item = {a: number; b: number; clip?: string; rec?: string; img?: string; node?: (f: number) => React.ReactNode; from?: number; rate?: number; fit?: 'contain'; bg?: string; pos?: string; dy?: number; full?: [number, number]; h?: number};
 type Cfg = {src: string; len: number; words: W[]; mode: 'word' | 'line'; shift: number; seam: number; subs: [number, number] | null; items: Item[]; over?: (f: number) => React.ReactNode};
 
 /* the kept ranges of the take: a gap longer than 7 frames keeps 2 frames on each side */
@@ -51,7 +51,7 @@ const Lite: React.FC<{c: Cfg}> = ({c}) => {
           </Sequence>
         </AbsoluteFill>
       ) : it ? (
-        <div style={{position: 'absolute', left: 0, top: 0, width: 1080, height: c.seam, overflow: 'hidden', background: it.bg ?? '#000'}}>
+        <div style={{position: 'absolute', left: 0, top: 0, width: 1080, height: it.h ?? c.seam, overflow: 'hidden', background: it.bg ?? '#000'}}>
           {it.node ? it.node(of) : <Sequence from={toNew(sg, it.a)} layout="none"><Media it={it} W={1080} H={c.seam} /></Sequence>}
         </div>
       ) : null}
@@ -142,12 +142,7 @@ export const AstraA: React.FC = () => <Lite c={A} />;
 const B: Cfg = {
   src: 'src/astra_b.mp4', len: 1473, words: WB as any, mode: 'line', shift: 330, seam: 570, subs: null,
   items: [
-    {a: 0, b: 204, bg: '#F4F2EE', node: () => (
-      <>
-        <Img src={staticFile('cap/astra_podium.jpg')} style={{position: 'absolute', left: 0, top: 0, width: 1080, height: 498, objectFit: 'cover', objectPosition: '50% 45%'}} />
-        <div style={{position: 'absolute', left: 0, right: 0, top: 498, height: 72, background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center'}}><span style={{display: 'inline-block', padding: '6px 24px', background: '#E5202E', color: '#fff', fontFamily: SANS, fontSize: 40, fontWeight: 800, lineHeight: 1.2}}>ChatGPT Astra 6.3 vient de sortir</span></div>
-      </>
-    )},
+    {a: 0, b: 204, h: 498, bg: '#F4F2EE', node: () => <Img src={staticFile('cap/astra_podium.jpg')} style={{position: 'absolute', left: 0, top: 0, width: 1080, height: 498, objectFit: 'cover', objectPosition: '50% 45%'}} />},
     {a: 204, b: 247, clip: 'sp_city', from: 30},
     {a: 247, b: 293, clip: 'sp_dive', from: 20},
     {a: 293, b: 338, clip: 'sp_times', from: 10},
@@ -171,7 +166,12 @@ const B: Cfg = {
       </div>
     )},
   ],
-  over: (f) => <Say f={f} a={1427} b={9999}>Commente « JEU »</Say>,
+  over: (f) => (
+    <>
+      {f < 204 ? <div style={{position: 'absolute', left: 0, right: 0, top: 510, textAlign: 'center'}}><span style={{display: 'inline-block', padding: '6px 24px', background: '#E5202E', color: '#fff', fontFamily: SANS, fontSize: 40, fontWeight: 800, lineHeight: 1.2}}>ChatGPT Astra 6.3 vient de sortir</span></div> : null}
+      <Say f={f} a={1427} b={9999}>Commente « JEU »</Say>
+    </>
+  ),
 };
 export const ASTRA_B_DUR = durOf(B);
 export const AstraB: React.FC = () => <Lite c={B} />;
