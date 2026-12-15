@@ -7,7 +7,7 @@ import {SiteVid, SITE_DUR} from './SiteVid';
 import {Elle, ELLE_DUR} from './Elle';
 import {Dev, DEV_DUR} from './Dev';
 import {Xeur, XEUR_DUR} from './Xeur';
-import {AstraA, AstraB, AstraX, AstraY, ASTRA_A_DUR, ASTRA_B_DUR, ASTRA_X_DUR, ASTRA_Y_DUR, Danger, DANGER_DUR, Trio, TRIO_DUR} from './AstraTalk';
+import {AstraA, AstraB, AstraX, AstraY, ASTRA_A_DUR, ASTRA_B_DUR, ASTRA_X_DUR, ASTRA_Y_DUR, C4C, C4D, C4S, Danger, DANGER_DUR, Trio, TRIO_DUR} from './AstraTalk';
 export const Root: React.FC = () => (
   <>
     <Composition id="Short" component={Short} durationInFrames={DURATION} fps={30} width={1080} height={1920} />
@@ -21,6 +21,7 @@ export const Root: React.FC = () => (
     <Composition id="AstraB" component={AstraB} durationInFrames={ASTRA_B_DUR} fps={30} width={1080} height={1920} />
     <Composition id="AstraX" component={AstraX} durationInFrames={ASTRA_X_DUR} fps={30} width={1080} height={1920} />
     <Composition id="AstraY" component={AstraY} durationInFrames={ASTRA_Y_DUR} fps={30} width={1080} height={1920} />
+    {C4S.map(([id], i) => <Composition key={id} id={id} component={C4C[i]} durationInFrames={C4D[i]} fps={30} width={1080} height={1920} />)}
     <Composition id="Trio" component={Trio} durationInFrames={TRIO_DUR} fps={30} width={1080} height={1920} />
     <Composition id="Danger" component={Danger} durationInFrames={DANGER_DUR} fps={30} width={1080} height={1920} />
   </>
