@@ -154,19 +154,21 @@ export const lines = (words: W[]): Chunk[] => {
     cur.push(w);
     const nxt = words[i + 1];
     const len = cur.reduce((n, x) => n + x[0].length + 1, 0);
-    if (/[.,?!]$/.test(w[0]) || (nxt && len + nxt[0].length > 22) || cur.length >= 4 || (nxt && nxt[1] - w[2] > 9)) flush();
+    if (/[.?!]$/.test(w[0]) || (nxt && len + nxt[0].length > 30) || cur.length >= 6 || (nxt && nxt[1] - w[2] > 9)) flush();
   });
   flush();
   out.forEach((c, i) => { c.b = out[i + 1] ? Math.min(out[i + 1].a, c.b + 12) : c.b + 12; });
   return out;
 };
-export const Plain: React.FC<{f: number; y: number; list: Chunk[]}> = ({f, y, list}) => {
+export const singles = (words: W[]): Chunk[] => words.map((w, i) => ({w: [w], a: w[1], b: words[i + 1] ? Math.min(words[i + 1][1], w[2] + 14) : w[2] + 14}));
+/* word: one capital word at a time, heavy with a black outline; line: small capitals on one or two lines */
+export const Plain: React.FC<{f: number; y: number; list: Chunk[]; word?: boolean}> = ({f, y, list, word}) => {
   const c = list.find((k) => f >= k.a - 1 && f < k.b);
   if (!c) return null;
-  const txt = c.w.map((x) => x[0]).join(' ').replace(/[.,]+$/, '').trim();
-  return (
-    <div style={{position: 'absolute', left: 50, right: 50, top: y, textAlign: 'center', pointerEvents: 'none', fontFamily: SANS, fontWeight: 800, fontSize: 66, lineHeight: 1.12, letterSpacing: '-0.01em', color: '#fff', WebkitTextStroke: '12px #000', paintOrder: 'stroke fill', textShadow: '0 6px 18px rgba(0,0,0,0.55)', transform: `scale(${ci(f, [c.a - 1, c.a + 2], [0.94, 1])})`}}>{txt}</div>
-  );
+  const txt = c.w.map((x) => x[0]).join(' ').replace(/[.,]+$/, '').trim().toUpperCase();
+  return word
+    ? <div style={{position: 'absolute', left: 30, right: 30, top: y, textAlign: 'center', pointerEvents: 'none', fontFamily: SANS, fontWeight: 900, fontSize: txt.length > 12 ? 70 : 84, lineHeight: 1, letterSpacing: '0.01em', color: '#fff', WebkitTextStroke: '14px #000', paintOrder: 'stroke fill', textShadow: '0 8px 20px rgba(0,0,0,0.5)', whiteSpace: 'nowrap', transform: `scale(${ci(f, [c.a - 1, c.a + 2], [0.9, 1])})`}}>{txt}</div>
+    : <div style={{position: 'absolute', left: 0, right: 0, top: y, display: 'flex', justifyContent: 'center', pointerEvents: 'none'}}><div style={{maxWidth: 620, textAlign: 'center', fontFamily: SANS, fontWeight: 800, fontSize: 44, lineHeight: 1.18, letterSpacing: '0.04em', color: '#fff', WebkitTextStroke: '9px #000', paintOrder: 'stroke fill', textShadow: '0 5px 14px rgba(0,0,0,0.5)'}}>{txt}</div></div>;
 };
 
 /* a row in a list card, and a big counter card */
@@ -278,11 +280,11 @@ export const Spot: React.FC<{f: number; at: number; out: number; thumb: string; 
   );
 };
 
-export type Cfg = {src: string; dur: number; words: W[]; hot: RegExp; splits: [number, number][]; sfx: [string, number, number][]; subsY?: number; plain?: boolean; over?: (f: number) => React.ReactNode};
+export type Cfg = {src: string; dur: number; words: W[]; hot: RegExp; splits: [number, number][]; sfx: [string, number, number][]; subsY?: number; plain?: 'word' | 'line'; over?: (f: number) => React.ReactNode};
 export const Shell: React.FC<{cfg: Cfg; full: (f: number) => React.ReactNode; panel: (f: number) => React.ReactNode}> = ({cfg, full, panel}) => {
   const f = useCurrentFrame();
   const list = React.useMemo(() => chunks(cfg.words), [cfg.words]);
-  const plain = React.useMemo(() => lines(cfg.words), [cfg.words]);
+  const plain = React.useMemo(() => (cfg.plain === 'word' ? singles(cfg.words) : lines(cfg.words)), [cfg.words, cfg.plain]);
   const split = Math.max(0, ...cfg.splits.map(([a, b]) => sp(f, a, 18, 140) * (b >= cfg.dur ? 1 : 1 - ci(f, [b - 2, b + 9], [0, 1], INOUT))));
   const drift = 1.02 + 0.012 * Math.sin(f / 70), seam = SEAM * split;
   return (
@@ -301,7 +303,7 @@ export const Shell: React.FC<{cfg: Cfg; full: (f: number) => React.ReactNode; pa
       <div style={{position: 'absolute', inset: 0, opacity: split < 0.4 ? 1 : 0}}>{full(f)}</div>
       <div style={{position: 'absolute', inset: 0, opacity: split > 0.6 ? Math.min(1, (split - 0.6) * 4) : 0}}>{panel(f)}</div>
       {cfg.over ? cfg.over(f) : null}
-      {cfg.plain ? <Plain f={f} y={split > 0.5 ? SEAM + 40 : cfg.subsY ?? 1340} list={plain} /> : <Subs f={f} y={split > 0.5 ? SEAM + 30 : cfg.subsY ?? 1340} list={list} hot={cfg.hot} />}
+      {cfg.plain ? <Plain f={f} y={split > 0.5 ? 1640 : cfg.subsY ?? 1400} list={plain} word={cfg.plain === 'word'} /> : <Subs f={f} y={split > 0.5 ? SEAM + 30 : cfg.subsY ?? 1340} list={list} hot={cfg.hot} />}
       {cfg.sfx.map(([n, at, v], i) => <Sequence key={i} from={at} durationInFrames={n === 's_alarm' ? 60 : 45} layout="none"><Audio src={staticFile(`sfx/${n}.wav`)} volume={v * 0.6} /></Sequence>)}
     </AbsoluteFill>
   );

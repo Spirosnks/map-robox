@@ -11,16 +11,17 @@ export const ASTRA_A_DUR = 1454, ASTRA_B_DUR = 1473;
 const LINK = 'vm.tiktok.com/ZGd4gQP3g';
 
 /* a 16:9 clip in a rounded card, in the top panel */
-const Clip: React.FC<{f: number; at: number; out: number; name: string; from?: number; rate?: number; loop?: number}> = ({f, at, out, name, from = 0, rate = 1, loop}) => {
+const Clip: React.FC<{f: number; at: number; out: number; name: string; from?: number; rate?: number; loop?: number; w?: number; h?: number; top?: number}> = ({f, at, out, name, from = 0, rate = 1, loop, w = 960, h = 540, top}) => {
   if (f < at || f >= out) return null;
   const p = sp(f, at, 16, 150);
-  const v = <OffthreadVideo muted src={staticFile(`clips/${name}.mp4`)} startFrom={from} playbackRate={rate} style={{width: 960, height: 540, objectFit: 'cover', display: 'block'}} />;
+  const v = <OffthreadVideo muted src={staticFile(`clips/${name}.mp4`)} startFrom={from} playbackRate={rate} style={{width: w, height: h, objectFit: 'cover', display: 'block'}} />;
   return (
-    <div style={{position: 'absolute', left: 60, top: 200, width: 960, height: 540, borderRadius: 30, overflow: 'hidden', background: '#000', boxShadow: '0 40px 110px -30px rgba(79,116,255,0.6), 0 0 0 2px rgba(255,255,255,0.16)', opacity: p * (1 - ci(f, [out - 5, out], [0, 1])), transform: `translateY(${(1 - p) * 50}px) scale(${0.95 + 0.05 * p})`}}>
+    <div style={{position: 'absolute', left: (1080 - w) / 2, top: top ?? 150 + (680 - h) / 2, width: w, height: h, borderRadius: 30, overflow: 'hidden', background: '#000', boxShadow: '0 40px 110px -30px rgba(79,116,255,0.6), 0 0 0 2px rgba(255,255,255,0.16)', opacity: p * (1 - ci(f, [out - 5, out], [0, 1])), transform: `translateY(${(1 - p) * 50}px) scale(${0.95 + 0.05 * p})`}}>
       <Sequence from={at} layout="none">{loop ? <Loop durationInFrames={loop}>{v}</Loop> : v}</Sequence>
     </div>
   );
 };
+const Sp: React.FC<{f: number; at: number; out: number; name: string; from?: number; rate?: number}> = (p) => <Clip {...p} w={1000} h={422} />;
 const Phone: React.FC<{f: number; at: number; w: number; scan?: boolean}> = ({f, at, w, scan}) => {
   const h = w * 1.78;
   return (
@@ -46,40 +47,39 @@ const Frames: React.FC<{f: number; at: number; step: number; all?: number}> = ({
   </div>
 );
 
-/* ---------- A · « Les devs Roblox, OpenAI vient de sortir GPT 6.3 Astra » ---------- */
+/* ---------- A · « Les devs Roblox, OpenAI vient de sortir GPT 6.3 Astra » (b-rolls of the English reference) ---------- */
 const cfgA: Cfg = {
-  src: 'src/astra_a.mp4', dur: ASTRA_A_DUR, words: WA as any, hot: /^$/, plain: true,
-  splits: [[176, 452], [527, 1385]],
-  sfx: [['s_alert', 0, 0.45], ['s_thump', 69, 0.22], ['s_swish3', 176, 0.18], ['s_pop', 249, 0.2], ['s_pop', 288, 0.2], ['s_swish1', 350, 0.14], ['s_thump', 454, 0.22], ['s_swish2', 527, 0.18], ['s_pop', 557, 0.18], ['s_chime', 640, 0.18],
+  src: 'src/astra_a.mp4', dur: ASTRA_A_DUR, words: WA as any, hot: /^$/, plain: 'word',
+  splits: [[69, 452], [527, 1385]],
+  sfx: [['s_alert', 0, 0.45], ['s_swish3', 69, 0.2], ['s_swish1', 176, 0.16], ['s_pop', 249, 0.2], ['s_pop', 288, 0.2], ['s_swish2', 350, 0.16], ['s_swish1', 385, 0.14], ['s_thump', 454, 0.22], ['s_swish2', 527, 0.18], ['s_swish1', 640, 0.14],
     ['s_swish1', 690, 0.14], ['s_swish3', 753, 0.16], ['s_tap', 806, 0.2], ['s_swish2', 811, 0.16], ['s_swish1', 892, 0.14], ['s_swish3', 940, 0.14], ['s_chime', 989, 0.18], ['s_swish2', 1063, 0.14], ['s_pop', 1082, 0.16], ['s_pop', 1141, 0.16],
-    ['s_swish1', 1177, 0.14], ['s_pop', 1210, 0.18], ['s_swish3', 1250, 0.14], ['s_chime', 1340, 0.16], ['s_thump', 1388, 0.26]],
+    ['s_swish1', 1177, 0.14], ['s_pop', 1210, 0.18], ['s_swish3', 1250, 0.14], ['s_chime', 1314, 0.16], ['s_thump', 1388, 0.26]],
 };
 const panelA = (f: number) => {
+  if (f < 176) return <Clip f={f} at={69} out={176} name="en_astra" w={960} h={465} />;
   if (f < 350) return (
-    <Stage scale={1.5}>
-      <In f={f} at={180} out={349}><Tag><Logo b="chatgpt" size={34} flat /> Astra 6.3 · le plus gros changement</Tag></In>
-      <Row f={f} at={249} emo="🔊" label="Comprend le son" val="directement" w={660} />
-      <Row f={f} at={288} emo="🎬" label="Toutes les images" val="en même temps" w={660} />
-    </Stage>
+    <>
+      <Clip f={f} at={176} out={350} name="en_tweet" rate={0.6} w={960} h={316} top={150} />
+      <Stage scale={1.5} top={500}>
+        <Row f={f} at={249} emo="🔊" label="Comprend le son" val="directement" w={620} />
+        <Row f={f} at={288} emo="🎬" label="Toutes les images" val="en même temps" w={620} />
+      </Stage>
+    </>
   );
   if (f < 452) return (
-    <Stage scale={1.5}>
-      <In f={f} at={351} out={451}><Tag light={false}>Avant</Tag></In>
-      <In f={f} at={356} out={451}><Frames f={f} at={372} step={17} /></In>
-      <In f={f} at={420} out={451}><Tag><Emo c="🧠" size={28} /> une image à la fois</Tag></In>
-    </Stage>
+    <>
+      <Clip f={f} at={350} out={388} name="en_tennis" w={960} h={539} />
+      <Clip f={f} at={388} out={452} name="en_frames" w={398} h={672} />
+      <Corner f={f} at={352} out={452}>Avant : une image à la fois</Corner>
+    </>
   );
   if (f < 690) return (
-    <Stage scale={1} top={120}>
-      <div style={{display: 'flex', alignItems: 'center', gap: 44}}>
-        <In f={f} at={530} out={689}><Phone f={f} at={530} w={300} scan={f >= 600} /></In>
-        <div style={{display: 'flex', flexDirection: 'column', gap: 22, alignItems: 'flex-start'}}>
-          <In f={f} at={557} out={689}><Tag><Emo c="🎮" size={30} /> une vidéo de gameplay entière</Tag></In>
-          <Row f={f} at={604} emo="🎬" label="Toutes les images" val="✓" w={520} />
-          <Row f={f} at={640} emo="🔊" label="Le son aussi" val="✓" w={520} />
-        </div>
-      </div>
-    </Stage>
+    <>
+      <Clip f={f} at={527} out={640} name="en_game" w={515} h={672} />
+      <Clip f={f} at={640} out={690} name="en_fish" w={960} h={539} />
+      <Corner f={f} at={557} out={638}><Emo c="🎮" size={28} /> une vidéo de gameplay entière</Corner>
+      <Corner f={f} at={642} out={690} green>✓ l'image et le son</Corner>
+    </>
   );
   if (f < 753) return (
     <>
@@ -127,8 +127,8 @@ const panelA = (f: number) => {
   );
   if (f < 1063) return (
     <>
-      <Rec f={f} at={940} out={1010} name="09-creategame" from={3.2} rate={1.4} />
-      <Rec f={f} at={1010} out={1063} name="09-creategame" from={8.6} rate={1} />
+      <Rec f={f} at={940} out={1014} name="09-creategame" from={3.2} rate={1.4} />
+      <Sp f={f} at={1014} out={1063} name="sp_city" from={40} />
       <Corner f={f} at={944} out={986}>elle te propose un plan</Corner>
       <Corner f={f} at={989} out={1014} green>✓ tu l'acceptes</Corner>
       <Corner f={f} at={1018} out={1063}>elle construit le jeu en entier</Corner>
@@ -136,37 +136,50 @@ const panelA = (f: number) => {
   );
   if (f < 1177) return (
     <>
-      <Clip f={f} at={1063} out={1082} name="ny_c" from={190} />
-      <Rec f={f} at={1082} out={1141} name="08-model3d" from={3.4} rate={1.5} />
+      <Sp f={f} at={1063} out={1082} name="sp_dive" from={40} />
+      <Sp f={f} at={1082} out={1110} name="sp_park" from={20} />
+      <Sp f={f} at={1110} out={1141} name="sp_times" from={10} />
       <Rec f={f} at={1141} out={1177} name="07-thumbnail" from={7.5} rate={1} />
       <Corner f={f} at={1064} out={1081}>la map</Corner>
       <Corner f={f} at={1084} out={1108}>les modèles 3D</Corner>
-      <Corner f={f} at={1110} out={1140}>les animations</Corner>
+      <Corner f={f} at={1112} out={1140}>les animations</Corner>
       <Corner f={f} at={1143} out={1177}>et même la miniature</Corner>
     </>
   );
   if (f < 1250) return (
-    <Stage scale={1.5}>
-      <Row f={f} at={1179} emo="📱" label="Tu postes tes gameplays" val="TikTok" color={SKY} w={660} />
-      <Row f={f} at={1210} emo="🚀" label="Tu publies ton jeu" val="sur Roblox" color={SKY} w={660} />
-    </Stage>
+    <>
+      <Sp f={f} at={1177} out={1250} name="sp_sky" from={30} />
+      <Corner f={f} at={1179} out={1208}><Emo c="📱" size={28} /> tu postes tes gameplays</Corner>
+      <Corner f={f} at={1210} out={1250}><Emo c="🚀" size={28} /> tu publies ton jeu sur Roblox</Corner>
+    </>
   );
   return (
     <>
-      <Rec f={f} at={1250} out={1322} name="08-model3d" from={5.2} rate={1} />
-      <Clip f={f} at={1322} out={1385} name="ny_c" from={300} />
-      <Corner f={f} at={1256} out={1312}>modèles 3D</Corner>
-      <Corner f={f} at={1314} out={1338} green>✓ beaucoup plus précis</Corner>
+      <Clip f={f} at={1250} out={1335} name="en_3d" w={960} h={539} />
+      <Sp f={f} at={1335} out={1385} name="sp_bill" from={10} />
+      <Corner f={f} at={1256} out={1312}>création de modèles 3D</Corner>
+      <Corner f={f} at={1314} out={1335} green>✓ beaucoup plus précise</Corner>
       <Corner f={f} at={1342} out={1385}>des jeux encore plus propres</Corner>
     </>
   );
 };
+/* the reference's opening: three marks, the model's name, who it is for */
+const Head: React.FC<{f: number}> = ({f}) => {
+  if (f >= 69) return null;
+  const o = 1 - ci(f, [62, 69], [0, 1]);
+  return (
+    <div style={{position: 'absolute', left: 0, right: 0, top: 150, display: 'flex', flexDirection: 'column', alignItems: 'center', opacity: o, fontFamily: SANS}}>
+      <div style={{display: 'flex', gap: 14}}>
+        <Logo b="roblox" size={104} /><Logo b="chatgpt" size={104} /><Img src={staticFile('cap/astra_tile.jpg')} style={{width: 104, height: 104, borderRadius: 24}} />
+      </div>
+      <div style={{marginTop: 16, fontSize: 86, fontWeight: 900, color: '#fff', WebkitTextStroke: '14px #000', paintOrder: 'stroke fill', lineHeight: 1}}>GPT-6.3 Astra</div>
+      <div style={{marginTop: 8, fontSize: 46, fontWeight: 800, color: '#FFD23F', WebkitTextStroke: '10px #000', paintOrder: 'stroke fill', lineHeight: 1}}>(pour les devs Roblox)</div>
+    </div>
+  );
+};
 const fullA = (f: number) => (
   <>
-    <Mark f={f} a={0} b={67} now icon="bell" small="Les devs Roblox," big="OpenAI vient de sortir" />
-    <Mark f={f} a={69} b={150} logo="chatgpt" small="Le nouveau modèle" big="GPT 6.3 Astra" />
-    <Mark f={f} a={152} b={176} icon="bolt" small="Et c'est" big="complètement fou" hot />
-    <Mark f={f} a={454} b={527} icon="pad" small="Pour créer des jeux Roblox" big="ça change tout" />
+    <Head f={f} />
     <Mark f={f} a={1388} b={ASTRA_A_DUR} icon="bell" small="Commente" big="GO" sub="je t'envoie l'accès à Builblox" hot />
   </>
 );
@@ -174,7 +187,7 @@ export const AstraA: React.FC = () => <Shell cfg={cfgA} full={fullA} panel={pane
 
 /* ---------- B · « Ça y est, les devs Roblox sont finis » ---------- */
 const cfgB: Cfg = {
-  src: 'src/astra_b.mp4', dur: ASTRA_B_DUR, words: WB as any, hot: /^$/, plain: true,
+  src: 'src/astra_b.mp4', dur: ASTRA_B_DUR, words: WB as any, hot: /^$/, plain: 'line',
   splits: [[204, 400], [620, 1425]],
   sfx: [['s_alert', 0, 0.45], ['s_thump', 63, 0.22], ['s_swish3', 204, 0.18], ['s_pop', 233, 0.16], ['s_pop', 247, 0.16], ['s_pop', 272, 0.16], ['s_chime', 338, 0.18], ['s_thump', 402, 0.22], ['s_thump', 513, 0.22], ['s_thump', 566, 0.22],
     ['s_swish2', 620, 0.18], ['s_swish3', 677, 0.16], ['s_tap', 738, 0.2], ['s_swish1', 773, 0.14], ['s_tap', 817, 0.22], ['s_swish2', 836, 0.14], ['s_chime', 877, 0.18], ['s_swish3', 916, 0.14], ['s_swish1', 975, 0.16], ['s_pop', 1005, 0.18], ['s_pop', 1027, 0.18],
@@ -184,7 +197,10 @@ const GP = ['gp_vip', 'gp_pets', 'gp_vehicle'];
 const panelB = (f: number) => {
   if (f < 400) return (
     <>
-      <Clip f={f} at={204} out={400} name="ny_c" from={150} />
+      <Sp f={f} at={204} out={247} name="sp_city" from={30} />
+      <Sp f={f} at={247} out={293} name="sp_park" from={10} />
+      <Sp f={f} at={293} out={338} name="sp_times" from={10} />
+      <Sp f={f} at={338} out={400} name="sp_bill" from={8} />
       <Corner f={f} at={208} out={231}>regarde ce jeu</Corner>
       <Corner f={f} at={233} out={246}>la map</Corner>
       <Corner f={f} at={247} out={271}>les modèles 3D</Corner>
@@ -209,7 +225,7 @@ const panelB = (f: number) => {
     <>
       <Rec f={f} at={773} out={836} name="09-creategame" from={0.3} rate={1.2} />
       <Rec f={f} at={836} out={916} name="09-creategame" from={3.2} rate={1.25} />
-      <Rec f={f} at={916} out={975} name="09-creategame" from={8.6} rate={1} />
+      <Sp f={f} at={916} out={975} name="sp_dive" from={30} />
       <Corner f={f} at={777} out={815}>tu tapes ton idée de jeu</Corner>
       <Corner f={f} at={817} out={836}>Générer</Corner>
       <Corner f={f} at={840} out={875}>l'IA te propose un plan</Corner>
@@ -219,21 +235,21 @@ const panelB = (f: number) => {
   );
   if (f < 1090) return (
     <>
-      <Devices f={f} t={[1005, 1027, 99999]} />
+      <Devices f={f} t={[980, 1027, 99999]} />
       <Corner f={f} at={1070} out={1090}>plus besoin d'un PC</Corner>
     </>
   );
-  if (f < 1255) return (
+  if (f < 1300) return (
     <Stage scale={1.5}>
-      <In f={f} at={1108} out={1254}>
-        <div style={{display: 'flex', gap: 16}}>{GP.map((g, i) => <Img key={g} src={staticFile(`cap/${g}.jpg`)} style={{width: 150, height: 150, borderRadius: 24, border: '3px solid rgba(255,255,255,0.2)', transform: `scale(${sp(f, 1110 + i * 4, 12, 200)})`}} />)}</div>
+      <In f={f} at={1092} out={1300}>
+        <div style={{display: 'flex', gap: 16}}>{GP.map((g, i) => <Img key={g} src={staticFile(`cap/${g}.jpg`)} style={{width: 150, height: 150, borderRadius: 24, border: '3px solid rgba(255,255,255,0.2)', transform: `scale(${sp(f, 1094 + i * 4, 12, 200)})`}} />)}</div>
       </In>
       <Row f={f} at={1146} emo="🚀" label="Tu publies sur Roblox" val="en ligne" color={SKY} w={640} />
       <Row f={f} at={1195} emo="🛒" label="Un joueur achète un Game Pass" val="" w={640} />
       <Row f={f} at={1233} emo="💰" label="T'es payé" val="à chaque achat" w={640} />
     </Stage>
   );
-  return <Billion f={f} at={1312} out={1425} c0={1317} c1={1340} tag={1355} />;
+  return <Billion f={f} at={1302} out={1425} c0={1317} c1={1330} tag={1355} />;
 };
 const fullB = (f: number) => (
   <>
