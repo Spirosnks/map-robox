@@ -11,7 +11,7 @@ import {Devices} from './Devices';
    Silences between words are cut; every time below is a frame of the ORIGINAL take. */
 const LINK = 'vm.tiktok.com/ZGd4gQP3g';
 type Item = {a: number; b: number; clip?: string; rec?: string; img?: string; node?: (f: number) => React.ReactNode; from?: number; rate?: number; fit?: 'contain'; bg?: string; pos?: string; dy?: number; full?: [number, number]; h?: number};
-type Cfg = {src: string; len: number; words: W[]; mode: 'word' | 'line'; shift: number; seam: number; subs: [number, number] | null; items: Item[]; over?: (f: number) => React.ReactNode; map?: [number, number][]; nudge?: number};
+type Cfg = {src: string; len: number; words: W[]; mode: 'word' | 'line'; shift: number; seam: number; subs: [number, number] | null; items: Item[]; own?: Item[]; over?: (f: number) => React.ReactNode; map?: [number, number][]; nudge?: number};
 
 /* the kept ranges of the take: a gap longer than 7 frames keeps 2 frames on each side */
 const segs = (c: Cfg): [number, number][] => {
@@ -41,7 +41,8 @@ const Lite: React.FC<{c: Cfg}> = ({c}) => {
   const list = React.useMemo(() => (c.mode === 'word' ? singles(c.words) : lines(c.words)), [c]);
   const of = toOrig(sg, f);
   const rf = Math.max(0, c.map ? lerp(c.map, of, 0) : of), inv = (v: number) => (c.map ? Math.round(lerp(c.map, v, 1)) : v);
-  const it0 = c.items.find((x) => rf >= x.a && rf < x.b);
+  const mine = c.own?.find((x) => of >= x.a && of < x.b);
+  const it0 = mine ?? c.items.find((x) => rf >= x.a && rf < x.b);
   const it = it0 && it0.clip ? (() => { const x = c.nudge && it0.clip!.startsWith('sp_') ? {...it0, from: (it0.from ?? 0) + c.nudge} : it0; return {...x, rate: fitRate(x, toNew(sg, inv(it0.b)) - toNew(sg, inv(it0.a)))}; })() : it0;
   /* the speaker moves down while something is on top */
   const groups = React.useMemo(() => { const g: [number, number][] = []; c.items.forEach((x) => { const l = g[g.length - 1]; if (l && x.a - l[1] <= 3) l[1] = x.b; else g.push([x.a, x.b]); }); return g.map(([a, b]) => [toNew(sg, c.map ? Math.round(lerp(c.map, a, 1)) : a), toNew(sg, c.map ? Math.round(lerp(c.map, b, 1)) : b)]); }, [c, sg]);
@@ -61,7 +62,7 @@ const Lite: React.FC<{c: Cfg}> = ({c}) => {
         </AbsoluteFill>
       ) : it ? (
         <div style={{position: 'absolute', left: 0, top: 0, width: 1080, height: it.h ?? c.seam, overflow: 'hidden', background: it.bg ?? '#000'}}>
-          {it.node ? it.node(rf) : <Sequence from={toNew(sg, inv(it.a))} layout="none"><Media it={it} W={1080} H={it.h ?? c.seam} /></Sequence>}
+          {it.node ? it.node(mine ? of : rf) : <Sequence from={toNew(sg, inv(it.a))} layout="none"><Media it={it} W={1080} H={it.h ?? c.seam} /></Sequence>}
         </div>
       ) : null}
       {c.over ? c.over(rf) : null}
@@ -70,6 +71,13 @@ const Lite: React.FC<{c: Cfg}> = ({c}) => {
   );
 };
 
+const Head: React.FC<{top: number; k: number}> = ({top, k}) => (
+  <div style={{position: 'absolute', left: 0, right: 0, top, display: 'flex', flexDirection: 'column', alignItems: 'center', fontFamily: SANS}}>
+    <div style={{display: 'flex', gap: 14 * k}}><Logo b="roblox" size={104 * k} /><Logo b="chatgpt" size={104 * k} /><Img src={staticFile('cap/astra_tile.jpg')} style={{width: 104 * k, height: 104 * k, borderRadius: 24 * k}} /></div>
+    <div style={{marginTop: 16 * k, fontSize: 86 * k, fontWeight: 900, color: '#fff', WebkitTextStroke: `${14 * k}px #000`, paintOrder: 'stroke fill', lineHeight: 1}}>GPT-6.3 Astra</div>
+    <div style={{marginTop: 8 * k, fontSize: 46 * k, fontWeight: 800, color: '#FFD23F', WebkitTextStroke: `${10 * k}px #000`, paintOrder: 'stroke fill', lineHeight: 1}}>(pour les devs Roblox)</div>
+  </div>
+);
 /* plain pieces for the Builblox steps, on white */
 const Phone: React.FC<{f: number; w: number; scan?: boolean}> = ({f, w, scan}) => {
   const h = w * 1.78;
@@ -133,13 +141,7 @@ const A: Cfg = {
   ],
   over: (f) => (
     <>
-      {f < 69 ? (
-        <div style={{position: 'absolute', left: 0, right: 0, top: 130, display: 'flex', flexDirection: 'column', alignItems: 'center', fontFamily: SANS}}>
-          <div style={{display: 'flex', gap: 14}}><Logo b="roblox" size={104} /><Logo b="chatgpt" size={104} /><Img src={staticFile('cap/astra_tile.jpg')} style={{width: 104, height: 104, borderRadius: 24}} /></div>
-          <div style={{marginTop: 16, fontSize: 86, fontWeight: 900, color: '#fff', WebkitTextStroke: '14px #000', paintOrder: 'stroke fill', lineHeight: 1}}>GPT-6.3 Astra</div>
-          <div style={{marginTop: 8, fontSize: 46, fontWeight: 800, color: '#FFD23F', WebkitTextStroke: '10px #000', paintOrder: 'stroke fill', lineHeight: 1}}>(pour les devs Roblox)</div>
-        </div>
-      ) : null}
+      {f < 69 ? <Head top={130} k={1} /> : null}
       <Say f={f} a={1388} b={9999}>Commente « GO »</Say>
     </>
   ),
@@ -188,7 +190,19 @@ export const AstraB: React.FC = () => <Lite c={B} />;
 
 /* ---------- the same two scripts, her takes: she sits lower in the frame, so nothing moves down ---------- */
 const X: Cfg = {...mkB('cap/astra_podium2.jpg', 42), src: 'src/astra_x.mp4', len: 1685, words: WX as any, map: MX, shift: 0, seam: 556, nudge: 14};
-const Y: Cfg = {...A, src: 'src/astra_y.mp4', len: 1643, words: WY as any, map: MY, shift: 0, seam: 584, nudge: 12};
+const Y: Cfg = {
+  ...A, src: 'src/astra_y.mp4', len: 1643, words: WY as any, map: MY, shift: 0, seam: 584, nudge: 12,
+  /* the title stays through "GPT 6.3 Astra"; the banner comes after */
+  items: A.items.map((x) => (x.clip === 'en_astra' ? {...x, a: 122} : x)),
+  /* her own line about Game Pass, timed on her take */
+  own: [{a: 1336, b: 1418, bg: '#fff', node: (f) => (
+    <div style={{position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 24, fontFamily: SANS, color: INK}}>
+      <div style={{display: 'flex', gap: 28}}>{['gp_vip', 'gp_pets', 'gp_vehicle'].map((g, i) => <Img key={g} src={staticFile(`cap/${g}.jpg`)} style={{width: 250, height: 250, borderRadius: 36, transform: `scale(${sp(f, 1338 + i * 5, 12, 200)})`}} />)}</div>
+      <div style={{fontSize: 46, fontWeight: 800}}>{f >= 1386 ? 'Publié sur Roblox' : 'Game Pass'}</div>
+    </div>
+  )}],
+  over: (f) => (<>{f < 122 ? <Head top={215} k={1.24} /> : null}<Say f={f} a={1388} b={9999}>Commente « GO »</Say></>),
+};
 export const ASTRA_X_DUR = durOf(X), ASTRA_Y_DUR = durOf(Y);
 export const AstraX: React.FC = () => <Lite c={X} />;
 export const AstraY: React.FC = () => <Lite c={Y} />;
