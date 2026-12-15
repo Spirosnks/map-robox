@@ -18,7 +18,7 @@ import {Devices} from './Devices';
 /* two face-camera videos, kept plain: b-roll across the top, the speaker just below, captions, no panel, no sounds.
    Silences between words are cut; every time below is a frame of the ORIGINAL take. */
 const LINK = 'vm.tiktok.com/ZGd4gQP3g';
-type Item = {a: number; b: number; clip?: string; rec?: string; img?: string; node?: (f: number) => React.ReactNode; from?: number; rate?: number; fit?: 'contain'; bg?: string; pos?: string; dy?: number; full?: [number, number]; h?: number};
+type Item = {a: number; b: number; pair?: [string, number, string, number]; clip?: string; rec?: string; img?: string; node?: (f: number) => React.ReactNode; from?: number; rate?: number; fit?: 'contain'; bg?: string; pos?: string; dy?: number; full?: [number, number]; h?: number};
 type Cfg = {src: string; len: number; words: W[]; mode: 'word' | 'line'; shift: number; seam: number; subs: [number, number] | null; items: Item[]; own?: Item[]; classic?: boolean; over?: (f: number) => React.ReactNode; map?: [number, number][]; nudge?: number};
 
 /* the kept ranges of the take: a gap longer than 7 frames keeps 2 frames on each side */
@@ -35,9 +35,19 @@ const lerp = (m: [number, number][], v: number, i: 0 | 1) => { const j = (1 - i)
 const toOrig = (sg: [number, number][], f: number) => { let n = 0; for (const [s, e] of sg) { if (f < n + e - s) return s + f - n; n += e - s; } return sg[sg.length - 1][1]; };
 
 /* clip lengths in frames, so a clip is slowed down instead of running past its end */
-const LEN: Record<string, number> = {en_astra: 114, en_tweet: 109, en_tennis: 62, en_frames: 72, en_game: 113, en_fish: 82, en_3d: 85, g_city: 88, g_run: 88, gp_gta: 124, gp_anime: 124, gp_templerun: 124, goblin: 208, ny_c: 514, as_studio: 100, as_lock: 90, sp_city: 180, sp_dive: 150, sp_park: 159, sp_times: 120, sp_bill: 102, sp_sky: 171, as_menu: 100};
+const LEN: Record<string, number> = {en_astra: 114, en_tweet: 109, en_tennis: 62, en_frames: 72, en_game: 113, en_fish: 82, en_3d: 85, g_city: 88, g_run: 88, rb_a: 148, rb_b: 148, gp_gta: 124, gp_anime: 124, gp_templerun: 124, goblin: 208, ny_c: 514, as_studio: 100, as_lock: 90, sp_city: 180, sp_dive: 150, sp_park: 159, sp_times: 120, sp_bill: 102, sp_sky: 171, as_menu: 100};
 const fitRate = (it: Item, avail: number) => { const base = it.rate ?? 1, L = it.clip ? LEN[it.clip] : undefined; if (!L || avail <= 0) return base; return Math.min(base, Math.max(0.2, (L - (it.from ?? 0) - 3) / avail)); };
 const Media: React.FC<{it: Item; W: number; H: number}> = ({it, W, H}) => {
+  if (it.pair) {
+    const half = (W - 8) / 2;
+    const side = (clip: string, from: number, x: number, b: 'claude' | 'chatgpt', name: string) => (
+      <div style={{position: 'absolute', left: x, top: 0, width: half, height: H, overflow: 'hidden', background: '#000'}}>
+        <OffthreadVideo muted src={staticFile(`clips/${clip}.mp4`)} startFrom={from} style={{width: half, height: H, objectFit: 'cover'}} />
+        <div style={{position: 'absolute', left: 0, right: 0, bottom: 18, display: 'flex', justifyContent: 'center'}}><div style={{display: 'flex', alignItems: 'center', gap: 12, padding: '8px 22px 8px 8px', borderRadius: 40, background: 'rgba(0,0,0,0.72)', color: '#fff', fontFamily: SANS, fontSize: 36, fontWeight: 800}}><Logo b={b} size={52} />{name}</div></div>
+      </div>
+    );
+    return <div style={{position: 'absolute', inset: 0, background: '#fff'}}>{side(it.pair[0], it.pair[1], 0, 'claude', 'Claude')}{side(it.pair[2], it.pair[3], half + 8, 'chatgpt', 'ChatGPT')}</div>;
+  }
   if (it.img) return <Img src={staticFile(it.img)} style={{width: W, height: H, objectFit: 'cover', objectPosition: it.pos ?? '50% 0%', display: 'block'}} />;
   if (it.rec) { const k = W / 1484; return <div style={{position: 'absolute', left: -58 * k, top: -58 * k - (it.dy ?? 0), width: 1600 * k, height: 1264 * k}}><OffthreadVideo muted src={staticFile(`br/${it.rec}.mp4`)} startFrom={it.from ?? 0} playbackRate={it.rate ?? 1} style={{width: 1600 * k, height: 1264 * k}} /></div>; }
   return <OffthreadVideo muted src={staticFile(`clips/${it.clip}.mp4`)} startFrom={it.from ?? 0} playbackRate={it.rate ?? 1} style={{width: W, height: H, objectFit: it.fit ?? 'cover', objectPosition: it.pos ?? '50% 50%', display: 'block'}} />;
@@ -336,17 +346,16 @@ const C2: Cfg = {
   src: 'src/c4_2.mp4', len: 1308, words: W4_2 as any, mode: 'line', shift: 130, seam: 575, subs: [1355, 1355], classic: true,
   items: [
     {a: 0, b: 59, h: 498, bg: '#0B1020', node: () => <Img src={staticFile('cap/astra_podium4.jpg')} style={{position: 'absolute', left: 0, top: 0, width: 1080, height: 498, objectFit: 'cover', objectPosition: '50% 45%'}} />},
-    {a: 106, b: 170, clip: 'sp_city', from: 50},
-    {a: 170, b: 214, clip: 'sp_dive', from: 30},
-    {a: 214, b: 277, clip: 'sp_times', from: 20},
+    {a: 59, b: 214, pair: ['cl_ny', 150, 'ny_c', 240]},
+    {a: 214, b: 277, clip: 'rb_a'},
     {a: 318, b: 383, rec: '03-revenue', from: 50},
     {a: 383, b: 491, rec: '09-creategame', from: 9, rate: 1.1},
     {a: 640, b: 674, img: 'cap/lp.jpg'},
     {a: 674, b: 751, clip: 'as_menu', from: 24},
     {a: 751, b: 845, rec: '09-creategame', from: 9, rate: 0.9},
     {a: 845, b: 933, clip: 'gp_gta'},
-    {a: 933, b: 1019, rec: '09-creategame', from: 110, rate: 1.3},
-    {a: 1019, b: 1041, clip: 'sp_sky', from: 30},
+    {a: 933, b: 986, rec: '09-creategame', from: 110, rate: 1.3},
+    {a: 986, b: 1041, clip: 'rb_b'},
     {a: 1041, b: 1081, clip: 'goblin', fit: 'contain', bg: '#fff'},
     {a: 1081, b: 1121, rec: '04-gamepasses', from: 40},
   ],
