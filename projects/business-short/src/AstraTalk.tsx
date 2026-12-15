@@ -8,8 +8,8 @@ import {Devices} from './Devices';
 /* two face-camera videos, kept plain: b-roll across the top, the speaker just below, captions, no panel, no sounds.
    Silences between words are cut; every time below is a frame of the ORIGINAL take. */
 const LINK = 'vm.tiktok.com/ZGd4gQP3g';
-type Item = {a: number; b: number; clip?: string; rec?: string; img?: string; node?: (f: number) => React.ReactNode; from?: number; rate?: number; fit?: 'contain'; bg?: string; pos?: string; dy?: number};
-type Cfg = {src: string; len: number; words: W[]; mode: 'word' | 'line'; shift: number; seam: number; subs: [number, number]; items: Item[]; over?: (f: number) => React.ReactNode};
+type Item = {a: number; b: number; clip?: string; rec?: string; img?: string; node?: (f: number) => React.ReactNode; from?: number; rate?: number; fit?: 'contain'; bg?: string; pos?: string; dy?: number; full?: [number, number]};
+type Cfg = {src: string; len: number; words: W[]; mode: 'word' | 'line'; shift: number; seam: number; subs: [number, number] | null; items: Item[]; over?: (f: number) => React.ReactNode};
 
 /* the kept ranges of the take: a gap longer than 7 frames keeps 2 frames on each side */
 const segs = (c: Cfg): [number, number][] => {
@@ -43,13 +43,20 @@ const Lite: React.FC<{c: Cfg}> = ({c}) => {
       <AbsoluteFill style={{transform: `translateY(${split * c.shift}px)`}}>
         {sg.map(([s, e], i) => { const from = n; n += e - s; return <Sequence key={i} from={from} durationInFrames={e - s} layout="none"><OffthreadVideo src={staticFile(c.src)} startFrom={s} style={{position: 'absolute', left: 0, top: 0, width: 1080, height: 1920}} /></Sequence>; })}
       </AbsoluteFill>
-      {it ? (
+      {it && it.full ? (
+        <AbsoluteFill style={{background: '#000', overflow: 'hidden'}}>
+          <Sequence from={toNew(sg, it.a)} layout="none">
+            <OffthreadVideo muted src={staticFile(`clips/${it.clip}.mp4`)} startFrom={it.from ?? 0} style={{position: 'absolute', left: -60, top: -60, width: 1200, height: 2040, objectFit: 'cover', filter: 'blur(40px) brightness(0.55)'}} />
+            <OffthreadVideo muted src={staticFile(`clips/${it.clip}.mp4`)} startFrom={it.from ?? 0} style={{position: 'absolute', left: 0, top: (1920 - it.full[1] * 1080 / it.full[0]) / 2, width: 1080, height: it.full[1] * 1080 / it.full[0]}} />
+          </Sequence>
+        </AbsoluteFill>
+      ) : it ? (
         <div style={{position: 'absolute', left: 0, top: 0, width: 1080, height: c.seam, overflow: 'hidden', background: it.bg ?? '#000'}}>
           {it.node ? it.node(of) : <Sequence from={toNew(sg, it.a)} layout="none"><Media it={it} W={1080} H={c.seam} /></Sequence>}
         </div>
       ) : null}
       {c.over ? c.over(of) : null}
-      <Plain f={of} y={split > 0.5 ? c.subs[1] : c.subs[0]} list={list} word={c.mode === 'word'} />
+      {c.subs ? <Plain f={of} y={split > 0.5 ? c.subs[1] : c.subs[0]} list={list} word={c.mode === 'word'} /> : null}
     </AbsoluteFill>
   );
 };
@@ -93,14 +100,14 @@ const Say: React.FC<{f: number; a: number; b: number; children: React.ReactNode;
 
 /* ---------- A · « Les devs Roblox, OpenAI vient de sortir GPT 6.3 Astra » ---------- */
 const A: Cfg = {
-  src: 'src/astra_a.mp4', len: 1454, words: WA as any, mode: 'word', shift: 290, seam: 600, subs: [1250, 1500],
+  src: 'src/astra_a.mp4', len: 1454, words: WA as any, mode: 'word', shift: 290, seam: 600, subs: null,
   items: [
     {a: 69, b: 176, clip: 'en_astra'},
     {a: 176, b: 350, clip: 'en_tweet', rate: 0.62, fit: 'contain', bg: '#101418'},
     {a: 350, b: 388, clip: 'en_tennis'},
     {a: 388, b: 452, clip: 'en_frames', fit: 'contain', bg: '#111214'},
-    {a: 527, b: 640, clip: 'en_game', pos: '50% 35%'},
-    {a: 640, b: 690, clip: 'en_fish'},
+    {a: 527, b: 640, clip: 'en_game', full: [1080, 1410]},
+    {a: 640, b: 690, clip: 'en_fish', full: [1080, 606]},
     {a: 690, b: 753, img: 'cap/lp.jpg'},
     {a: 753, b: 811, clip: 'as_menu', from: 24, rate: 1.25},
     {a: 811, b: 892, node: Paste},
@@ -133,7 +140,7 @@ export const AstraA: React.FC = () => <Lite c={A} />;
 
 /* ---------- B · « Ça y est, les devs Roblox sont finis » ---------- */
 const B: Cfg = {
-  src: 'src/astra_b.mp4', len: 1473, words: WB as any, mode: 'line', shift: 330, seam: 570, subs: [1250, 1480],
+  src: 'src/astra_b.mp4', len: 1473, words: WB as any, mode: 'line', shift: 330, seam: 570, subs: null,
   items: [
     {a: 0, b: 204, node: () => (
       <>
