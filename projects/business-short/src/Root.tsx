@@ -7,10 +7,11 @@ import {SiteVid, SITE_DUR} from './SiteVid';
 import {Elle, ELLE_DUR} from './Elle';
 import {Dev, DEV_DUR} from './Dev';
 import {Xeur, XEUR_DUR} from './Xeur';
-import {AstraA, AstraB, AstraX, AstraY, ASTRA_A_DUR, ASTRA_B_DUR, ASTRA_X_DUR, ASTRA_Y_DUR, C4C, C4D, C4S, Danger, DANGER_DUR, Trio, TRIO_DUR, LinkScan} from './AstraTalk';
+import {AstraA, AstraB, AstraX, AstraY, ASTRA_A_DUR, ASTRA_B_DUR, ASTRA_X_DUR, ASTRA_Y_DUR, C4C, C4D, C4S, Danger, DANGER_DUR, Trio, TRIO_DUR, LinkScan, VidScan} from './AstraTalk';
 export const Root: React.FC = () => (
   <>
-    <Composition id="LinkScan" component={LinkScan} durationInFrames={129} fps={30} width={1080} height={600} />
+    <Composition id="VidScan" component={VidScan} durationInFrames={70} fps={30} width={1080} height={600} />
+      <Composition id="LinkScan" component={LinkScan} durationInFrames={129} fps={30} width={1080} height={600} />
       <Composition id="Short" component={Short} durationInFrames={DURATION} fps={30} width={1080} height={1920} />
     <Composition id="Tier" component={Tier} durationInFrames={TIER_DUR} fps={30} width={1080} height={1920} />
     <Composition id="Ban" component={Ban} durationInFrames={BAN_DUR} fps={30} width={1080} height={1920} />

@@ -35,7 +35,7 @@ const lerp = (m: [number, number][], v: number, i: 0 | 1) => { const j = (1 - i)
 const toOrig = (sg: [number, number][], f: number) => { let n = 0; for (const [s, e] of sg) { if (f < n + e - s) return s + f - n; n += e - s; } return sg[sg.length - 1][1]; };
 
 /* clip lengths in frames, so a clip is slowed down instead of running past its end */
-const LEN: Record<string, number> = {en_astra: 114, en_tweet: 109, en_tennis: 62, en_frames: 72, en_game: 113, en_fish: 82, en_3d: 85, g_city: 88, g_run: 88, rb_a: 148, rb_b: 148, gp_gta: 124, gp_anime: 124, gp_templerun: 124, goblin: 208, ny_c: 514, as_studio: 100, as_lock: 90, sp_city: 180, sp_dive: 150, sp_park: 159, sp_times: 120, sp_bill: 102, sp_sky: 171, as_menu: 100, ln_scan: 129, nm_a: 150, nm_b: 150, nm_c: 150, nm_d: 150, nm_e: 150, rb_c: 150, rb_d: 150, fr_own: 111};
+const LEN: Record<string, number> = {en_astra: 114, en_tweet: 109, en_tennis: 62, en_frames: 72, en_game: 113, en_fish: 82, en_3d: 85, g_city: 88, g_run: 88, rb_a: 148, rb_b: 148, gp_gta: 124, gp_anime: 124, gp_templerun: 124, goblin: 208, ny_c: 514, as_studio: 100, as_lock: 90, sp_city: 180, sp_dive: 150, sp_park: 159, sp_times: 120, sp_bill: 102, sp_sky: 171, as_menu: 100, ln_scan: 129, vd_scan: 70, nm_a: 150, nm_b: 150, nm_c: 150, nm_d: 150, nm_e: 150, rb_c: 150, rb_d: 150, fr_own: 111};
 const fitRate = (it: Item, avail: number) => { const base = it.rate ?? 1, L = it.clip ? LEN[it.clip] : undefined; if (!L || avail <= 0) return base; return Math.min(base, Math.max(0.2, (L - (it.from ?? 0) - 3) / avail)); };
 const Media: React.FC<{it: Item; W: number; H: number}> = ({it, W, H}) => {
   if (it.pair) {
@@ -123,11 +123,11 @@ const Paste = (f: number) => (
     </div>
   </div>
 );
-const Scan = (f: number) => (
+const Scan = (f: number, astra?: boolean) => (
   <div style={{position: 'absolute', inset: 0, background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 40, fontFamily: SANS, color: INK}}>
     <Phone f={f} w={250} scan />
     <div style={{width: 520}}>
-      <div style={{display: 'flex', alignItems: 'center', gap: 14, fontSize: 38, fontWeight: 700, whiteSpace: 'nowrap'}}><Logo b="builblox" size={56} />L'IA analyse la vidéo</div>
+      <div style={{display: 'flex', alignItems: 'center', gap: 14, fontSize: 38, fontWeight: 700, whiteSpace: 'nowrap'}}><Logo b={astra ? 'chatgpt' : 'builblox'} size={56} />{astra ? 'Astra analyse toute la vidéo' : "L'IA analyse la vidéo"}</div>
       <div style={{marginTop: 22, display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: 12}}>
         {[1, 2, 3, 4].map((i) => <Img key={i} src={staticFile(`cap/sc_${i}.jpg`)} style={{width: '100%', height: 150, objectFit: 'cover', borderRadius: 14, border: `4px solid ${f >= 900 + i * 6 ? '#12B76A' : '#E0E4EF'}`, boxSizing: 'border-box'}} />)}
       </div>
@@ -318,8 +318,9 @@ const mk1 = (o: V): Cfg => {
   const pass = (o.words as [string, number, number][]).find((w) => w[1] >= o.gp[0] && /Pass/.test(w[0]));
   return {
   ...A, src: o.src, len: o.len, words: o.words, map: o.map, shift: o.shift, seam: o.seam, nudge: o.nudge, mode: 'line', subs: [o.subs, o.subs], classic: true, caps: o.caps,
-  items: A.items.filter((x) => x.a !== 1335 && x.clip !== 'en_frames' && !(o.scan && x.a === 892)).map((x): Item => swap(
+  items: [...A.items, {a: 284, b: 350, clip: 'vd_scan'} as Item].sort((p, q) => p.a - q.a).filter((x) => x.a !== 1335 && x.clip !== 'en_frames' && !(o.scan && x.a === 892)).map((x): Item => swap(
     x.clip === 'en_astra' ? {...x, a: 122}
+    : x.clip === 'en_tweet' ? {...x, b: 284}
     : x.clip === 'en_tennis' ? {a: 350, b: 452, clip: 'fr_own'}
     : x.clip === 'en_game' ? {a: x.a, b: x.b, clip: o.game, full: [720, 1280]}
     : x.a === 811 ? (o.scan ? {a: 811, b: 940, clip: 'ln_scan'} : {a: x.a, b: x.b, rec: '09-creategame', from: 9, rate: 1.2})
@@ -391,3 +392,4 @@ export const C4C = C4S.map(([, c]) => { const X: React.FC = () => <Lite c={c} />
 
 /* the link-then-analysis b-roll, rendered once to a video file */
 export const LinkScan: React.FC = () => { const f = useCurrentFrame() + 811; return <AbsoluteFill style={{background: '#fff'}}>{f < 892 ? Paste(f) : Scan(f)}</AbsoluteFill>; };
+export const VidScan: React.FC = () => { const f = useCurrentFrame() + 888; return <AbsoluteFill style={{background: '#fff'}}>{Scan(f, true)}</AbsoluteFill>; };
