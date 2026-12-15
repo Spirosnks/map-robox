@@ -360,7 +360,7 @@ const C6 = mk2({src: 'src/c4_6.mp4', len: 2773, words: W4_6, map: M4_6, gp: none
 const C2: Cfg = {
   src: 'src/c4_2.mp4', len: 1308, words: W4_2 as any, mode: 'line', shift: 130, seam: 575, subs: [1355, 1355], classic: true,
   items: [
-    {a: 0, b: 59, h: 498, bg: '#0B1020', node: () => <Img src={staticFile('cap/astra_podium4.jpg')} style={{position: 'absolute', left: 0, top: 0, width: 1080, height: 498, objectFit: 'cover', objectPosition: '50% 45%'}} />},
+    {a: 0, b: 59, h: 498, bg: '#0B1020', node: () => <Img src={staticFile('cap/astra_kill.jpg')} style={{position: 'absolute', left: 0, top: 0, width: 1080, height: 498, objectFit: 'cover', objectPosition: '50% 72%'}} />},
     {a: 59, b: 214, pair: ['cl_ny', 150, 'ny_c', 240]},
     {a: 318, b: 383, img: 'cap/rev115.jpg', bg: '#fff'},
     {a: 383, b: 491, rec: '09-creategame', from: 9, rate: 1.1},
