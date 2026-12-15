@@ -40,7 +40,7 @@ const Lite: React.FC<{c: Cfg}> = ({c}) => {
   const sg = React.useMemo(() => segs(c), [c]);
   const list = React.useMemo(() => (c.mode === 'word' ? singles(c.words) : lines(c.words)), [c]);
   const of = toOrig(sg, f);
-  const rf = c.map ? lerp(c.map, of, 0) : of, inv = (v: number) => (c.map ? Math.round(lerp(c.map, v, 1)) : v);
+  const rf = Math.max(0, c.map ? lerp(c.map, of, 0) : of), inv = (v: number) => (c.map ? Math.round(lerp(c.map, v, 1)) : v);
   const it0 = c.items.find((x) => rf >= x.a && rf < x.b);
   const it = it0 && it0.clip ? (() => { const x = c.nudge && it0.clip!.startsWith('sp_') ? {...it0, from: (it0.from ?? 0) + c.nudge} : it0; return {...x, rate: fitRate(x, toNew(sg, inv(it0.b)) - toNew(sg, inv(it0.a)))}; })() : it0;
   /* the speaker moves down while something is on top */
