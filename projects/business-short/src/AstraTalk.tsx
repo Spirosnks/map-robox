@@ -257,7 +257,7 @@ const T: Cfg = {
     {a: 848, b: 911, rec: '16-download', from: 10},
     {a: 925, b: 1016, rec: '03-revenue', from: 50},
   ],
-  over: (f) => (f < 168 ? <Title top={120} k={1} icons={<><Logo b="chatgpt" size={104} /><div style={{width: 104, height: 104, borderRadius: 24, background: '#FBFBF7', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden'}}><Img src={staticFile('cap/higgsfield.png')} style={{width: 84, height: 84}} /></div><Logo b="builblox" size={104} /></>} big="3 outils IA" small="(pour créer ton jeu Roblox)" /> : null),
+  over: (f) => (f < 168 ? <Title top={90} k={1} icons={<><Logo b="chatgpt" size={146} /><div style={{width: 146, height: 146, borderRadius: 34, background: '#FBFBF7', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden'}}><Img src={staticFile('cap/higgsfield.png')} style={{width: 118, height: 118}} /></div><Logo b="builblox" size={146} /></>} big="3 outils IA" small="(pour créer ton jeu Roblox)" /> : null),
 };
 const D: Cfg = {
   src: 'src/danger.mp4', len: 1080, words: WD as any, mode: 'line', shift: 310, seam: 580, subs: [1340, 1340], classic: true,
@@ -281,7 +281,7 @@ const D: Cfg = {
   ],
   over: (f) => (
     <>
-      {f < 146 ? <Title top={110} k={1} icons={<><Emo c="1f6a8" size={96} /><Logo b="roblox" size={104} /><Emo c="1f6a8" size={96} /></>} big={'Le site le plus\ndangereux'} small="(pour Roblox)" /> : null}
+      {f < 146 ? <Title top={70} k={1} icons={<><Emo c="1f6a8" size={136} /><Logo b="roblox" size={146} /><Emo c="1f6a8" size={136} /></>} big={'Le site le plus\ndangereux'} small="(pour Roblox)" /> : null}
       <Say f={f} a={1021} b={9999} y={640}>builblox.com</Say>
     </>
   ),
