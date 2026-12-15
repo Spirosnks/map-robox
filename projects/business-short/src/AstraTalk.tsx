@@ -11,7 +11,7 @@ import {Devices} from './Devices';
    Silences between words are cut; every time below is a frame of the ORIGINAL take. */
 const LINK = 'vm.tiktok.com/ZGd4gQP3g';
 type Item = {a: number; b: number; clip?: string; rec?: string; img?: string; node?: (f: number) => React.ReactNode; from?: number; rate?: number; fit?: 'contain'; bg?: string; pos?: string; dy?: number; full?: [number, number]; h?: number};
-type Cfg = {src: string; len: number; words: W[]; mode: 'word' | 'line'; shift: number; seam: number; subs: [number, number] | null; items: Item[]; own?: Item[]; over?: (f: number) => React.ReactNode; map?: [number, number][]; nudge?: number};
+type Cfg = {src: string; len: number; words: W[]; mode: 'word' | 'line'; shift: number; seam: number; subs: [number, number] | null; items: Item[]; own?: Item[]; classic?: boolean; over?: (f: number) => React.ReactNode; map?: [number, number][]; nudge?: number};
 
 /* the kept ranges of the take: a gap longer than 7 frames keeps 2 frames on each side */
 const segs = (c: Cfg): [number, number][] => {
@@ -66,11 +66,17 @@ const Lite: React.FC<{c: Cfg}> = ({c}) => {
         </div>
       ) : null}
       {c.over ? c.over(rf) : null}
-      {c.subs ? <Plain f={of} y={split > 0.5 ? c.subs[1] : c.subs[0]} list={list} word={c.mode === 'word'} /> : null}
+      {c.subs && c.classic ? <Classic f={of} y={c.subs[0]} list={list} /> : c.subs ? <Plain f={of} y={split > 0.5 ? c.subs[1] : c.subs[0]} list={list} word={c.mode === 'word'} /> : null}
     </AbsoluteFill>
   );
 };
 
+/* classic captions: sentence case, white with a black outline, one or two lines */
+const Classic: React.FC<{f: number; y: number; list: {w: any[]; a: number; b: number}[]}> = ({f, y, list}) => {
+  const c = list.find((k) => f >= k.a - 1 && f < k.b);
+  if (!c) return null;
+  return <div style={{position: 'absolute', left: 0, right: 0, top: y, display: 'flex', justifyContent: 'center', pointerEvents: 'none'}}><div style={{maxWidth: 880, textAlign: 'center', fontFamily: SANS, fontWeight: 800, fontSize: 54, lineHeight: 1.2, color: '#fff', WebkitTextStroke: '10px #000', paintOrder: 'stroke fill'}}>{c.w.map((x) => x[0]).join(' ').replace(/,$/, '')}</div></div>;
+};
 const Head: React.FC<{top: number; k: number}> = ({top, k}) => (
   <div style={{position: 'absolute', left: 0, right: 0, top, display: 'flex', flexDirection: 'column', alignItems: 'center', fontFamily: SANS}}>
     <div style={{display: 'flex', gap: 14 * k}}><Logo b="roblox" size={104 * k} /><Logo b="chatgpt" size={104 * k} /><Img src={staticFile('cap/astra_tile.jpg')} style={{width: 104 * k, height: 104 * k, borderRadius: 24 * k}} /></div>
@@ -189,9 +195,9 @@ export const ASTRA_B_DUR = durOf(B);
 export const AstraB: React.FC = () => <Lite c={B} />;
 
 /* ---------- the same two scripts, her takes: she sits lower in the frame, so nothing moves down ---------- */
-const X: Cfg = {...mkB('cap/astra_podium2.jpg', 42), src: 'src/astra_x.mp4', len: 1685, words: WX as any, map: MX, shift: 0, seam: 556, nudge: 14};
+const X: Cfg = {...mkB('cap/astra_podium2.jpg', 42), src: 'src/astra_x.mp4', len: 1685, words: WX as any, map: MX, shift: 0, seam: 556, nudge: 14, mode: 'line', subs: [1500, 1500], classic: true};
 const Y: Cfg = {
-  ...A, src: 'src/astra_y.mp4', len: 1643, words: WY as any, map: MY, shift: 0, seam: 584, nudge: 12,
+  ...A, src: 'src/astra_y.mp4', len: 1643, words: WY as any, map: MY, shift: 0, seam: 584, nudge: 12, mode: 'line', subs: [1500, 1500], classic: true,
   /* the title stays through "GPT 6.3 Astra"; the banner comes after */
   items: A.items.map((x) => (x.clip === 'en_astra' ? {...x, a: 122} : x)),
   /* her own line about Game Pass, timed on her take */
