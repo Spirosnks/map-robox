@@ -26,6 +26,9 @@ const toNew = (sg: [number, number][], of: number) => { let n = 0; for (const [s
 const lerp = (m: [number, number][], v: number, i: 0 | 1) => { const j = (1 - i) as 0 | 1; if (v <= m[0][i]) return m[0][j] + v - m[0][i]; for (let k = 1; k < m.length; k++) if (v <= m[k][i]) return m[k - 1][j] + (m[k][j] - m[k - 1][j]) * (v - m[k - 1][i]) / Math.max(1, m[k][i] - m[k - 1][i]); return m[m.length - 1][j] + v - m[m.length - 1][i]; };
 const toOrig = (sg: [number, number][], f: number) => { let n = 0; for (const [s, e] of sg) { if (f < n + e - s) return s + f - n; n += e - s; } return sg[sg.length - 1][1]; };
 
+/* clip lengths in frames, so a clip is slowed down instead of running past its end */
+const LEN: Record<string, number> = {en_astra: 114, en_tweet: 109, en_tennis: 62, en_frames: 72, en_game: 113, en_fish: 82, en_3d: 85, sp_city: 180, sp_dive: 150, sp_park: 159, sp_times: 120, sp_bill: 102, sp_sky: 171, as_menu: 100};
+const fitRate = (it: Item, avail: number) => { const base = it.rate ?? 1, L = it.clip ? LEN[it.clip] : undefined; if (!L || avail <= 0) return base; return Math.min(base, Math.max(0.2, (L - (it.from ?? 0) - 3) / avail)); };
 const Media: React.FC<{it: Item; W: number; H: number}> = ({it, W, H}) => {
   if (it.img) return <Img src={staticFile(it.img)} style={{width: W, height: H, objectFit: 'cover', objectPosition: it.pos ?? '50% 0%', display: 'block'}} />;
   if (it.rec) { const k = W / 1484; return <div style={{position: 'absolute', left: -58 * k, top: -58 * k - (it.dy ?? 0), width: 1600 * k, height: 1264 * k}}><OffthreadVideo muted src={staticFile(`br/${it.rec}.mp4`)} startFrom={it.from ?? 0} playbackRate={it.rate ?? 1} style={{width: 1600 * k, height: 1264 * k}} /></div>; }
@@ -38,7 +41,8 @@ const Lite: React.FC<{c: Cfg}> = ({c}) => {
   const list = React.useMemo(() => (c.mode === 'word' ? singles(c.words) : lines(c.words)), [c]);
   const of = toOrig(sg, f);
   const rf = c.map ? lerp(c.map, of, 0) : of, inv = (v: number) => (c.map ? Math.round(lerp(c.map, v, 1)) : v);
-  const it = c.items.find((x) => rf >= x.a && rf < x.b);
+  const it0 = c.items.find((x) => rf >= x.a && rf < x.b);
+  const it = it0 && it0.clip ? (() => { const x = c.nudge && it0.clip!.startsWith('sp_') ? {...it0, from: (it0.from ?? 0) + c.nudge} : it0; return {...x, rate: fitRate(x, toNew(sg, inv(it0.b)) - toNew(sg, inv(it0.a)))}; })() : it0;
   /* the speaker moves down while something is on top */
   const groups = React.useMemo(() => { const g: [number, number][] = []; c.items.forEach((x) => { const l = g[g.length - 1]; if (l && x.a - l[1] <= 3) l[1] = x.b; else g.push([x.a, x.b]); }); return g.map(([a, b]) => [toNew(sg, c.map ? Math.round(lerp(c.map, a, 1)) : a), toNew(sg, c.map ? Math.round(lerp(c.map, b, 1)) : b)]); }, [c, sg]);
   const split = Math.max(0, ...groups.map(([a, b]) => ci(f, [a - 1, a + 5], [0, 1]) * (b >= durOf(c) - 2 ? 1 : ci(f, [b - 5, b + 1], [1, 0]))));
@@ -51,13 +55,13 @@ const Lite: React.FC<{c: Cfg}> = ({c}) => {
       {it && it.full ? (
         <AbsoluteFill style={{background: '#000', overflow: 'hidden'}}>
           <Sequence from={toNew(sg, inv(it.a))} layout="none">
-            <OffthreadVideo muted src={staticFile(`clips/${it.clip}.mp4`)} startFrom={it.from ?? 0} style={{position: 'absolute', left: -60, top: -60, width: 1200, height: 2040, objectFit: 'cover', filter: 'blur(40px) brightness(0.55)'}} />
-            <OffthreadVideo muted src={staticFile(`clips/${it.clip}.mp4`)} startFrom={it.from ?? 0} style={{position: 'absolute', left: 0, top: (1920 - it.full[1] * 1080 / it.full[0]) / 2, width: 1080, height: it.full[1] * 1080 / it.full[0]}} />
+            <OffthreadVideo muted src={staticFile(`clips/${it.clip}.mp4`)} startFrom={it.from ?? 0} playbackRate={it.rate ?? 1} style={{position: 'absolute', left: -60, top: -60, width: 1200, height: 2040, objectFit: 'cover', filter: 'blur(40px) brightness(0.55)'}} />
+            <OffthreadVideo muted src={staticFile(`clips/${it.clip}.mp4`)} startFrom={it.from ?? 0} playbackRate={it.rate ?? 1} style={{position: 'absolute', left: 0, top: (1920 - it.full[1] * 1080 / it.full[0]) / 2, width: 1080, height: it.full[1] * 1080 / it.full[0]}} />
           </Sequence>
         </AbsoluteFill>
       ) : it ? (
         <div style={{position: 'absolute', left: 0, top: 0, width: 1080, height: it.h ?? c.seam, overflow: 'hidden', background: it.bg ?? '#000'}}>
-          {it.node ? it.node(rf) : <Sequence from={toNew(sg, inv(it.a))} layout="none"><Media it={c.nudge && it.clip && it.clip.startsWith('sp_') ? {...it, from: (it.from ?? 0) + c.nudge} : it} W={1080} H={it.h ?? c.seam} /></Sequence>}
+          {it.node ? it.node(rf) : <Sequence from={toNew(sg, inv(it.a))} layout="none"><Media it={it} W={1080} H={it.h ?? c.seam} /></Sequence>}
         </div>
       ) : null}
       {c.over ? c.over(rf) : null}
