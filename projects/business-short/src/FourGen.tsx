@@ -4,14 +4,13 @@ import {SANS} from './Kit';
 import {WORDS} from './words_fg';
 
 export const FG_DUR = 1300;
-const YEL = '#FFD60A';
 const ci = (f: number, a: [number, number], b: [number, number]) => interpolate(f, a, b, {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
 
 /* a gameplay extract, full screen, with a slow push-in and a small punch on the cut */
 const Game: React.FC<{n: number; len: number; from?: number}> = ({n, len, from = 0}) => {
   const f = useCurrentFrame();
-  const z = 1.0 + 0.05 * (f / len) + 0.05 * ci(f, [0, 5], [1, 0]);
-  return <AbsoluteFill style={{background: '#000', overflow: 'hidden'}}><OffthreadVideo muted src={staticFile(`fg/h_${String(n).padStart(2, '0')}.mp4`)} startFrom={from} style={{width: 1080, height: 1920, transform: `scale(${z})`}} /></AbsoluteFill>;
+  const z = 1.0 + 0.07 * (f / len) + 0.09 * ci(f, [0, 4], [1, 0]);
+  return <AbsoluteFill style={{background: '#000', overflow: 'hidden'}}><OffthreadVideo muted src={staticFile(`fg/h_${String(n).padStart(2, '0')}.mp4`)} startFrom={from} playbackRate={1.25} style={{width: 1080, height: 1920, transform: `scale(${z})`}} /></AbsoluteFill>;
 };
 /* a real page of the tool, scrolling */
 const Page: React.FC<{img: string; len: number; y: [number, number]; z?: [number, number]}> = ({img, len, y, z = [1, 1]}) => {
@@ -35,9 +34,8 @@ const Typing: React.FC<{len: number; hold?: boolean}> = ({len, hold}) => {
 };
 
 type Cut = {a: number; b: number; el: (len: number) => React.ReactNode};
-const G = (n: number) => (len: number) => <Game n={n} len={len} />;
 const H = (n: number, from = 0) => (len: number) => <Game n={n} len={len} from={from} />;
-const CUTS: Cut[] = [
+const RAW: Cut[] = [
   {a: 0, b: 52, el: H(1)},
   {a: 52, b: 97, el: H(2)},
   {a: 97, b: 150, el: (l) => <Page img="creators" len={l} y={[0, 420]} />},
@@ -64,8 +62,17 @@ const CUTS: Cut[] = [
   {a: 1237, b: FG_DUR, el: (l) => <Typing len={l} hold />},
 ];
 
-/* captions: capitals, two or three words, key words in yellow */
-const KEY = /riches|chiffres|millions|milliers|dollars|000|euros|tomber|ia|tout|aujourd|4gen/i;
+/* faster rhythm: a gameplay cut longer than 1.2 s is split in two, the second half on another extract */
+const isGame = new Set<number>([0, 1, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 18, 19, 20, 21, 22]);
+let alt = 0;
+const CUTS: Cut[] = RAW.flatMap((c, i) => {
+  if (!isGame.has(i) || c.b - c.a <= 36) return [c];
+  const m = Math.round((c.a + c.b) / 2);
+  alt += 1;
+  return [{a: c.a, b: m, el: c.el}, {a: m, b: c.b, el: H(((i * 5 + alt * 3) % 14) + 1, 96)}];
+});
+
+/* captions: capitals, two or three words, all white */
 type Chunk = {w: [string, number, number][]; a: number; b: number};
 const chunks: Chunk[] = (() => {
   const out: Chunk[] = []; let cur: [string, number, number][] = [];
@@ -84,11 +91,11 @@ const Caption: React.FC = () => {
   const f = useCurrentFrame();
   const c = chunks.find((k) => f >= k.a - 1 && f < k.b);
   if (!c) return null;
-  const pop = ci(f, [c.a - 1, c.a + 3], [0.86, 1]);
+  const pop = ci(f, [c.a - 1, c.a + 1, c.a + 4], [0.78, 1.08, 1]);
   return (
     <div style={{position: 'absolute', left: 0, right: 0, top: 1230, display: 'flex', justifyContent: 'center'}}>
       <div style={{maxWidth: 940, textAlign: 'center', fontFamily: SANS, fontWeight: 900, fontSize: 82, lineHeight: 1.12, textTransform: 'uppercase', WebkitTextStroke: '14px #000', paintOrder: 'stroke fill', transform: `scale(${pop})`}}>
-        {c.w.map((x, i) => <span key={i} style={{color: KEY.test(x[0]) ? YEL : '#fff'}}>{x[0].replace(/[.,:]$/, '')}{' '}</span>)}
+        {c.w.map((x, i) => <span key={i} style={{color: '#fff'}}>{x[0].replace(/[.,:]$/, '')}{' '}</span>)}
       </div>
     </div>
   );
