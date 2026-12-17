@@ -9,8 +9,8 @@ const ci = (f: number, a: number[], b: number[]) => interpolate(f, a, b, {extrap
 /* a gameplay extract, full screen, with a slow push-in and a small punch on the cut */
 const Game: React.FC<{n: number; len: number; from?: number}> = ({n, len, from = 0}) => {
   const f = useCurrentFrame();
-  const z = 1.0 + 0.07 * (f / len) + 0.09 * ci(f, [0, 4], [1, 0]);
-  return <AbsoluteFill style={{background: '#000', overflow: 'hidden'}}><OffthreadVideo muted src={staticFile(`fg/h_${String(n).padStart(2, '0')}.mp4`)} startFrom={from} playbackRate={1.25} style={{width: 1080, height: 1920, transform: `scale(${z})`}} /></AbsoluteFill>;
+  const z = 1.0 + 0.05 * (f / len) + 0.05 * ci(f, [0, 4], [1, 0]);
+  return <AbsoluteFill style={{background: '#000', overflow: 'hidden'}}><OffthreadVideo muted src={staticFile(`fg/b_${String(n).padStart(2, '0')}.mp4`)} startFrom={from} playbackRate={1.25} style={{width: 1080, height: 1920, transform: `scale(${z})`}} /></AbsoluteFill>;
 };
 /* a real page of the tool, scrolling */
 const Page: React.FC<{img: string; len: number; y: [number, number]; z?: [number, number]}> = ({img, len, y, z = [1, 1]}) => {
@@ -36,41 +36,22 @@ const Typing: React.FC<{len: number; hold?: boolean}> = ({len, hold}) => {
 type Cut = {a: number; b: number; el: (len: number) => React.ReactNode};
 const H = (n: number, from = 0) => (len: number) => <Game n={n} len={len} from={from} />;
 const RAW: Cut[] = [
-  {a: 0, b: 52, el: H(1)},
-  {a: 52, b: 97, el: H(2)},
+  {a: 0, b: 97, el: H(1)},
   {a: 97, b: 150, el: (l) => <Page img="creators" len={l} y={[0, 420]} />},
   {a: 150, b: 219, el: (l) => <Page img="creator" len={l} y={[0, 0]} z={[1, 1.1]} />},
   {a: 219, b: 290, el: (l) => <Page img="game" len={l} y={[120, 900]} />},
   {a: 290, b: 365, el: (l) => <Page img="tycoon" len={l} y={[0, 950]} />},
   {a: 365, b: 425, el: (l) => <Page img="genres" len={l} y={[0, 620]} />},
-  {a: 425, b: 465, el: H(3)},
-  {a: 465, b: 500, el: H(4)},
-  {a: 500, b: 560, el: H(5)},
-  {a: 560, b: 617, el: H(6)},
-  {a: 617, b: 661, el: H(7)},
-  {a: 661, b: 729, el: H(8)},
-  {a: 729, b: 778, el: H(9)},
-  {a: 778, b: 824, el: H(10)},
+  {a: 425, b: 640, el: H(2)},
+  {a: 640, b: 824, el: H(3)},
   {a: 824, b: 869, el: (l) => <Typing len={l} />},
-  {a: 869, b: 900, el: H(11)},
-  {a: 900, b: 934, el: H(12)},
-  {a: 934, b: 1003, el: H(13)},
-  {a: 1003, b: 1072, el: H(14)},
-  {a: 1072, b: 1118, el: H(2, 70)},
-  {a: 1118, b: 1165, el: H(5, 80)},
-  {a: 1165, b: 1237, el: H(8, 90)},
+  {a: 869, b: 1060, el: H(4)},
+  {a: 1060, b: 1237, el: H(5)},
   {a: 1237, b: FG_DUR, el: (l) => <Typing len={l} hold />},
 ];
 
-/* faster rhythm: a gameplay cut longer than 1.2 s is split in two, the second half on another extract */
-const isGame = new Set<number>([0, 1, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 18, 19, 20, 21, 22]);
-let alt = 0;
-const CUTS: Cut[] = RAW.flatMap((c, i) => {
-  if (!isGame.has(i) || c.b - c.a <= 36) return [c];
-  const m = Math.round((c.a + c.b) / 2);
-  alt += 1;
-  return [{a: c.a, b: m, el: c.el}, {a: m, b: c.b, el: H(((i * 5 + alt * 3) % 14) + 1, 96)}];
-});
+/* one level stays on screen for a long stretch: no cut inside a gameplay block */
+const CUTS = RAW;
 
 /* captions: capitals, two or three words, all white */
 type Chunk = {w: [string, number, number][]; a: number; b: number};
