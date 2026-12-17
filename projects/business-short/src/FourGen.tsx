@@ -3,21 +3,22 @@ import {AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, interpolate, staticF
 import {SANS} from './Kit';
 import {WORDS} from './words_fg';
 
-export const FG_DUR = 1385;
+export const FG_DUR = 1300;
 const YEL = '#FFD60A';
 const ci = (f: number, a: [number, number], b: [number, number]) => interpolate(f, a, b, {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
 
-/* a gameplay extract: sharp in the middle, a blurred copy of itself behind, a slow push-in */
-const Game: React.FC<{n: number; len: number}> = ({n, len}) => {
+/* a gameplay extract, full screen, with a slow push-in and a small punch on the cut */
+const Game: React.FC<{n: number; len: number; from?: number}> = ({n, len, from = 0}) => {
   const f = useCurrentFrame();
-  const src = staticFile(`fg/g_${String(n).padStart(2, '0')}.mp4`);
-  const z = 1.02 + 0.06 * (f / len) + 0.05 * ci(f, [0, 5], [1, 0]);
-  return (
-    <AbsoluteFill style={{background: '#000', overflow: 'hidden'}}>
-      <OffthreadVideo muted src={src} style={{position: 'absolute', left: -230, top: 0, width: 1540, height: 1920, objectFit: 'cover', filter: 'blur(38px) brightness(0.7)'}} />
-      <OffthreadVideo muted src={src} style={{position: 'absolute', left: 0, top: 285, width: 1080, height: 1350, transform: `scale(${z})`}} />
-    </AbsoluteFill>
-  );
+  const z = 1.0 + 0.05 * (f / len) + 0.05 * ci(f, [0, 5], [1, 0]);
+  return <AbsoluteFill style={{background: '#000', overflow: 'hidden'}}><OffthreadVideo muted src={staticFile(`fg/h_${String(n).padStart(2, '0')}.mp4`)} startFrom={from} style={{width: 1080, height: 1920, transform: `scale(${z})`}} /></AbsoluteFill>;
+};
+/* a real page of the tool, scrolling */
+const Page: React.FC<{img: string; len: number; y: [number, number]; z?: [number, number]}> = ({img, len, y, z = [1, 1]}) => {
+  const f = useCurrentFrame();
+  const t = ci(f, [0, len], [0, 1]); const e = 1 - (1 - t) * (1 - t);
+  const sc = z[0] + (z[1] - z[0]) * e + 0.03 * ci(f, [0, 5], [1, 0]);
+  return <AbsoluteFill style={{background: '#F3F4F6', overflow: 'hidden'}}><Img src={staticFile(`fg/t_${img}.png`)} style={{position: 'absolute', left: 0, top: 0, width: 1080, transform: `translateY(${-(y[0] + (y[1] - y[0]) * e)}px) scale(${sc})`, transformOrigin: '540px ' + (y[1] + 700) + 'px'}} /></AbsoluteFill>;
 };
 /* a capture of the site, full screen, zooming towards a point */
 const Shot: React.FC<{img: string; len: number; to?: [number, number]; z?: number; dy?: number; z0?: number}> = ({img, len, to = [540, 960], z = 1.12, dy = 0, z0 = 1}) => {
@@ -29,36 +30,38 @@ const Shot: React.FC<{img: string; len: number; to?: [number, number]; z?: numbe
 const Typing: React.FC<{len: number; hold?: boolean}> = ({len, hold}) => {
   const f = useCurrentFrame();
   const i = hold ? 19 : Math.min(19, Math.floor(ci(f, [2, len - 6], [0, 19])));
-  const s = ci(f, [0, len], [1.0, 1.05]);
-  return <AbsoluteFill style={{background: '#0B2E6B', overflow: 'hidden'}}><Img src={staticFile(`fg/ty_${String(i).padStart(2, '0')}.png`)} style={{width: 1080, height: 1920, transform: `scale(${s})`, transformOrigin: '540px 1000px'}} /></AbsoluteFill>;
+  const s = hold ? ci(f, [0, len], [1.0, 1.05]) : ci(f, [0, len], [1.5, 1.6]);
+  return <AbsoluteFill style={{background: '#0B2E6B', overflow: 'hidden'}}><Img src={staticFile(`fg/ty_${String(i).padStart(2, '0')}.png`)} style={{width: 1080, height: 1920, transform: `scale(${s})`, transformOrigin: hold ? '540px 1000px' : '0px 1130px'}} /></AbsoluteFill>;
 };
 
 type Cut = {a: number; b: number; el: (len: number) => React.ReactNode};
 const G = (n: number) => (len: number) => <Game n={n} len={len} />;
+const H = (n: number, from = 0) => (len: number) => <Game n={n} len={len} from={from} />;
 const CUTS: Cut[] = [
-  {a: 0, b: 59, el: G(1)},
-  {a: 59, b: 113, el: G(2)},
-  {a: 113, b: 166, el: G(3)},
-  {a: 166, b: 251, el: (l) => <Shot img="hero" len={l} to={[540, 470]} z={1.22} />},
-  {a: 251, b: 334, el: (l) => <Shot img="hero" len={l} to={[540, 1480]} z={1.5} z0={1.36} dy={-215} />},
-  {a: 334, b: 395, el: (l) => <Shot img="s_games" len={l} to={[540, 760]} z={1.18} />},
-  {a: 395, b: 484, el: (l) => <Shot img="s_gains" len={l} to={[380, 760]} z={1.45} />},
-  {a: 484, b: 529, el: G(4)},
-  {a: 529, b: 563, el: G(5)},
-  {a: 563, b: 628, el: G(6)},
-  {a: 628, b: 688, el: G(7)},
-  {a: 688, b: 738, el: G(8)},
-  {a: 738, b: 806, el: G(9)},
-  {a: 806, b: 851, el: (l) => <Shot img="s_how" len={l} to={[540, 220]} z={1.2} />},
-  {a: 851, b: 900, el: (l) => <Shot img="s_steps" len={l} to={[540, 1080]} z={1.5} />},
-  {a: 900, b: 930, el: (l) => <Typing len={l} />},
-  {a: 930, b: 972, el: (l) => <Shot img="s_how" len={l} to={[540, 880]} z={1.2} />},
-  {a: 972, b: 1021, el: (l) => <Shot img="s_steps" len={l} to={[540, 1200]} z={1.45} />},
-  {a: 1021, b: 1088, el: G(10)},
-  {a: 1088, b: 1155, el: G(11)},
-  {a: 1155, b: 1202, el: G(2)},
-  {a: 1202, b: 1242, el: G(6)},
-  {a: 1242, b: FG_DUR, el: (l) => <Typing len={l} hold />},
+  {a: 0, b: 52, el: H(1)},
+  {a: 52, b: 97, el: H(2)},
+  {a: 97, b: 150, el: (l) => <Page img="creators" len={l} y={[0, 420]} />},
+  {a: 150, b: 219, el: (l) => <Page img="creator" len={l} y={[0, 0]} z={[1, 1.1]} />},
+  {a: 219, b: 290, el: (l) => <Page img="game" len={l} y={[120, 900]} />},
+  {a: 290, b: 365, el: (l) => <Page img="tycoon" len={l} y={[0, 950]} />},
+  {a: 365, b: 425, el: (l) => <Page img="genres" len={l} y={[0, 620]} />},
+  {a: 425, b: 465, el: H(3)},
+  {a: 465, b: 500, el: H(4)},
+  {a: 500, b: 560, el: H(5)},
+  {a: 560, b: 617, el: H(6)},
+  {a: 617, b: 661, el: H(7)},
+  {a: 661, b: 729, el: H(8)},
+  {a: 729, b: 778, el: H(9)},
+  {a: 778, b: 824, el: H(10)},
+  {a: 824, b: 869, el: (l) => <Typing len={l} />},
+  {a: 869, b: 900, el: H(11)},
+  {a: 900, b: 934, el: H(12)},
+  {a: 934, b: 1003, el: H(13)},
+  {a: 1003, b: 1072, el: H(14)},
+  {a: 1072, b: 1118, el: H(2, 70)},
+  {a: 1118, b: 1165, el: H(5, 80)},
+  {a: 1165, b: 1237, el: H(8, 90)},
+  {a: 1237, b: FG_DUR, el: (l) => <Typing len={l} hold />},
 ];
 
 /* captions: capitals, two or three words, key words in yellow */
@@ -97,7 +100,7 @@ export const FourGen: React.FC = () => {
     <AbsoluteFill style={{background: '#000'}}>
       {CUTS.map((c, i) => <Sequence key={i} from={c.a} durationInFrames={c.b - c.a} layout="none">{c.el(c.b - c.a)}</Sequence>)}
       <Caption />
-      <Audio src={staticFile('fg/vo.wav')} />
+      <Audio src={staticFile('fg/vo2.wav')} />
     </AbsoluteFill>
   );
 };
