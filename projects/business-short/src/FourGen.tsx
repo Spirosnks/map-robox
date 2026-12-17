@@ -20,10 +20,10 @@ const Game: React.FC<{n: number; len: number}> = ({n, len}) => {
   );
 };
 /* a capture of the site, full screen, zooming towards a point */
-const Shot: React.FC<{img: string; len: number; to?: [number, number]; z?: number; dy?: number}> = ({img, len, to = [540, 960], z = 1.12, dy = 0}) => {
+const Shot: React.FC<{img: string; len: number; to?: [number, number]; z?: number; dy?: number; z0?: number}> = ({img, len, to = [540, 960], z = 1.12, dy = 0, z0 = 1}) => {
   const f = useCurrentFrame();
-  const s = ci(f, [0, len], [1.0, z]) + 0.04 * ci(f, [0, 5], [1, 0]);
-  return <AbsoluteFill style={{background: '#0B2E6B', overflow: 'hidden'}}><Img src={staticFile(`fg/${img}.png`)} style={{width: 1080, height: 1920, transform: `translateY(${dy * ci(f, [0, 8], [0.6, 1])}px) scale(${s})`, transformOrigin: `${to[0]}px ${to[1]}px`}} /></AbsoluteFill>;
+  const s = ci(f, [0, len], [z0, z]) + 0.04 * ci(f, [0, 5], [1, 0]);
+  return <AbsoluteFill style={{background: '#0B2E6B', overflow: 'hidden'}}><Img src={staticFile(`fg/${img}.png`)} style={{width: 1080, height: 1920, transform: `translateY(${dy * Math.min(1, (s - 1) / (z - 1))}px) scale(${s})`, transformOrigin: `${to[0]}px ${to[1]}px`}} /></AbsoluteFill>;
 };
 /* the idea being typed in the real prompt box */
 const Typing: React.FC<{len: number; hold?: boolean}> = ({len, hold}) => {
@@ -40,7 +40,7 @@ const CUTS: Cut[] = [
   {a: 59, b: 113, el: G(2)},
   {a: 113, b: 166, el: G(3)},
   {a: 166, b: 251, el: (l) => <Shot img="hero" len={l} to={[540, 470]} z={1.22} />},
-  {a: 251, b: 334, el: (l) => <Shot img="hero" len={l} to={[540, 1480]} z={1.5} dy={-215} />},
+  {a: 251, b: 334, el: (l) => <Shot img="hero" len={l} to={[540, 1480]} z={1.5} z0={1.36} dy={-215} />},
   {a: 334, b: 395, el: (l) => <Shot img="s_games" len={l} to={[540, 760]} z={1.18} />},
   {a: 395, b: 484, el: (l) => <Shot img="s_gains" len={l} to={[380, 760]} z={1.45} />},
   {a: 484, b: 529, el: G(4)},
