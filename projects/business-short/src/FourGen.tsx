@@ -33,6 +33,35 @@ const Typing: React.FC<{len: number; hold?: boolean}> = ({len, hold}) => {
   return <AbsoluteFill style={{background: '#0B2E6B', overflow: 'hidden'}}><Img src={staticFile(`fg/ty_${String(i).padStart(2, '0')}.png`)} style={{width: 1080, height: 1920, transform: `scale(${s})`, transformOrigin: hold ? '540px 1000px' : '0px 1130px'}} /></AbsoluteFill>;
 };
 
+/* the AI being plugged into UEFN: two cards, a cable that draws, a green tick when it connects */
+const Plug: React.FC<{len: number; at: number}> = ({len, at}) => {
+  const f = useCurrentFrame();
+  const inA = ci(f, [0, 6], [0, 1]); const inB = ci(f, [4, 10], [0, 1]);
+  const draw = ci(f, [8, at], [0, 1]);
+  const ok = ci(f, [at, at + 2, at + 6], [0, 1.18, 1]);
+  const on = f >= at;
+  const GRN = '#16A34A'; const NAVY = '#0B1B4D';
+  const card = (o: number, extra: React.CSSProperties): React.CSSProperties => ({position: 'absolute', left: 190, width: 700, height: 300, borderRadius: 48, display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', opacity: o, transform: `scale(${0.9 + 0.1 * o})`, boxShadow: on ? `0 0 0 8px ${GRN}, 0 30px 70px rgba(22,163,74,.25)` : '0 30px 70px rgba(11,27,77,.16)', ...extra});
+  return (
+    <AbsoluteFill style={{background: '#F3F4F6', overflow: 'hidden'}}>
+      <div style={{position: 'absolute', inset: 0, transform: `scale(${1 + 0.04 * (f / len)})`}}>
+        <div style={card(inA, {top: 300, background: '#fff'})}>
+          <Img src={staticFile('fg/logo4gen.png')} style={{width: 470}} />
+        </div>
+        <div style={{position: 'absolute', left: 530, top: 600, width: 20, height: 280 * draw, borderRadius: 10, background: on ? GRN : NAVY}} />
+        <div style={{position: 'absolute', left: 500, top: 600 + 280 * draw - 40, width: 80, height: 56, borderRadius: 14, background: on ? GRN : NAVY, opacity: draw > 0 ? 1 : 0}} />
+        <div style={card(inB, {top: 880, background: NAVY})}>
+          <div style={{fontFamily: SANS, fontWeight: 900, fontSize: 150, letterSpacing: 6, color: '#fff', lineHeight: 1}}>UEFN</div>
+          <div style={{fontFamily: SANS, fontWeight: 600, fontSize: 34, color: 'rgba(255,255,255,.7)', marginTop: 14}}>Unreal Editor for Fortnite</div>
+        </div>
+        <div style={{position: 'absolute', left: 470, top: 670, width: 140, height: 140, borderRadius: 70, background: GRN, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${ok})`, boxShadow: '0 0 0 12px #F3F4F6'}}>
+          <svg width="80" height="80" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
 type Cut = {a: number; b: number; el: (len: number) => React.ReactNode};
 const H = (n: number, from = 0) => (len: number) => <Game n={n} len={len} from={from} />;
 const RAW: Cut[] = [
@@ -43,10 +72,12 @@ const RAW: Cut[] = [
   {a: 290, b: 365, el: (l) => <Page img="tycoon" len={l} y={[0, 950]} />},
   {a: 365, b: 425, el: (l) => <Page img="genres" len={l} y={[0, 620]} />},
   {a: 425, b: 640, el: H(2)},
-  {a: 640, b: 824, el: H(3)},
+  {a: 640, b: 776, el: H(3)},
+  {a: 776, b: 824, el: (l) => <Plug len={l} at={30} />},
   {a: 824, b: 869, el: (l) => <Typing len={l} />},
   {a: 869, b: 1060, el: H(4)},
-  {a: 1060, b: 1237, el: H(5)},
+  {a: 1060, b: 1193, el: H(5)},
+  {a: 1193, b: 1237, el: (l) => <Plug len={l} at={23} />},
   {a: 1237, b: FG_DUR, el: (l) => <Typing len={l} hold />},
 ];
 
