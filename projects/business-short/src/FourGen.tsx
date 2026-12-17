@@ -40,7 +40,7 @@ const CUTS: Cut[] = [
   {a: 59, b: 113, el: G(2)},
   {a: 113, b: 166, el: G(3)},
   {a: 166, b: 251, el: (l) => <Shot img="hero" len={l} to={[540, 470]} z={1.22} />},
-  {a: 251, b: 334, el: (l) => <Shot img="hero" len={l} to={[540, 1480]} z={1.95} dy={-600} />},
+  {a: 251, b: 334, el: (l) => <Shot img="hero" len={l} to={[540, 1480]} z={1.5} dy={-215} />},
   {a: 334, b: 395, el: (l) => <Shot img="s_games" len={l} to={[540, 760]} z={1.18} />},
   {a: 395, b: 484, el: (l) => <Shot img="s_gains" len={l} to={[380, 760]} z={1.45} />},
   {a: 484, b: 529, el: G(4)},
