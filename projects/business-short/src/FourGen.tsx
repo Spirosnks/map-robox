@@ -4,7 +4,7 @@ import {SANS} from './Kit';
 import {WORDS} from './words_fg';
 
 export const FG_DUR = 1300;
-const ci = (f: number, a: [number, number], b: [number, number]) => interpolate(f, a, b, {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+const ci = (f: number, a: number[], b: number[]) => interpolate(f, a, b, {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
 
 /* a gameplay extract, full screen, with a slow push-in and a small punch on the cut */
 const Game: React.FC<{n: number; len: number; from?: number}> = ({n, len, from = 0}) => {
