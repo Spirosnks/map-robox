@@ -62,6 +62,56 @@ const Plug: React.FC<{len: number; at: number}> = ({len, at}) => {
   );
 };
 
+/* a code editor with Verse code being typed: what you had to learn before */
+const CODE = [
+  'using { /Fortnite.com/Devices }',
+  'using { /Verse.org/Simulation }',
+  '',
+  'game_manager := class(creative_device):',
+  '',
+  '    @editable',
+  '    Timer : timer_device = timer_device{}',
+  '    var Score : int = 0',
+  '',
+  '    OnBegin<override>()<suspends> : void =',
+  '        loop:',
+  '            Sleep(1.0)',
+  '            set Score += 10',
+  '            if (Score >= 100):',
+  '                EndRound()',
+];
+const KW = /(using|class|var|set|loop|if|void|int|override|suspends|editable)/g;
+const Code: React.FC<{len: number}> = ({len}) => {
+  const f = useCurrentFrame();
+  const total = CODE.reduce((n, l) => n + l.length + 1, 0);
+  let left = Math.floor(ci(f, [0, len - 4], [total * 0.28, total]));
+  const MONO = "'DejaVu Sans Mono', 'Liberation Mono', monospace";
+  return (
+    <AbsoluteFill style={{background: '#1E1E1E', overflow: 'hidden'}}>
+      <div style={{position: 'absolute', inset: 0, transform: `scale(${1.02 + 0.05 * (f / len) + 0.04 * ci(f, [0, 4], [1, 0])})`, transformOrigin: '300px 700px'}}>
+        <div style={{position: 'absolute', left: 0, right: 0, top: 150, height: 84, background: '#252526', display: 'flex', alignItems: 'flex-end'}}>
+          <div style={{height: 70, padding: '0 34px', background: '#1E1E1E', borderTop: '4px solid #3B82F6', color: '#fff', fontFamily: MONO, fontSize: 30, display: 'flex', alignItems: 'center'}}>game_manager.verse</div>
+          <div style={{height: 70, padding: '0 34px', color: '#8b8b8b', fontFamily: MONO, fontSize: 30, display: 'flex', alignItems: 'center'}}>hud.verse</div>
+        </div>
+        <div style={{position: 'absolute', left: 0, top: 270, right: 0, fontFamily: MONO, fontSize: 34, lineHeight: '54px'}}>
+          {CODE.map((l, i) => {
+            const n = Math.max(0, Math.min(l.length, left)); const cur = left >= 0 && left <= l.length; left -= l.length + 1;
+            const shown = l.slice(0, n);
+            const parts = shown.split(KW);
+            return (
+              <div key={i} style={{display: 'flex', height: 54, whiteSpace: 'pre'}}>
+                <span style={{width: 92, textAlign: 'right', paddingRight: 26, color: '#6e7681'}}>{i + 1}</span>
+                <span style={{color: '#D4D4D4'}}>{parts.map((t, k) => <span key={k} style={{color: k % 2 ? '#569CD6' : /^\s*@/.test(t) ? '#DCDCAA' : undefined}}>{t}</span>)}</span>
+                {cur && <span style={{width: 4, height: 42, marginTop: 6, background: '#fff', opacity: f % 10 < 6 ? 1 : 0}} />}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
 type Cut = {a: number; b: number; el: (len: number) => React.ReactNode};
 const H = (n: number, from = 0) => (len: number) => <Game n={n} len={len} from={from} />;
 const RAW: Cut[] = [
@@ -71,8 +121,9 @@ const RAW: Cut[] = [
   {a: 219, b: 290, el: (l) => <Page img="game" len={l} y={[120, 900]} />},
   {a: 290, b: 365, el: (l) => <Page img="tycoon" len={l} y={[0, 950]} />},
   {a: 365, b: 425, el: (l) => <Page img="genres" len={l} y={[0, 620]} />},
-  {a: 425, b: 640, el: H(2)},
-  {a: 640, b: 776, el: H(3)},
+  {a: 425, b: 540, el: H(2)},
+  {a: 540, b: 617, el: (l) => <Code len={l} />},
+  {a: 617, b: 776, el: H(3)},
   {a: 776, b: 824, el: (l) => <Plug len={l} at={30} />},
   {a: 824, b: 869, el: (l) => <Typing len={l} />},
   {a: 869, b: 1060, el: H(4)},
